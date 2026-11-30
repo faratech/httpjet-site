@@ -155,6 +155,17 @@ def validate_benchmarks(assets, charts):
         if row["version"] == "v0.2.7":
             key = (row["version"], row["workload"])
             samples_by_run[key] = [float(row["median_rps"]) / 1000] * 3
+    # 0.2.9 is a separate reconstructed run. Its uncookied cache value
+    # comes from the eight non-calibration paired measurements.
+    with (assets / "release-matched-h12-2026-11-30.tsv").open(newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if row["version"] == "v0.2.9":
+                samples_by_run[(row["version"], row["workload"])] = [float(row["median_rps"]) / 1000] * 3
+    with (assets / "release-029-cache-h2-2026-11-30.tsv").open(newline="") as f:
+        cache = list(csv.DictReader(f, delimiter="\t"))
+    if len(cache) != 8 or any(r["version"] != "v0.2.9" or r["workload"] != "cache-h2" for r in cache):
+        raise ValueError("0.2.9 cache-curve receipt is incomplete")
+    samples_by_run[("v0.2.9", "cache-h2")] = [median(float(r["rps"]) for r in cache) / 1000] * 3
     script = (assets / "docs.js").read_text()
     start = script.index("var CURVES = [")
     end = script.index("var curCurve =", start)

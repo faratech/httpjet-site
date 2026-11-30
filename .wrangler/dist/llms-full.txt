@@ -3220,7 +3220,7 @@ Loopback removes the external network and CDN, but a test may still include TLS 
 
 ## Performance across builds — interactive presentation
 
-The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5, 0.2.6, 0.2.7, and 0.2.8 runs on November 22, 23, 26, and 27. Dashed segments mark the boundary between runs.
+The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5 through 0.2.9 runs on November 22–30. Dashed segments mark the boundary between runs.
 
 Each run used a dedicated `c4-highmem-8` VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Explore the charts, build slides, or comparison view.
 

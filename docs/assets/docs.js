@@ -5,7 +5,7 @@
   "use strict";
   var doc = document, root = doc.documentElement;
   var AUDIO_STORAGE_KEY = "hj_epic_audio_v1";
-  var DOCS_ASSET_VER = "20261130a";
+  var DOCS_ASSET_VER = "20261130b";
 
   var makeRng = function (seed) {
     return function () {
@@ -2416,6 +2416,102 @@
     "Same-VM 10-round matched H1/H2 A/B vs 0.2.7: Cookied Cache H2 +658.5%, Empty H2 +14.8%, PHP H1 +14.8%, PHP H2 +9.9%, Big H2 +6.2%, Static H2 +5.1%, Static H1 +4.7%, Heavy H1 +4.2%.",
     "Same-VM 10-round matched HTTP/3 A/B vs 0.2.7: Cookied Cache H3 +47.4% (p99 -80.0%), Cached H3 +34.5%, Heavy H3 +32.8%, Empty H3 +15.9%, Static H3 +13.2%, PHP H3 +3.2%, Big H3 +1.2%."
   ]
+},
+{
+  "id": "b029",
+  "tag": "0.2.9",
+  "short": "2026-11-30 benchmark",
+  "date": "2026-11-30",
+  "commit": "25bb63c",
+  "era": 4,
+  "eraName": "0.2.9 release",
+  "regime": "reconstructed same-VM paired lab · PGO · 10 rounds",
+  "title": "0.2.9 — matched release benchmarks",
+  "summary": "A paired comparison on a Spot c4-highmem-8 VM measured 0.2.8 and the 0.2.9 source candidate. The recovered fixtures and H3 client settings differ from the published November 27 run.",
+  "kpis": [
+    {
+      "v": "2,119.5k rps",
+      "d": "10-round median",
+      "n": false,
+      "l": "H2 empty body"
+    },
+    {
+      "v": "167.4k rps",
+      "d": "private-cache mode off",
+      "n": false,
+      "l": "H2 cookied cache"
+    },
+    {
+      "v": "234.8k rps",
+      "d": "reconstructed client",
+      "n": false,
+      "l": "H3 empty body"
+    },
+    {
+      "v": "69.0k rps",
+      "d": "+51.1% vs 0.2.8 in this run",
+      "n": false,
+      "l": "H1 PHP/LSAPI"
+    }
+  ],
+  "chart": {
+    "title": "0.2.9 compared with 0.2.8",
+    "sub": "Same VM · reconstructed H1/H2 fixtures · 10 interleaved rounds",
+    "unit": "k req/s",
+    "series": [
+      "0.2.8",
+      "0.2.9"
+    ],
+    "rows": [
+      [
+        "H2 empty body",
+        [
+          2146.74205,
+          2119.46454
+        ]
+      ],
+      [
+        "H2 static 1 KiB",
+        [
+          1788.8833100000002,
+          1819.69516
+        ]
+      ],
+      [
+        "H2 heavy .htaccess",
+        [
+          1370.64392,
+          1364.2256100000002
+        ]
+      ],
+      [
+        "H2 cookied cache",
+        [
+          171.60679000000002,
+          167.36972
+        ]
+      ],
+      [
+        "H1 PHP/LSAPI",
+        [
+          45.68293,
+          69.03857
+        ]
+      ],
+      [
+        "H2 PHP/LSAPI",
+        [
+          48.532239999999994,
+          64.21206
+        ]
+      ]
+    ],
+    "foot": "PHP and cookie fixtures differ from the November 27 publication. Compare versions within this run."
+  },
+  "notes": [
+    "H1/H2 ran 180 cases with 47.6 million successful requests. HTTP/3 used reconstructed client settings for 140 cases and 4.4 million successful requests.",
+    "The original November 27 runner was not available. Results are a same-VM comparison and are not an exact replay."
+  ]
 }
     ];
 
@@ -2571,7 +2667,7 @@
       return out.join("");
     }
 
-    var curIdx = 0; /* Start at the first build in the timeline. */
+    var curIdx = BUILDS.length - 1; /* Show the latest measured build first. */
     var curMode = "deck";
     var curLens = 0;
     var cmpA = BUILDS.length - 2, cmpB = BUILDS.length - 1;
@@ -2734,6 +2830,8 @@
             {"idx": 21, "tag": "v0.2.5", "h2": 840.7, "h1": 382.6, "note": "Separate November 22 dedicated lab run", "separateRun": true},
             {"idx": 22, "tag": "v0.2.6", "h2": 1002.1, "h1": 390.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1045.4, "h1": 375.3, "note": "November 26 10-round matched lab (+10.0% H2 vs 0.2.6)", "separateRun": true}
+,
+            {"idx": 24, "tag": "v0.2.9", "h2": 1364.2, "h1": 440.4, "note": "Nov 30 reconstructed paired lab", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
@@ -2768,6 +2866,8 @@
             {"idx": 21, "tag": "v0.2.5", "h2": 1166.5, "h1": 406.2, "note": "Separate November 22 dedicated lab run", "separateRun": true},
             {"idx": 22, "tag": "v0.2.6", "h2": 1353.9, "h1": 406.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1451.2, "h1": 390.8, "note": "November 26 10-round matched lab (+13.6% H2 vs 0.2.6)", "separateRun": true}
+,
+            {"idx": 24, "tag": "v0.2.9", "h2": 1819.7, "h1": 479.7, "note": "Nov 30 reconstructed paired lab", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
@@ -2802,6 +2902,8 @@
             {"idx": 21, "tag": "v0.2.5", "php": 42.1, "cache": 900.3, "note": "Separate November 22 dedicated lab run", "separateRun": true},
             {"idx": 22, "tag": "v0.2.6", "php": 45.6, "cache": 1001.0, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "php": 60.4, "cache": 1311.1, "note": "November 26 10-round matched lab (+32.3% PHP, +20.5% cache vs 0.2.6)", "separateRun": true}
+,
+            {"idx": 24, "tag": "v0.2.9", "php": 69.0, "cache": 1356.7, "note": "Nov 30 reconstructed paired lab; cache uses separate 8-pair run", "separateRun": true}
           ],
           series: [
             { key: "php", label: "httpjet PHP/LSAPI H1 c=40 (k rps)", color: "#22d3ee" },
