@@ -956,7 +956,8 @@ window.DOCS_INDEX = [
    },
    {
     "id": "release-0-2-9",
-    "t": "0.2.9 candidate · HTTP/1.1 and HTTP/2"
+    "t": "0.2.9 candidate · HTTP/1.1 and HTTP/2",
+    "kw": "--page-cache-private"
    },
    {
     "id": "v029-http3",

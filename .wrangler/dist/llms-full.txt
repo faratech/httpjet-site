@@ -3347,6 +3347,8 @@ November 30, 2026. Ten interleaved rounds on one Spot c4-highmem-8 VM, with four
 
 Median results (TSV) · All rounds (TSV)
 
+The cookied H2 row above uses public page cache with private-cache mode off. A separate ten-round comparison with `--page-cache-private` enabled exercised the guest cookie memo path. Median throughput was 1,151,418 req/s on 0.2.8 and 1,192,716 on the candidate (+3.59%). The paired throughput interval ran from -3.42% to +11.69%. Download the private-cache rounds (TSV) .
+
 ## 0.2.9 candidate · HTTP/3
 
 Ten interleaved rounds on the same Spot VM. The native Quinn and Hyperium h3 client checked the status and full body of all 4,400,000 responses. This run retains the published workload sizes. It uses reconstructed client settings of 96 connections, four streams per connection and four load threads.
