@@ -27,7 +27,7 @@ ul{margin:6px 0}
 <header><div class="wrap">
 <h1>httpjet — Performance Benchmarks</h1>
 <div class="sub">Measured workloads and raw results for HTTPJet</div>
-<div class="sub">Latest benchmark results for <b>0.2.8</b> · dedicated lab · November 27, 2026. <a href="/docs/performance#release-0-2-8">Interactive comparisons and release curves</a>.</div>
+<div class="sub"><a href="#v0-2-9">0.2.9 candidate results</a> · latest published release <b>0.2.8</b> · dedicated lab · November 27, 2026. <a href="/docs/performance#release-0-2-8">Interactive comparisons and release curves</a>.</div>
 </div></header>
 <div class="wrap">
 
@@ -38,6 +38,34 @@ driven by <code>ab</code> (IP literal + Host header); HTTP/2 by <code>h2load</co
 PHP is served through httpjet's native LSAPI to an isolated <code>lsphp</code> pool. Static file-size
 fixtures are random blobs. RPS = requests/sec (higher is better); latency in ms. 
 </div>
+
+<h2 id="v0-2-9">0.2.9 candidate · HTTP/1.1 and HTTP/2</h2>
+<p>November 30, 2026. Ten interleaved rounds on one Spot c4-highmem-8 VM, with four vCPUs each for server and load generator. Both versions used fresh PGO. The same LLVM jump-threading workaround was applied to both. The 180 runs completed 47,600,000 requests without errors. This run used the recovered November 29 driver. Its cookie and PHP setup differs from the November 27 publication. Compare the two versions within this run.</p>
+<table><thead><tr><th>Workload</th><th>0.2.8 req/s</th><th>0.2.9 req/s</th><th>Change</th><th>0.2.8 p99 (ms)</th><th>0.2.9 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H2 empty body</th><td>2,146,742</td><td>2,119,465</td><td>-1.27%</td><td>0.106</td><td>0.105</td></tr>
+<tr><th scope="row">H2 static 1 KiB</th><td>1,788,883</td><td>1,819,695</td><td>+1.72%</td><td>0.203</td><td>0.201</td></tr>
+<tr><th scope="row">H2 static 64 KiB</th><td>172,894</td><td>176,687</td><td>+2.19%</td><td>1.910</td><td>1.720</td></tr>
+<tr><th scope="row">H2 heavy .htaccess</th><td>1,370,644</td><td>1,364,226</td><td>-0.47%</td><td>0.158</td><td>0.159</td></tr>
+<tr><th scope="row">H2 cookied cache</th><td>171,607</td><td>167,370</td><td>-2.47%</td><td>9.815</td><td>9.935</td></tr>
+<tr><th scope="row">H1 static 1 KiB</th><td>480,653</td><td>479,727</td><td>-0.19%</td><td>0.402</td><td>0.394</td></tr>
+<tr><th scope="row">H1 heavy .htaccess</th><td>443,594</td><td>440,394</td><td>-0.72%</td><td>0.349</td><td>0.347</td></tr>
+<tr><th scope="row">H1 PHP/LSAPI</th><td>45,683</td><td>69,039</td><td>+51.13%</td><td>1.630</td><td>0.998</td></tr>
+<tr><th scope="row">H2 PHP/LSAPI</th><td>48,532</td><td>64,212</td><td>+32.31%</td><td>4.280</td><td>2.390</td></tr>
+</tbody></table>
+<p><a href="data/release-matched-h12-2026-11-30.tsv">Median results (TSV)</a> · <a href="data/release-matched-h12-rounds-2026-11-30.tsv">All rounds (TSV)</a></p>
+
+<h2 id="v029-http3">0.2.9 candidate · HTTP/3</h2>
+<p>Ten interleaved rounds on the same Spot VM. The native Quinn and Hyperium h3 client checked the status and full body of all 4,400,000 responses. This run retains the published workload sizes. It uses reconstructed client settings of 96 connections, four streams per connection and four load threads.</p>
+<table><thead><tr><th>Workload</th><th>0.2.8 req/s</th><th>0.2.9 req/s</th><th>Change</th><th>0.2.8 p99 (ms)</th><th>0.2.9 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H3 empty body</th><td>235,655</td><td>234,779</td><td>-0.37%</td><td>4.040</td><td>4.071</td></tr>
+<tr><th scope="row">H3 static 1 KiB</th><td>220,054</td><td>219,379</td><td>-0.31%</td><td>4.358</td><td>4.357</td></tr>
+<tr><th scope="row">H3 heavy .htaccess</th><td>124,662</td><td>124,473</td><td>-0.15%</td><td>7.611</td><td>7.650</td></tr>
+<tr><th scope="row">H3 page-cache hit</th><td>60,356</td><td>60,412</td><td>+0.09%</td><td>17.029</td><td>17.505</td></tr>
+<tr><th scope="row">H3 cookied cache</th><td>46,948</td><td>46,629</td><td>-0.68%</td><td>15.619</td><td>16.341</td></tr>
+<tr><th scope="row">H3 PHP/LSAPI</th><td>36,682</td><td>36,429</td><td>-0.69%</td><td>16.010</td><td>16.063</td></tr>
+<tr><th scope="row">H3 static 64 KiB</th><td>47,087</td><td>47,193</td><td>+0.23%</td><td>17.849</td><td>19.109</td></tr>
+</tbody></table>
+<p><a href="data/release-matched-h3-rounds-2026-11-30.tsv">All rounds (TSV)</a></p>
 
 <h2 id="v0-2-8">0.2.8 · Dedicated lab · November 27, 2026</h2>
 <div class="card">

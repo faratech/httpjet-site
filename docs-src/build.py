@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261127d'
+VERSION = '20261130a'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -211,6 +211,55 @@ CHARTS = {
    [('plaintext H1 sendfile', [4852.5]), ('TLS 1.3 H1, kTLS off (rustls)', [2999.7]), ('TLS 1.3 H1, kTLS forced on (software, virtual NIC)', [2944.9])],
    'Software kTLS on a virtual GVE NIC is the expected-negative case; --ktls=auto refuses virtual NICs for this reason.'),
 }
+
+def candidate_benchmark_charts():
+    """Read the candidate's retained per-round measurements for the charts."""
+    import csv
+    from collections import defaultdict
+    from statistics import median
+
+    from validate_sources import WORKLOADS
+
+    labels = {workload: label for label, workload in WORKLOADS.items()}
+    for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
+        samples = defaultdict(dict)
+        source = Path(ASSETS) / f"release-matched-{name}-rounds-2026-11-30.tsv"
+        with source.open(newline="") as handle:
+            for row in csv.DictReader(handle, delimiter="\t"):
+                key = row["workload"], row["version"]
+                turn = int(row["round"])
+                if turn in samples[key]:
+                    raise ValueError(f"Duplicate benchmark round in {source}: {key}, {turn}")
+                samples[key][turn] = float(row["rps"]), float(row["p99_ms"])
+        workloads = list(dict.fromkeys(workload for workload, _ in samples))
+        expected_count = 9 if name == "h12" else 7
+        versions = ("v0.2.8", "v0.2.9")
+        if len(workloads) != expected_count or len(samples) != expected_count * len(versions):
+            raise ValueError(f"Incomplete benchmark workload inventory in {source}")
+        for workload in workloads:
+            for version in versions:
+                if set(samples[workload, version]) != set(range(1, 11)):
+                    raise ValueError(f"Incomplete benchmark series in {source}: {workload} {version}")
+        for key, col, unit, divisor, title in (
+            ("throughput", 0, "k req/s", 1000, "median throughput"),
+            ("p99", 1, "ms", 1, "median p99 latency"),
+        ):
+            rows = [
+                (labels[workload], [
+                    median(row[col] for row in samples[workload, version].values()) / divisor
+                    for version in versions
+                ])
+                for workload in workloads
+            ]
+            CHARTS[f"v029-{name}-{key}"] = (
+                f"{protocol} {title}, 0.2.8 and 0.2.9 candidate",
+                "Reconstructed same-VM run · 10 interleaved rounds · 4 server / 4 client vCPUs",
+                unit, list(versions), rows, "Compare versions within this run.",
+            )
+
+
+candidate_benchmark_charts()
+
 
 def fmtnum(v):
     return ('%g' % v) if v < 1000 else format(int(round(v)), ',')
