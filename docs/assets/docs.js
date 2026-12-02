@@ -5,7 +5,7 @@
   "use strict";
   var doc = document, root = doc.documentElement;
   var AUDIO_STORAGE_KEY = "hj_epic_audio_v1";
-  var DOCS_ASSET_VER = "20261202a";
+  var DOCS_ASSET_VER = "20261202b";
 
   var makeRng = function (seed) {
     return function () {
@@ -2831,7 +2831,8 @@
             {"idx": 22, "tag": "v0.2.6", "h2": 1002.1, "h1": 390.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1045.4, "h1": 375.3, "note": "November 26 10-round matched lab (+10.0% H2 vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "h2": 1364.2, "h1": 440.4, "note": "Nov 30 reconstructed paired lab", "separateRun": true}
+            {"idx": 24, "tag": "v0.2.9", "h2": 1364.2, "h1": 440.4, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
+            {"idx": 25, "tag": "v0.3.0", "h2": 1063.6, "h1": 350.2, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
@@ -2867,7 +2868,8 @@
             {"idx": 22, "tag": "v0.2.6", "h2": 1353.9, "h1": 406.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1451.2, "h1": 390.8, "note": "November 26 10-round matched lab (+13.6% H2 vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "h2": 1819.7, "h1": 479.7, "note": "Nov 30 reconstructed paired lab", "separateRun": true}
+            {"idx": 24, "tag": "v0.2.9", "h2": 1819.7, "h1": 479.7, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
+            {"idx": 25, "tag": "v0.3.0", "h2": 1378.9, "h1": 373.3, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
@@ -2903,7 +2905,8 @@
             {"idx": 22, "tag": "v0.2.6", "php": 45.6, "cache": 1001.0, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "php": 60.4, "cache": 1311.1, "note": "November 26 10-round matched lab (+32.3% PHP, +20.5% cache vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "php": 69.0, "cache": 1356.7, "note": "Nov 30 reconstructed paired lab; cache uses separate 8-pair run", "separateRun": true}
+            {"idx": 24, "tag": "v0.2.9", "php": 69.0, "cache": 1356.7, "note": "Nov 30 reconstructed paired lab; cache uses separate 8-pair run", "separateRun": true},
+            {"idx": 25, "tag": "v0.3.0", "php": 62.5, "cache": 1207.4, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true}
           ],
           series: [
             { key: "php", label: "httpjet PHP/LSAPI H1 c=40 (k rps)", color: "#22d3ee" },

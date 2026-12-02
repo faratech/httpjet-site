@@ -39,8 +39,33 @@ PHP is served through httpjet's native LSAPI to an isolated <code>lsphp</code> p
 fixtures are random blobs. RPS = requests/sec (higher is better); latency in ms. 
 </div>
 
-<h2 id="v0-3-0">0.3.0 vs 0.2.9 · ARM64 matched native-PGO</h2>
-<p>December 2, 2026. Isolated <code>unshare</code>+<code>chroot</code> jail on Voidrune (<code>aarch64</code>, 2 server / 1 load-generator vCPUs, calibrated A/A controls, alternating AB/BA pairs, two chained 17.6M-request 8-workload native-PGO runs comparing <code>0.3.0</code> against <code>0.2.9</code> <code>c4200be2</code>). On <code>php-h1</code> (11M matched requests total), <code>0.3.0</code> improved throughput by <b>~+2.82%</b>, reduced CPU/req by <b>~&minus;4.63%</b>, reduced p50 by <b>~&minus;2.36%</b>, and reduced p99 by <b>~&minus;5.49%</b>, while also cutting CPU/req on <code>static-h2</code> (&minus;2.58%) and <code>heavy-h1</code> (&minus;4.81%) and p50 on <code>cache-h2</code> (&minus;4.07%) with no statistically significant regression on any workload. On a 4-core <code>x86_64</code> isolated <code>--page-cache</code> check, <code>0.3.0</code> sustained <b>38,444 req/s</b> on PHP/H1 (99.98% on-core, <code>phase_oncore_finalize</code> &minus;16.4% to 3.82 &mu;s), <b>39,052 req/s</b> on PHP/H2 (100.0% on-core LSAPI), and <b>1,692,214 req/s</b> on static H2 (1.70 GB/s).</p>
+<h2 id="v0-3-0">0.3.0 vs 0.2.9 · Dedicated lab · December 2, 2026</h2>
+<div class="card">
+<p>Same-VM 10-round interleaved matched Unified-PGO comparison of <code>0.2.9</code> vs <code>0.3.0</code> on a dedicated GCE <code>c4-highmem-8</code> VM (loopback, 4 server / 4 load-generator vCPUs, <strong>340 runs, 53,200,000 requests, 0 errors</strong>). Covers HTTP/1.1, HTTP/2 (<code>h2load</code>, 48.8M requests), and HTTP/3 (native Rust <code>quinn</code>+<code>h3</code>, 96 connections &times; 4 streams, 4.4M requests with full body checks).</p>
+<table><thead><tr><th>HTTP/1.1 &amp; HTTP/2 Workload</th><th>0.2.9 req/s</th><th>0.3.0 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.0 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H2 empty body</th><td>1,661,514</td><td>1,614,108</td><td>&minus;2.85%</td><td>0.135</td><td>0.140</td></tr>
+<tr><th scope="row">H2 static 1 KiB</th><td>1,433,233</td><td>1,378,868</td><td>&minus;3.79%</td><td>0.232</td><td>0.272</td></tr>
+<tr><th scope="row">H2 static 64 KiB</th><td>139,695</td><td>138,058</td><td>&minus;1.17%</td><td>2.275</td><td><strong>2.205</strong></td></tr>
+<tr><th scope="row">H2 heavy .htaccess</th><td>1,072,098</td><td>1,063,603</td><td>&minus;0.79%</td><td>0.209</td><td><strong>0.205</strong></td></tr>
+<tr><th scope="row">H2 page-cache hit</th><td>1,227,664</td><td>1,207,396</td><td>&minus;1.65%</td><td>0.867</td><td><strong>0.682</strong> (&minus;21.3%)</td></tr>
+<tr><th scope="row">H2 cookied cache</th><td>154,698</td><td><strong>158,577</strong></td><td><strong>+2.51%</strong></td><td>10.610</td><td><strong>10.545</strong></td></tr>
+<tr><th scope="row">H1 static 1 KiB</th><td>366,304</td><td><strong>373,307</strong></td><td><strong>+1.91%</strong></td><td>0.530</td><td><strong>0.516</strong></td></tr>
+<tr><th scope="row">H1 heavy .htaccess</th><td>353,265</td><td>350,237</td><td>&minus;0.86%</td><td>0.438</td><td>0.439</td></tr>
+<tr><th scope="row">H1 PHP/LSAPI</th><td>63,321</td><td>62,490</td><td>&minus;1.31%</td><td>1.100</td><td><strong>1.095</strong></td></tr>
+<tr><th scope="row">H2 PHP/LSAPI</th><td>57,715</td><td><strong>59,388</strong></td><td><strong>+2.90%</strong></td><td>6.240</td><td><strong>6.080</strong></td></tr>
+</tbody></table>
+<table><thead><tr><th>HTTP/3 Workload</th><th>0.2.9 req/s</th><th>0.3.0 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.0 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H3 empty body</th><td>123,597</td><td><strong>123,882</strong></td><td><strong>+0.23%</strong></td><td>3.805</td><td>3.877</td></tr>
+<tr><th scope="row">H3 static 1 KiB</th><td>106,315</td><td>103,424</td><td>&minus;2.72%</td><td>4.653</td><td>4.745</td></tr>
+<tr><th scope="row">H3 heavy .htaccess</th><td>90,093</td><td>87,444</td><td>&minus;2.94%</td><td>5.080</td><td>5.170</td></tr>
+<tr><th scope="row">H3 page-cache hit</th><td>30,912</td><td>30,745</td><td>&minus;0.54%</td><td>16.256</td><td><strong>16.082</strong></td></tr>
+<tr><th scope="row">H3 cookied cache</th><td>31,484</td><td>30,809</td><td>&minus;2.14%</td><td>15.294</td><td>15.508</td></tr>
+<tr><th scope="row">H3 PHP/LSAPI</th><td>43,498</td><td>27,367</td><td>&minus;37.08%</td><td>11.523</td><td>16.710</td></tr>
+<tr><th scope="row">H3 static 64 KiB</th><td>10,428</td><td>10,309</td><td>&minus;1.14%</td><td>42.038</td><td>43.176</td></tr>
+</tbody></table>
+<p><a href="data/release-matched-h12-2026-12-02.tsv">Median H1/H2 TSV</a> · <a href="data/release-matched-h12-rounds-2026-12-02.tsv">All H1/H2 rounds TSV</a> · <a href="data/release-matched-h3-2026-12-02.tsv">Median H3 TSV</a> · <a href="data/release-matched-h3-rounds-2026-12-02.tsv">All H3 rounds TSV</a> · <a href="/docs/performance#release-0-3-0">Interactive comparisons</a></p>
+<p class="note"><b>Note:</b> The new on-core H3 LSAPI path regressed high-concurrency <code>H3 PHP/LSAPI</code> (&minus;37.08% at 96&times;4 QUIC streams) and is tracked for <code>0.3.1</code>. Separate <b>ARM64</b> (<code>aarch64</code>) matched native-PGO verification on Voidrune (two chained 17.6M-request runs) measured <b>+2.82%</b> throughput, <b>&minus;4.63%</b> CPU/req, and <b>&minus;5.49%</b> p99 on <code>php-h1</code>.</p>
+</div>
 
 <h2 id="v0-2-9">0.2.9 candidate · HTTP/1.1 and HTTP/2</h2>
 <p>November 30, 2026. Ten interleaved rounds on one Spot c4-highmem-8 VM, with four vCPUs each for server and load generator. Both versions used fresh PGO. The same LLVM jump-threading workaround was applied to both. The 180 runs completed 47,600,000 requests without errors. This run used the recovered November 29 driver. Its cookie and PHP setup differs from the November 27 publication. Compare the two versions within this run.</p>

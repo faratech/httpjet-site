@@ -104,7 +104,7 @@
   const top = document.createDocumentFragment();
   appendNodes(top, toNodes(header));
   body.insertBefore(top, shell);
-  const searchSlot = body.querySelector('script[src="assets/search-index.min.js?v=20261202a"]') || body.querySelector('script[src="assets/docs.min.js?v=20261202a"]');
+  const searchSlot = body.querySelector('script[src="assets/search-index.min.js?v=20261202b"]') || body.querySelector('script[src="assets/docs.min.js?v=20261202b"]');
   if (searchSlot) {
     const fragment = document.createDocumentFragment();
     appendNodes(fragment, toNodes(searchOverlay));

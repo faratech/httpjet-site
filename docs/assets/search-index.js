@@ -956,8 +956,13 @@ window.DOCS_INDEX = [
    },
    {
     "id": "release-0-3-0",
-    "t": "0.3.0 vs 0.2.9 · matched native-PGO verification (December 2, 2026)",
-    "kw": "Header FileETag DEFLATE H2EarlyHints FastBridge lsapi_ttfb HtaccessCache HeaderName HeaderMap::insert entry try_acquire aarch64 c4200be2 php-h1 static-h2 heavy-h1 cache-h2 x86_64 --page-cache phase_oncore_finalize"
+    "t": "0.3.0 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 2, 2026)",
+    "kw": "c4-highmem-8 h2load quinn"
+   },
+   {
+    "id": "release-0-3-0-h3",
+    "t": "HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)",
+    "kw": "quinn PHP LSAPI cookied cache static KiB page-cache hit aarch64 c4200be2 php-h1 static-h2 heavy-h1 cache-h2"
    },
    {
     "id": "release-0-2-9",

@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261202a'
+VERSION = '20261202b'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -221,41 +221,46 @@ def candidate_benchmark_charts():
     from validate_sources import WORKLOADS
 
     labels = {workload: label for label, workload in WORKLOADS.items()}
-    for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
-        samples = defaultdict(dict)
-        source = Path(ASSETS) / f"release-matched-{name}-rounds-2026-11-30.tsv"
-        with source.open(newline="") as handle:
-            for row in csv.DictReader(handle, delimiter="\t"):
-                key = row["workload"], row["version"]
-                turn = int(row["round"])
-                if turn in samples[key]:
-                    raise ValueError(f"Duplicate benchmark round in {source}: {key}, {turn}")
-                samples[key][turn] = float(row["rps"]), float(row["p99_ms"])
-        workloads = list(dict.fromkeys(workload for workload, _ in samples))
-        expected_count = 9 if name == "h12" else 7
-        versions = ("v0.2.8", "v0.2.9")
-        if len(workloads) != expected_count or len(samples) != expected_count * len(versions):
-            raise ValueError(f"Incomplete benchmark workload inventory in {source}")
-        for workload in workloads:
-            for version in versions:
-                if set(samples[workload, version]) != set(range(1, 11)):
-                    raise ValueError(f"Incomplete benchmark series in {source}: {workload} {version}")
-        for key, col, unit, divisor, title in (
-            ("throughput", 0, "k req/s", 1000, "median throughput"),
-            ("p99", 1, "ms", 1, "median p99 latency"),
-        ):
-            rows = [
-                (labels[workload], [
-                    median(row[col] for row in samples[workload, version].values()) / divisor
-                    for version in versions
-                ])
-                for workload in workloads
-            ]
-            CHARTS[f"v029-{name}-{key}"] = (
-                f"{protocol} {title}, 0.2.8 and 0.2.9 candidate",
-                "Reconstructed same-VM run · 10 interleaved rounds · 4 server / 4 client vCPUs",
-                unit, list(versions), rows, "Compare versions within this run.",
-            )
+    for prefix, date, versions, h12_count, label_desc, subtitle in (
+        ("v029", "2026-11-30", ("v0.2.8", "v0.2.9"), 9, "0.2.8 and 0.2.9 candidate",
+         "Reconstructed same-VM run · 10 interleaved rounds · 4 server / 4 client vCPUs"),
+        ("v030", "2026-12-02", ("v0.2.9", "v0.3.0"), 10, "0.2.9 vs 0.3.0",
+         "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
+    ):
+        for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
+            samples = defaultdict(dict)
+            source = Path(ASSETS) / f"release-matched-{name}-rounds-{date}.tsv"
+            with source.open(newline="") as handle:
+                for row in csv.DictReader(handle, delimiter="\t"):
+                    key = row["workload"], row["version"]
+                    turn = int(row["round"])
+                    if turn in samples[key]:
+                        raise ValueError(f"Duplicate benchmark round in {source}: {key}, {turn}")
+                    samples[key][turn] = float(row["rps"]), float(row["p99_ms"])
+            workloads = list(dict.fromkeys(workload for workload, _ in samples))
+            expected_count = h12_count if name == "h12" else 7
+            if len(workloads) != expected_count or len(samples) != expected_count * len(versions):
+                raise ValueError(f"Incomplete benchmark workload inventory in {source}")
+            for workload in workloads:
+                for version in versions:
+                    if set(samples[workload, version]) != set(range(1, 11)):
+                        raise ValueError(f"Incomplete benchmark series in {source}: {workload} {version}")
+            for key, col, unit, divisor, title in (
+                ("throughput", 0, "k req/s", 1000, "median throughput"),
+                ("p99", 1, "ms", 1, "median p99 latency"),
+            ):
+                rows = [
+                    (labels[workload], [
+                        median(row[col] for row in samples[workload, version].values()) / divisor
+                        for version in versions
+                    ])
+                    for workload in workloads
+                ]
+                CHARTS[f"{prefix}-{name}-{key}"] = (
+                    f"{protocol} {title}, {label_desc}",
+                    subtitle,
+                    unit, list(versions), rows, "Compare versions within this run.",
+                )
 
 
 candidate_benchmark_charts()

@@ -93,13 +93,13 @@
 
   <p class="sub">A Linux web server written in Rust. Serve HTTP/1.1, HTTP/2 and HTTP/3, run PHP through LSAPI, or migrate a compatible LiteSpeed configuration.</p>
 
-  <p class="sub">Latest release: <a href="/docs/performance#release-0-3-0"><b>v0.3.0</b></a> (embedded ModSecurity v3, ESI, multiplexed gRPC, H2 WebSockets, on-core H3 LSAPI). Lab results below: v0.2.8, loopback, 10-round matched median. <a href="/docs/performance#release-0-2-8">See the methods and raw results</a>.</p>
+  <p class="sub">Latest release: <a href="/docs/performance#release-0-3-0"><b>v0.3.0</b></a> (embedded ModSecurity v3, ESI, multiplexed gRPC, H2 WebSockets, transactional reloads, ACME). Lab results below: v0.3.0 on dedicated <code>c4-highmem-8</code>, loopback, 10-round matched median (53.2M requests, 0 errors). <a href="/docs/performance#release-0-3-0">See the methods and raw results</a>.</p>
 
   <div class="chips">
-    <a class="chip" href="/docs/performance#release-0-2-8" title="0.2.8 dedicated lab, November 27, 10-round matched median">⚡ <b><i>1466K</i></b> empty H2 req/s</a>
-    <a class="chip" href="/docs/performance#release-0-2-8" title="0.2.8 dedicated lab, November 27, 10-round matched median">🚀 <b><i>863K</i></b> cookied cache H2</a>
-    <a class="chip" href="/docs/performance#release-0-2-8" title="0.2.8 dedicated lab, November 27, 10-round matched HTTP/3 median">🌐 <b><i>145K</i></b> empty H3 req/s</a>
-    <a class="chip" href="/docs/performance#release-0-2-8">✦ <b>v0.2.8</b> benchmarks</a>
+    <a class="chip" href="/docs/performance#release-0-3-0" title="0.3.0 dedicated lab, December 2, 10-round matched median">⚡ <b><i>1614K</i></b> empty H2 req/s</a>
+    <a class="chip" href="/docs/performance#release-0-3-0" title="0.3.0 dedicated lab, December 2, 10-round matched median">🚀 <b><i>1207K</i></b> page-cache H2</a>
+    <a class="chip" href="/docs/performance#release-0-3-0" title="0.3.0 dedicated lab, December 2, 10-round matched HTTP/3 median">🌐 <b><i>124K</i></b> empty H3 req/s</a>
+    <a class="chip" href="/docs/performance#release-0-3-0">✦ <b>v0.3.0</b> benchmarks</a>
     <a class="chip" href="/docs/protocols" title="HTTP/1.1, HTTP/2 and HTTP/3 on io_uring">△ <b>HTTP/3</b> ready</a>
     <a class="chip" href="/docs/quickstart#install">↓ <b>Install</b></a>
     <a class="chip" href="/docs/">📄 <b>Docs</b></a>

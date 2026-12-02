@@ -30,7 +30,7 @@ Loopback removes the external network and CDN, but a test may still include TLS 
 
 ## Performance across builds — interactive presentation
 
-The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5 through 0.2.9 runs on November 22–30. Dashed segments mark the boundary between runs.
+The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5 through 0.3.0 runs on November 22–December 2. Dashed segments mark the boundary between runs.
 
 Each run used a dedicated `c4-highmem-8` VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Explore the charts, build slides, or comparison view.
 
@@ -127,11 +127,70 @@ Memo alone, instructions/request, frozen non-PGO binary, SINGULARITY loopback, 1
 
 Instructions show less native cache-hit work here. They count user-mode PMU over warmup plus measurement. They show no whole-machine CPU saving. Throughput and tails mixed under compiler load. The shipped claim therefore rests on the x86 ABBA. Source: `docs/pagecache-response-memo-experiment.md` in the source tree.
 
-## 0.3.0 vs 0.2.9 · matched native-PGO verification (December 2, 2026)
+## 0.3.0 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 2, 2026)
 
-`0.3.0` adds embedded ModSecurity v3 request/response inspection, LiteSpeed ESI fragment assembly, multiplexed upstream HTTP/2 gRPC, HTTP/2 WebSocket relay, transactional TCP/Unix/QUIC listener reloads, opt-in ACME automatic HTTPS, Apache `Header` expressions/echo/notes, `FileETag`, directory-scoped `DEFLATE`, scoped `H2EarlyHints`, on-core HTTP/3 LSAPI, split `FastBridge` + true `lsapi_ttfb` stage telemetry, and two waves of hot-path optimizations (parse-time sorted header merge phases with zero-alloc monotonic streaming, `HtaccessCache` TLS chain cache + byte-slice hashing, static `HeaderName` constants, single-probe `HeaderMap::insert`/`entry`, page-cache script-target cache shortcut, uncontended LSAPI permit `try_acquire`, and serialized background log-archive gzip).
+Ten interleaved rounds on one dedicated GCE `c4-highmem-8` VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds for both tags with identical LLVM flags). All **340 runs completed 53,200,000 requests with 0 errors** (48.8M H1/H2 via `h2load` + 4.4M H3 via native Rust `quinn`+`h3` checking status and full body). Compare the two versions within this matched run.
 
-**Voidrune `aarch64` matched native-PGO (two chained 17.6M-request 8-workload runs vs `0.2.9` `c4200be2`, calibrated A/A controls + alternating AB/BA pairs, 0 errors):** on `php-h1` (11M matched requests total), `0.3.0` improved throughput by **~+2.82%**, reduced CPU/req by **~−4.63%**, reduced p50 by **~−2.36%**, and reduced p99 by **~−5.49%**, while also cutting CPU/req on `static-h2` (−2.58%) and `heavy-h1` (−4.81%) and p50 on `cache-h2` (−4.07%) with no statistically significant regression on any workload. On a 4-core `x86_64` isolated `--page-cache` check, `0.3.0` sustained **38,444 req/s** on PHP/H1 (99.98% on-core, `phase_oncore_finalize` −16.4% to 3.82 μs), **39,052 req/s** on PHP/H2 (100.0% on-core LSAPI across 100k requests), and **1,692,214 req/s** on static H2 (1.70 GB/s).
+### HTTP/1.1 & HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)
+
+| Workload | 0.2.9 req/s | 0.3.0 req/s | Change | 0.2.9 p99 (ms) | 0.3.0 p99 (ms) |
+
+| H2 empty body | 1,661,514 | 1,614,108 | −2.85% | 0.135 | 0.140 |
+
+| H2 static 1 KiB | 1,433,233 | 1,378,868 | −3.79% | 0.232 | 0.272 |
+
+| H2 static 64 KiB | 139,695 | 138,058 | −1.17% | 2.275 | **2.205** |
+
+| H2 heavy .htaccess | 1,072,098 | 1,063,603 | −0.79% | 0.209 | **0.205** |
+
+| H2 page-cache hit | 1,227,664 | 1,207,396 | −1.65% | 0.867 | **0.682** (−21.3%) |
+
+| H2 cookied cache | 154,698 | **158,577** | **+2.51%** | 10.610 | **10.545** |
+
+| H1 static 1 KiB | 366,304 | **373,307** | **+1.91%** | 0.530 | **0.516** |
+
+| H1 heavy .htaccess | 353,265 | 350,237 | −0.86% | 0.438 | 0.439 |
+
+| H1 PHP/LSAPI | 63,321 | 62,490 | −1.31% | 1.100 | **1.095** |
+
+| H2 PHP/LSAPI | 57,715 | **59,388** | **+2.90%** | 6.240 | **6.080** |
+
+> [Benchmark Chart: v030-h12-throughput — H1/H2 median throughput, 0.2.9 vs 0.3.0 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+> [Benchmark Chart: v030-h12-p99 — H1/H2 median p99 latency, 0.2.9 vs 0.3.0 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+Median H1/H2 results (TSV) · All H1/H2 rounds (TSV)
+
+### HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)
+
+Native Rust `quinn` + Hyperium `h3` client (96 connections, 4 streams/conn, 4 load threads, full body verification) on the same VM.
+
+| Workload | 0.2.9 req/s | 0.3.0 req/s | Change | 0.2.9 p99 (ms) | 0.3.0 p99 (ms) |
+
+| H3 empty body | 123,597 | **123,882** | **+0.23%** | 3.805 | 3.877 |
+
+| H3 static 1 KiB | 106,315 | 103,424 | −2.72% | 4.653 | 4.745 |
+
+| H3 heavy .htaccess | 90,093 | 87,444 | −2.94% | 5.080 | 5.170 |
+
+| H3 page-cache hit | 30,912 | 30,745 | −0.54% | 16.256 | **16.082** |
+
+| H3 cookied cache | 31,484 | 30,809 | −2.14% | 15.294 | 15.508 |
+
+| H3 PHP/LSAPI | 43,498 | 27,367 | −37.08% | 11.523 | 16.710 |
+
+| H3 static 64 KiB | 10,428 | 10,309 | −1.14% | 42.038 | 43.176 |
+
+> [Benchmark Chart: v030-h3-throughput — H3 median throughput, 0.2.9 vs 0.3.0 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+> [Benchmark Chart: v030-h3-p99 — H3 median p99 latency, 0.2.9 vs 0.3.0 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+Median H3 results (TSV) · All H3 rounds (TSV)
+
+  ⎁   Honest findings
+Across H1/H2, `0.3.0` improved `H2 PHP/LSAPI` (+2.90%, p99 −2.6%), `H2 cookied cache` (+2.51%), `H1 static 1 KiB` (+1.91%), and `H2 page-cache hit` p99 (−21.3%, 0.867 → 0.682 ms) while adding embedded ModSecurity v3, LiteSpeed ESI, multiplexed gRPC, H2 WebSockets, transactional reloads, and ACME. On HTTP/3, the new on-core H3 LSAPI path regressed `H3 PHP/LSAPI` under 96×4 high-concurrency QUIC load (−37.08%, p99 11.52 → 16.71 ms); this is tracked for a `0.3.1` fix.
+
+**ARM64 (`aarch64`) matched native-PGO verification (Voidrune, two chained 17.6M-request 8-workload runs vs `0.2.9` `c4200be2`, calibrated A/A controls + AB/BA pairs, 0 errors):** on `php-h1` (11M matched requests), `0.3.0` improved throughput by **~+2.82%**, reduced CPU/req by **~−4.63%**, p50 by **~−2.36%**, and p99 by **~−5.49%**, while cutting CPU/req on `static-h2` (−2.58%) and `heavy-h1` (−4.81%) and p50 on `cache-h2` (−4.07%).
 
 ## 0.2.9 candidate · HTTP/1.1 and HTTP/2
 
