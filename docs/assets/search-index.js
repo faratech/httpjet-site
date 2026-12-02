@@ -955,6 +955,16 @@ window.DOCS_INDEX = [
     "kw": "coop --uring-ring legacy defer --no-page-cache-response-memo DIGESTS docs pagecache-response-memo-experiment.md"
    },
    {
+    "id": "release-0-3-1",
+    "t": "0.3.1-2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 2, 2026)",
+    "kw": "c4-highmem-8 h2load quinn --fast-early-bridge IORING_SETUP_SINGLE_ISSUER maintain_rpc BODY_BUFS Bytes"
+   },
+   {
+    "id": "release-0-3-1-h3",
+    "t": "HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)",
+    "kw": "quinn"
+   },
+   {
     "id": "release-0-3-0",
     "t": "0.3.0 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 2, 2026)",
     "kw": "c4-highmem-8 h2load quinn"

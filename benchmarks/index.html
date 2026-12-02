@@ -27,7 +27,7 @@ ul{margin:6px 0}
 <header><div class="wrap">
 <h1>httpjet — Performance Benchmarks</h1>
 <div class="sub">Measured workloads and raw results for HTTPJet</div>
-<div class="sub"><a href="#v0-3-0">0.3.0 vs 0.2.9 results</a> · latest release <a href="https://github.com/faratech/httpjet/releases/tag/v0.3.0"><b>0.3.0</b></a> · December 2, 2026. <a href="/docs/performance#release-0-3-0">Interactive comparisons and release curves</a>.</div>
+<div class="sub"><a href="#v0-3-1">0.3.1-2 vs 0.2.9 results</a> · latest release <a href="https://github.com/faratech/httpjet/releases/tag/v0.3.1-2"><b>0.3.1-2</b></a> · December 2, 2026. <a href="/docs/performance#release-0-3-1">Interactive comparisons and release curves</a>.</div>
 </div></header>
 <div class="wrap">
 
@@ -37,6 +37,33 @@ driven by <code>ab</code> (IP literal + Host header); HTTP/2 by <code>h2load</co
 ~no rewrite rules; the "heavy" vhost runs the production ~130-rule <code>.htaccess</code> front controller.
 PHP is served through httpjet's native LSAPI to an isolated <code>lsphp</code> pool. Static file-size
 fixtures are random blobs. RPS = requests/sec (higher is better); latency in ms. 
+</div>
+
+<h2 id="v0-3-1">0.3.1-2 vs 0.2.9 · Dedicated lab · December 2, 2026</h2>
+<div class="card">
+<p>Same-VM 10-round interleaved matched Unified-PGO comparison of <code>0.2.9</code> vs <code>0.3.1-2</code> on a dedicated GCE <code>c4-highmem-8</code> VM (loopback, 4 server / 4 load-generator vCPUs, <strong>340 runs, 53,200,000 requests, 0 errors</strong>). Resolves every <code>0.3.0</code> regression (<code>H3 PHP/LSAPI</code> &minus;37.08% &rarr; <strong>+1.45%</strong>, <code>H2 empty body</code> +1.43%, <code>H2 static 1 KiB</code> +0.57% / p99 &minus;4.1%, <code>H1 PHP/LSAPI</code> <strong>+6.14%</strong> / p99 &minus;8.3%, <code>H2 PHP/LSAPI</code> <strong>+4.88%</strong> / p99 &minus;6.7%).</p>
+<table><thead><tr><th>HTTP/1.1 &amp; HTTP/2 Workload</th><th>0.2.9 req/s</th><th>0.3.1-2 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.1-2 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H2 empty body</th><td>1,799,623</td><td><strong>1,825,442</strong></td><td><strong>+1.43%</strong></td><td>0.128</td><td><strong>0.127</strong></td></tr>
+<tr><th scope="row">H2 static 1 KiB</th><td>1,592,906</td><td><strong>1,601,908</strong></td><td><strong>+0.57%</strong></td><td>0.197</td><td><strong>0.189</strong> (&minus;4.1%)</td></tr>
+<tr><th scope="row">H2 static 64 KiB</th><td>166,781</td><td>165,192</td><td>&minus;0.95%</td><td>1.830</td><td>1.955</td></tr>
+<tr><th scope="row">H2 heavy .htaccess</th><td>1,202,390</td><td>1,189,837</td><td>&minus;1.04%</td><td>0.186</td><td>0.196</td></tr>
+<tr><th scope="row">H2 page-cache hit</th><td>1,441,135</td><td>1,437,609</td><td>&minus;0.24%</td><td>0.611</td><td>0.676</td></tr>
+<tr><th scope="row">H2 cookied cache</th><td>160,482</td><td><strong>164,758</strong></td><td><strong>+2.66%</strong></td><td>10.505</td><td><strong>10.140</strong> (&minus;3.5%)</td></tr>
+<tr><th scope="row">H1 static 1 KiB</th><td>418,901</td><td><strong>420,895</strong></td><td><strong>+0.48%</strong></td><td>0.439</td><td>0.446</td></tr>
+<tr><th scope="row">H1 heavy .htaccess</th><td>387,198</td><td><strong>392,520</strong></td><td><strong>+1.37%</strong></td><td>0.409</td><td>0.412</td></tr>
+<tr><th scope="row">H1 PHP/LSAPI</th><td>59,403</td><td><strong>63,050</strong></td><td><strong>+6.14%</strong></td><td>1.210</td><td><strong>1.110</strong> (&minus;8.3%)</td></tr>
+<tr><th scope="row">H2 PHP/LSAPI</th><td>55,513</td><td><strong>58,225</strong></td><td><strong>+4.88%</strong></td><td>6.945</td><td><strong>6.480</strong> (&minus;6.7%)</td></tr>
+</tbody></table>
+<table><thead><tr><th>HTTP/3 Workload</th><th>0.2.9 req/s</th><th>0.3.1-2 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.1-2 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H3 empty body</th><td>153,102</td><td><strong>153,985</strong></td><td><strong>+0.58%</strong></td><td>3.143</td><td><strong>3.056</strong> (&minus;2.8%)</td></tr>
+<tr><th scope="row">H3 static 1 KiB</th><td>128,869</td><td>127,999</td><td>&minus;0.68%</td><td>3.787</td><td>3.815</td></tr>
+<tr><th scope="row">H3 heavy .htaccess</th><td>110,221</td><td>108,069</td><td>&minus;1.95%</td><td>4.087</td><td>4.162</td></tr>
+<tr><th scope="row">H3 page-cache hit</th><td>107,100</td><td>106,576</td><td>&minus;0.49%</td><td>4.429</td><td><strong>4.403</strong></td></tr>
+<tr><th scope="row">H3 cookied cache</th><td>67,117</td><td><strong>68,364</strong></td><td><strong>+1.86%</strong></td><td>8.840</td><td>8.843</td></tr>
+<tr><th scope="row">H3 PHP/LSAPI</th><td>44,829</td><td><strong>45,479</strong></td><td><strong>+1.45%</strong></td><td>13.575</td><td><strong>13.283</strong> (&minus;2.2%)</td></tr>
+<tr><th scope="row">H3 static 64 KiB</th><td>13,391</td><td>13,156</td><td>&minus;1.76%</td><td>43.785</td><td><strong>41.740</strong> (&minus;4.7%)</td></tr>
+</tbody></table>
+<p><a href="data/release-matched-h12-2026-12-02-031.tsv">Median H1/H2 TSV</a> · <a href="data/release-matched-h12-rounds-2026-12-02-031.tsv">All H1/H2 rounds TSV</a> · <a href="data/release-matched-h3-2026-12-02-031.tsv">Median H3 TSV</a> · <a href="data/release-matched-h3-rounds-2026-12-02-031.tsv">All H3 rounds TSV</a> · <a href="/docs/performance#release-0-3-1">Interactive comparisons</a></p>
 </div>
 
 <h2 id="v0-3-0">0.3.0 vs 0.2.9 · Dedicated lab · December 2, 2026</h2>

@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261202b'
+VERSION = '20261202c'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -225,6 +225,8 @@ def candidate_benchmark_charts():
         ("v029", "2026-11-30", ("v0.2.8", "v0.2.9"), 9, "0.2.8 and 0.2.9 candidate",
          "Reconstructed same-VM run · 10 interleaved rounds · 4 server / 4 client vCPUs"),
         ("v030", "2026-12-02", ("v0.2.9", "v0.3.0"), 10, "0.2.9 vs 0.3.0",
+         "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
+        ("v031", "2026-12-02-031", ("v0.2.9", "v0.3.1-2"), 10, "0.2.9 vs 0.3.1-2",
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
     ):
         for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
