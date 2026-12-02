@@ -1,13 +1,13 @@
 {
  "https://httpjet.net/": {
-  "hash": "66243f1a26c4498c787f7d1c86441f43093a9848c77063d386e3d632d64dcadc",
-  "lastmod": "2026-11-27",
-  "submitted": "66243f1a26c4498c787f7d1c86441f43093a9848c77063d386e3d632d64dcadc"
+  "hash": "35b5eba8130d43340cc7f32f780aa617890b2fa2d160f2656eee990a6a54ca8b",
+  "lastmod": "2026-12-02",
+  "submitted": "35b5eba8130d43340cc7f32f780aa617890b2fa2d160f2656eee990a6a54ca8b"
  },
  "https://httpjet.net/benchmarks/": {
-  "hash": "743f491b81f36457fbc7ee5f2a7e8f8a895e9db85849c09f71a5ead004edd9f8",
-  "lastmod": "2026-11-27",
-  "submitted": "743f491b81f36457fbc7ee5f2a7e8f8a895e9db85849c09f71a5ead004edd9f8"
+  "hash": "bb43791ebd3d0b48a4817afc2620458c99a2930e8cb2cd853751b387b01244a7",
+  "lastmod": "2026-12-02",
+  "submitted": "bb43791ebd3d0b48a4817afc2620458c99a2930e8cb2cd853751b387b01244a7"
  },
  "https://httpjet.net/docs/": {
   "hash": "83bb0d052c8968e1eac41052bacda56a76f03871061f6863c681155d2a85ca63",
@@ -90,9 +90,9 @@
   "submitted": "019295ae42d41cfa69063cfc6b77e56c0e3839c0554295b201c746f558927444"
  },
  "https://httpjet.net/docs/performance": {
-  "hash": "92566d09cef7a5b56f67816effd294cf0cf1d5c09c35842007f6f3c69ddf5859",
-  "lastmod": "2026-11-27",
-  "submitted": "92566d09cef7a5b56f67816effd294cf0cf1d5c09c35842007f6f3c69ddf5859"
+  "hash": "03bda1af6ef60ea9fedbb3da6ffd0f287090791bfb0ab2c562af2a574710d8bf",
+  "lastmod": "2026-12-02",
+  "submitted": "03bda1af6ef60ea9fedbb3da6ffd0f287090791bfb0ab2c562af2a574710d8bf"
  },
  "https://httpjet.net/docs/protocols": {
   "hash": "87ec543afce1b1ee2f874fb669328b5e4b41f6770806b04ea700a81950b1e709",

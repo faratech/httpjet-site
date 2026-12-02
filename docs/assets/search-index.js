@@ -955,6 +955,11 @@ window.DOCS_INDEX = [
     "kw": "coop --uring-ring legacy defer --no-page-cache-response-memo DIGESTS docs pagecache-response-memo-experiment.md"
    },
    {
+    "id": "release-0-3-0",
+    "t": "0.3.0 vs 0.2.9 · matched native-PGO verification (December 2, 2026)",
+    "kw": "Header FileETag DEFLATE H2EarlyHints FastBridge lsapi_ttfb HtaccessCache HeaderName HeaderMap::insert entry try_acquire aarch64 c4200be2 php-h1 static-h2 heavy-h1 cache-h2 x86_64 --page-cache phase_oncore_finalize"
+   },
+   {
     "id": "release-0-2-9",
     "t": "0.2.9 candidate · HTTP/1.1 and HTTP/2",
     "kw": "--page-cache-private"

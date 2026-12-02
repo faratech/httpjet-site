@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261130b'
+VERSION = '20261202a'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -553,7 +553,7 @@ def pager(i):
         out += f'<a class="next" href="{href}"{" style=\"margin-left:auto\"" if not prev else ""}><div class="dir">Next →</div><div class="ttl">{nxt[1]}</div></a>'
     return out + '</nav>'
 
-FOOT = ('<p class="docfoot">httpjet · release behavior reviewed against <a href="https://github.com/faratech/httpjet/tree/v0.2.8">v0.2.8</a>; measurements and historical results are dated on their pages.<br>'
+FOOT = ('<p class="docfoot">httpjet · release behavior reviewed against <a href="https://github.com/faratech/httpjet/tree/v0.3.0">v0.3.0</a>; measurements and historical results are dated on their pages.<br>'
         'Source: <a href="https://github.com/faratech/httpjet">github.com/faratech/httpjet</a> · Home: <a href="https://httpjet.net/">httpjet.net</a> · Found an error? Open an issue on the repository.</p>')
 
 SLUGS = None
@@ -743,6 +743,7 @@ def main():
         '## Release and measurements',
         '',
         '- **Latest release and installation:** [GitHub Releases](https://github.com/faratech/httpjet/releases/latest). Linux io_uring is required. Check [capabilities](https://httpjet.net/docs/capabilities) for compatibility limits.',
+        '- **v0.3.0 matched native-PGO (2026-12-02):** Embedded ModSecurity v3 WAF, LiteSpeed ESI assembly, multiplexed HTTP/2 gRPC & WebSockets, transactional TCP/Unix/QUIC listener reloads, opt-in ACME automatic HTTPS, on-core HTTP/3 LSAPI, and hot-path optimizations. On Voidrune aarch64 matched native-PGO (two chained 17.6M-request 8-workload runs vs v0.2.9, calibrated A/A + AB/BA): PHP/H1 +2.82% RPS, -4.63% CPU/req, -2.36% p50, -5.49% p99; static-h2 -2.58% CPU/req; heavy-h1 -4.81% CPU/req; cache-h2 -4.07% p50. [Method and results](https://httpjet.net/docs/performance#release-0-3-0).',
         '- **v0.2.8 lab (2026-11-27):** Dedicated c4-highmem-8 VMs, loopback, four server and four load-generator vCPUs, Unified PGO, 10 interleaved matched rounds vs v0.2.7: H2 empty 1,465.8k req/s (+6.6%), H2 static 1 KiB 1,316.4k req/s (+3.8%), H2 heavy .htaccess 1,029.2k req/s (+5.7%), H2 cookied guest cache 863.5k req/s (+658.5%), H1 PHP/LSAPI 52.1k req/s (+11.2%), H2 PHP/LSAPI 48.1k req/s (+10.2%), and HTTP/3 empty 145.0k req/s (+15.9%). These synthetic measurements are not production capacity. [Method and raw results](https://httpjet.net/docs/performance#release-0-2-8).',
         '- **Historical comparison:** In one 2026 loopback experiment a 152 KB forum page returned 19,215 requests/s from cache and 480 requests/s through PHP. See [Performance](https://httpjet.net/docs/performance) for the workload and caveats.',
         '- **Historical telemetry:** In the August 30, 2026 origin sample the mean request was 9.99 ms and LSAPI time to first byte was 8.96 ms. LSAPI time includes waiting and is not PHP CPU time.',

@@ -127,6 +127,12 @@ Memo alone, instructions/request, frozen non-PGO binary, SINGULARITY loopback, 1
 
 Instructions show less native cache-hit work here. They count user-mode PMU over warmup plus measurement. They show no whole-machine CPU saving. Throughput and tails mixed under compiler load. The shipped claim therefore rests on the x86 ABBA. Source: `docs/pagecache-response-memo-experiment.md` in the source tree.
 
+## 0.3.0 vs 0.2.9 · matched native-PGO verification (December 2, 2026)
+
+`0.3.0` adds embedded ModSecurity v3 request/response inspection, LiteSpeed ESI fragment assembly, multiplexed upstream HTTP/2 gRPC, HTTP/2 WebSocket relay, transactional TCP/Unix/QUIC listener reloads, opt-in ACME automatic HTTPS, Apache `Header` expressions/echo/notes, `FileETag`, directory-scoped `DEFLATE`, scoped `H2EarlyHints`, on-core HTTP/3 LSAPI, split `FastBridge` + true `lsapi_ttfb` stage telemetry, and two waves of hot-path optimizations (parse-time sorted header merge phases with zero-alloc monotonic streaming, `HtaccessCache` TLS chain cache + byte-slice hashing, static `HeaderName` constants, single-probe `HeaderMap::insert`/`entry`, page-cache script-target cache shortcut, uncontended LSAPI permit `try_acquire`, and serialized background log-archive gzip).
+
+**Voidrune `aarch64` matched native-PGO (two chained 17.6M-request 8-workload runs vs `0.2.9` `c4200be2`, calibrated A/A controls + alternating AB/BA pairs, 0 errors):** on `php-h1` (11M matched requests total), `0.3.0` improved throughput by **~+2.82%**, reduced CPU/req by **~−4.63%**, reduced p50 by **~−2.36%**, and reduced p99 by **~−5.49%**, while also cutting CPU/req on `static-h2` (−2.58%) and `heavy-h1` (−4.81%) and p50 on `cache-h2` (−4.07%) with no statistically significant regression on any workload. On a 4-core `x86_64` isolated `--page-cache` check, `0.3.0` sustained **38,444 req/s** on PHP/H1 (99.98% on-core, `phase_oncore_finalize` −16.4% to 3.82 μs), **39,052 req/s** on PHP/H2 (100.0% on-core LSAPI across 100k requests), and **1,692,214 req/s** on static H2 (1.70 GB/s).
+
 ## 0.2.9 candidate · HTTP/1.1 and HTTP/2
 
 November 30, 2026. Ten interleaved rounds on one Spot c4-highmem-8 VM, with four vCPUs each for server and load generator. Both versions used fresh PGO. The same LLVM jump-threading workaround was applied to both. The 180 runs completed 47,600,000 requests without errors. This run used the recovered November 29 driver. Its cookie and PHP setup differs from the November 27 publication. Compare the two versions within this run.
