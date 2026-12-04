@@ -114,6 +114,42 @@
     </section>
 
     <section>
+<h2 id="release-0-3-2">0.3.2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 &amp; HTTP/3 (December 3, 2026)</h2>
+<p>Ten interleaved rounds on one dedicated GCE <code>c4-highmem-8</code> VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds for both tags with identical LLVM flags; <code>0.3.2</code> at <code>d2920c37</code> with <code>lto = "fat"</code>). All <strong>340 runs completed 53,200,000 requests with 0 errors</strong> (48.8M H1/H2 via <code>h2load</code> + 4.4M H3 via native Rust <code>quinn</code>+<code>h3</code> checking status and full body). <code>0.3.2</code> wins <strong>14 of 17 workloads</strong> over <code>0.2.9</code> — delivering all-time-high HTTP/3 throughput (<strong>217,023 req/s</strong> empty H3 <strong>+55.5%</strong>, <strong>186,623 req/s</strong> static 1 KiB H3 <strong>+53.7%</strong>, <strong>144,992 req/s</strong> heavy <code>.htaccess</code> H3 <strong>+43.4%</strong>, <strong>121,871 req/s</strong> page-cache H3 <strong>+24.2%</strong>, <strong>114,572 req/s</strong> cookied cache H3 <strong>+86.9%</strong>), <strong>5.79&times;</strong> faster cookied H2 page-cache hits (<strong>957,806 req/s</strong>, p99 <strong>&minus;89.9%</strong>), all-time-high PHP/LSAPI (<strong>69,198 req/s</strong> H1, <strong>64,876 req/s</strong> H2), and cleaner H2 tails via fat LTO, zero-clone H3 wire borrows, direct synchronous <code>&gt;4 KiB</code> H3 memo writes, 64-hit batched H3 accounting, in-place <code>Date</code>/<code>Age</code> hint refresh, shared H2 <code>ActiveMemoBatch</code> body backings, 4 KiB H2 inline bodies, and 15 KiB H1 wire coalescing.</p>
+<h3>HTTP/1.1 &amp; HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)</h3>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>0.2.9 req/s</th><th>0.3.2 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.2 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H2 empty body</th><td>1,757,607</td><td><strong>1,788,213</strong></td><td><strong>+1.74%</strong></td><td>0.142</td><td><strong>0.132</strong> (&minus;7.0%)</td></tr>
+<tr><th scope="row">H2 static 1 KiB</th><td>1,509,905</td><td><strong>1,556,574</strong></td><td><strong>+3.09%</strong></td><td>0.224</td><td><strong>0.217</strong> (&minus;3.1%)</td></tr>
+<tr><th scope="row">H2 static 64 KiB</th><td>152,524</td><td><strong>153,229</strong></td><td><strong>+0.46%</strong></td><td>2.050</td><td>2.070</td></tr>
+<tr><th scope="row">H2 heavy .htaccess</th><td>1,146,603</td><td><strong>1,185,052</strong></td><td><strong>+3.35%</strong></td><td>0.200</td><td><strong>0.195</strong> (&minus;2.5%)</td></tr>
+<tr><th scope="row">H2 page-cache hit</th><td>1,318,265</td><td>1,314,780</td><td>&minus;0.26%</td><td>0.828</td><td>0.874</td></tr>
+<tr><th scope="row">H2 cookied cache</th><td>165,479</td><td><strong>957,806</strong></td><td><strong>+478.81%</strong></td><td>10.625</td><td><strong>1.070</strong> (&minus;89.9%)</td></tr>
+<tr><th scope="row">H1 static 1 KiB</th><td>407,918</td><td><strong>413,352</strong></td><td><strong>+1.33%</strong></td><td>0.467</td><td><strong>0.462</strong> (&minus;1.1%)</td></tr>
+<tr><th scope="row">H1 heavy .htaccess</th><td>375,915</td><td><strong>376,702</strong></td><td><strong>+0.21%</strong></td><td>0.424</td><td><strong>0.417</strong> (&minus;1.7%)</td></tr>
+<tr><th scope="row">H1 PHP/LSAPI</th><td>68,244</td><td><strong>69,198</strong></td><td><strong>+1.40%</strong></td><td>1.020</td><td><strong>1.008</strong> (&minus;1.2%)</td></tr>
+<tr><th scope="row">H2 PHP/LSAPI</th><td>63,092</td><td><strong>64,876</strong></td><td><strong>+2.83%</strong></td><td>2.575</td><td><strong>2.490</strong> (&minus;3.3%)</td></tr>
+</tbody></table></div>
+<!--chart:v032-h12-throughput-->
+<!--chart:v032-h12-p99-->
+<p><a href="assets/release-matched-h12-2026-12-03-032.tsv">Median H1/H2 results (TSV)</a> · <a href="assets/release-matched-h12-rounds-2026-12-03-032.tsv">All H1/H2 rounds (TSV)</a></p>
+
+<h3 id="release-0-3-2-h3">HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)</h3>
+<p>Native Rust <code>quinn</code> + Hyperium <code>h3</code> client (96 connections, 4 streams/conn, 4 load threads, full body verification) on the same VM.</p>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>0.2.9 req/s</th><th>0.3.2 req/s</th><th>Change</th><th>0.2.9 p99 (ms)</th><th>0.3.2 p99 (ms)</th></tr></thead><tbody>
+<tr><th scope="row">H3 empty body</th><td>139,549</td><td><strong>217,023</strong></td><td><strong>+55.52%</strong></td><td>3.420</td><td><strong>2.426</strong> (&minus;29.1%)</td></tr>
+<tr><th scope="row">H3 static 1 KiB</th><td>121,439</td><td><strong>186,623</strong></td><td><strong>+53.68%</strong></td><td>4.222</td><td><strong>2.804</strong> (&minus;33.6%)</td></tr>
+<tr><th scope="row">H3 heavy .htaccess</th><td>101,094</td><td><strong>144,992</strong></td><td><strong>+43.42%</strong></td><td>4.762</td><td>6.305</td></tr>
+<tr><th scope="row">H3 page-cache hit</th><td>98,116</td><td><strong>121,871</strong></td><td><strong>+24.21%</strong></td><td>5.178</td><td>22.432</td></tr>
+<tr><th scope="row">H3 cookied cache</th><td>61,317</td><td><strong>114,572</strong></td><td><strong>+86.85%</strong></td><td>9.788</td><td>22.729</td></tr>
+<tr><th scope="row">H3 PHP/LSAPI</th><td>44,596</td><td>43,414</td><td>&minus;2.65%</td><td>13.482</td><td>14.144</td></tr>
+<tr><th scope="row">H3 static 64 KiB</th><td>11,780</td><td>11,743</td><td>&minus;0.32%</td><td>39.184</td><td>50.117</td></tr>
+</tbody></table></div>
+<!--chart:v032-h3-throughput-->
+<!--chart:v032-h3-p99-->
+<p><a href="assets/release-matched-h3-2026-12-03-032.tsv">Median H3 results (TSV)</a> · <a href="assets/release-matched-h3-rounds-2026-12-03-032.tsv">All H3 rounds (TSV)</a></p>
+    </section>
+
+    <section>
 <h2 id="release-0-3-1">0.3.1-2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 &amp; HTTP/3 (December 2, 2026)</h2>
 <p>Ten interleaved rounds on one dedicated GCE <code>c4-highmem-8</code> VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds for both tags with identical LLVM flags). All <strong>340 runs completed 53,200,000 requests with 0 errors</strong> (48.8M H1/H2 via <code>h2load</code> + 4.4M H3 via native Rust <code>quinn</code>+<code>h3</code> checking status and full body). <code>0.3.1-2</code> resolves the <code>0.3.0</code> H3 PHP/LSAPI regression (offloading H3 scripts via <code>--fast-early-bridge</code> while keeping H3 static/cache/memo on-core and H1/H2 LSAPI on-core), enables <code>IORING_SETUP_SINGLE_ISSUER</code> with tiered fallback, guards H2 <code>maintain_rpc</code> cold, pools H2 64 KiB file chunks and coalesced H3 responses through <code>BODY_BUFS</code>, and switches H3 cached QPACK headers to zero-copy <code>Bytes</code>.</p>
 <h3>HTTP/1.1 &amp; HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)</h3>

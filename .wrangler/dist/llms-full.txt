@@ -3317,6 +3317,66 @@ Memo alone, instructions/request, frozen non-PGO binary, SINGULARITY loopback, 1
 
 Instructions show less native cache-hit work here. They count user-mode PMU over warmup plus measurement. They show no whole-machine CPU saving. Throughput and tails mixed under compiler load. The shipped claim therefore rests on the x86 ABBA. Source: `docs/pagecache-response-memo-experiment.md` in the source tree.
 
+## 0.3.2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 3, 2026)
+
+Ten interleaved rounds on one dedicated GCE `c4-highmem-8` VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds for both tags with identical LLVM flags; `0.3.2` at `d2920c37` with `lto = "fat"`). All **340 runs completed 53,200,000 requests with 0 errors** (48.8M H1/H2 via `h2load` + 4.4M H3 via native Rust `quinn`+`h3` checking status and full body). `0.3.2` wins **14 of 17 workloads** over `0.2.9` — delivering all-time-high HTTP/3 throughput (**217,023 req/s** empty H3 **+55.5%**, **186,623 req/s** static 1 KiB H3 **+53.7%**, **144,992 req/s** heavy `.htaccess` H3 **+43.4%**, **121,871 req/s** page-cache H3 **+24.2%**, **114,572 req/s** cookied cache H3 **+86.9%**), **5.79×** faster cookied H2 page-cache hits (**957,806 req/s**, p99 **−89.9%**), all-time-high PHP/LSAPI (**69,198 req/s** H1, **64,876 req/s** H2), and cleaner H2 tails via fat LTO, zero-clone H3 wire borrows, direct synchronous `>4 KiB` H3 memo writes, 64-hit batched H3 accounting, in-place `Date`/`Age` hint refresh, shared H2 `ActiveMemoBatch` body backings, 4 KiB H2 inline bodies, and 15 KiB H1 wire coalescing.
+
+### HTTP/1.1 & HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)
+
+| Workload | 0.2.9 req/s | 0.3.2 req/s | Change | 0.2.9 p99 (ms) | 0.3.2 p99 (ms) |
+
+| H2 empty body | 1,757,607 | **1,788,213** | **+1.74%** | 0.142 | **0.132** (−7.0%) |
+
+| H2 static 1 KiB | 1,509,905 | **1,556,574** | **+3.09%** | 0.224 | **0.217** (−3.1%) |
+
+| H2 static 64 KiB | 152,524 | **153,229** | **+0.46%** | 2.050 | 2.070 |
+
+| H2 heavy .htaccess | 1,146,603 | **1,185,052** | **+3.35%** | 0.200 | **0.195** (−2.5%) |
+
+| H2 page-cache hit | 1,318,265 | 1,314,780 | −0.26% | 0.828 | 0.874 |
+
+| H2 cookied cache | 165,479 | **957,806** | **+478.81%** | 10.625 | **1.070** (−89.9%) |
+
+| H1 static 1 KiB | 407,918 | **413,352** | **+1.33%** | 0.467 | **0.462** (−1.1%) |
+
+| H1 heavy .htaccess | 375,915 | **376,702** | **+0.21%** | 0.424 | **0.417** (−1.7%) |
+
+| H1 PHP/LSAPI | 68,244 | **69,198** | **+1.40%** | 1.020 | **1.008** (−1.2%) |
+
+| H2 PHP/LSAPI | 63,092 | **64,876** | **+2.83%** | 2.575 | **2.490** (−3.3%) |
+
+> [Benchmark Chart: v032-h12-throughput — H1/H2 median throughput, 0.2.9 vs 0.3.2 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+> [Benchmark Chart: v032-h12-p99 — H1/H2 median p99 latency, 0.2.9 vs 0.3.2 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+Median H1/H2 results (TSV) · All H1/H2 rounds (TSV)
+
+### HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)
+
+Native Rust `quinn` + Hyperium `h3` client (96 connections, 4 streams/conn, 4 load threads, full body verification) on the same VM.
+
+| Workload | 0.2.9 req/s | 0.3.2 req/s | Change | 0.2.9 p99 (ms) | 0.3.2 p99 (ms) |
+
+| H3 empty body | 139,549 | **217,023** | **+55.52%** | 3.420 | **2.426** (−29.1%) |
+
+| H3 static 1 KiB | 121,439 | **186,623** | **+53.68%** | 4.222 | **2.804** (−33.6%) |
+
+| H3 heavy .htaccess | 101,094 | **144,992** | **+43.42%** | 4.762 | 6.305 |
+
+| H3 page-cache hit | 98,116 | **121,871** | **+24.21%** | 5.178 | 22.432 |
+
+| H3 cookied cache | 61,317 | **114,572** | **+86.85%** | 9.788 | 22.729 |
+
+| H3 PHP/LSAPI | 44,596 | 43,414 | −2.65% | 13.482 | 14.144 |
+
+| H3 static 64 KiB | 11,780 | 11,743 | −0.32% | 39.184 | 50.117 |
+
+> [Benchmark Chart: v032-h3-throughput — H3 median throughput, 0.2.9 vs 0.3.2 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+> [Benchmark Chart: v032-h3-p99 — H3 median p99 latency, 0.2.9 vs 0.3.2 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+Median H3 results (TSV) · All H3 rounds (TSV)
+
 ## 0.3.1-2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 2, 2026)
 
 Ten interleaved rounds on one dedicated GCE `c4-highmem-8` VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds for both tags with identical LLVM flags). All **340 runs completed 53,200,000 requests with 0 errors** (48.8M H1/H2 via `h2load` + 4.4M H3 via native Rust `quinn`+`h3` checking status and full body). `0.3.1-2` resolves the `0.3.0` H3 PHP/LSAPI regression (offloading H3 scripts via `--fast-early-bridge` while keeping H3 static/cache/memo on-core and H1/H2 LSAPI on-core), enables `IORING_SETUP_SINGLE_ISSUER` with tiered fallback, guards H2 `maintain_rpc` cold, pools H2 64 KiB file chunks and coalesced H3 responses through `BODY_BUFS`, and switches H3 cached QPACK headers to zero-copy `Bytes`.
