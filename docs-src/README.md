@@ -77,3 +77,8 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
   quoted string ending in `-` (for example `'era-' + n`).
 - `site/check_site.py OUT --old BUNDLE [--old BUNDLE ...]` checks that every URL and deep link of
   each earlier bundle still resolves.
+- **Long pages open short.** `site/site.js` folds a docs page that is taller than about four screens:
+  sections after the first two show only their heading (a release-results page folds at its `h3`
+  headings), tall diagrams and code blocks are clipped, and long tables show their first rows. A
+  deep link, an in-page link, find-in-page, a filter box or printing opens what it needs. Without
+  JavaScript everything is open. A section that holds a widget or tabs is never folded.

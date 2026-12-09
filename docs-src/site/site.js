@@ -16,7 +16,7 @@
   /* Long tables start folded to their first rows. Filterable tables and .keep tables are left alone. */
   document.querySelectorAll('body.docs .content table:not(.flagtable):not(.keep)').forEach(t => {
     const rows = [...t.querySelectorAll('tbody > tr')];
-    const keep = document.querySelector('.pagefilter') ? 5 : 8;   /* a page with its own filter box folds tighter */
+    const keep = document.querySelector('.pagefilter') ? 5 : 6;   /* a page with its own filter box folds tighter */
     if (rows.length <= keep + 2) return;
     const hash = location.hash.slice(1);
     if (hash && t.querySelector('#' + CSS.escape(hash))) return;
@@ -26,9 +26,24 @@
     b.addEventListener('click', () => { rows.forEach(r => r.classList.remove('xrow')); b.remove(); });
     (t.closest('.tablewrap') || t).after(b);
   });
+  /* A filterable table with no groups (the capability matrix) opens on its first rows as well. */
+  document.querySelectorAll('body.docs .content table.flagtable').forEach(t => {
+    const rows = [...t.querySelectorAll('tbody > tr')];
+    if (rows.length < 15 || t.querySelector('tr.grouphead')) return;
+    const hash = location.hash.slice(1);
+    if (hash && t.querySelector('#' + CSS.escape(hash))) return;
+    rows.slice(10).forEach(r => r.classList.add('xrow'));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'showrows'; b.textContent = 'Show all ' + rows.length + ' rows';
+    const all = () => { rows.forEach(r => r.classList.remove('xrow')); b.remove(); };
+    b.addEventListener('click', all);
+    (t.closest('.tablewrap') || t).after(b);
+    const bar = document.querySelector('[data-filter="' + t.id + '"]');
+    if (bar) { bar.addEventListener('input', all, { once: true }); bar.addEventListener('click', e => { if (e.target.closest('button')) all(); }); }
+  });
   /* Long code examples start clipped; the button opens them (a deep link into one opens it too). */
   document.querySelectorAll('body.docs .content pre').forEach(pre => {
-    if (pre.scrollHeight < 560 || pre.closest('.widget')) return;
+    if (pre.scrollHeight < 440 || pre.closest('.widget')) return;
     const lines = pre.textContent.replace(/\n$/, '').split('\n').length;
     pre.classList.add('clip');
     const b = document.createElement('button');
@@ -36,6 +51,80 @@
     b.addEventListener('click', () => { pre.classList.remove('clip'); b.remove(); });
     (pre.closest('.codeframe') || pre).after(b);
   });
+  /* Tall diagrams start clipped too: on most pages they were more than half the page's length. */
+  document.querySelectorAll('body.docs .content figure.diagram').forEach(fig => {
+    const hash = location.hash.slice(1);
+    if (fig.offsetHeight < 480 || (hash && (fig.id === hash || fig.querySelector('#' + CSS.escape(hash))))) return;
+    fig.classList.add('clip');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'showrows'; b.textContent = 'Show full diagram';
+    b.addEventListener('click', () => { fig.classList.remove('clip'); b.remove(); });
+    fig.after(b);
+  });
+  /* A long page opens on its first two sections; the rest show their heading until asked for.
+     Deep links, in-page links, the browser's find-in-page and the filter boxes open what they need.
+     A page that is one section (a release's results) folds at its h3 headings instead. */
+  {
+    const content = document.querySelector('body.docs .content');
+    let units = content ? [...content.querySelectorAll(':scope > section')].filter(s => s.querySelector(':scope > h2')).map(s => [s, s.querySelector(':scope > h2')]) : [];
+    let byH3 = false;
+    if (content && units.length < 2) {
+      const host = content.querySelector(':scope > section') || content;
+      const heads = [...host.querySelectorAll(':scope > h3')];
+      byH3 = heads.length >= 2;
+      units = !byH3 ? [] : heads.map(h => {
+        const g = document.createElement('div');
+        g.className = 'h3grp';
+        h.before(g);
+        let n = h;
+        while (n && (n === h || !(n.nodeType === 1 && n.matches('h3')))) { const next = n.nextSibling; g.appendChild(n); n = next; }
+        return [g, h];
+      });
+    }
+    if (content && units.length >= 2 && content.offsetHeight > 3600) {
+      const shut = [];
+      let all = null;
+      const open = s => {
+        const i = shut.indexOf(s);
+        if (i < 0) return;
+        shut.splice(i, 1);
+        s.classList.remove('shut');
+        s.querySelector(':scope > .secbody').removeAttribute('hidden');
+        s.querySelector(':scope > .sec-toggle').setAttribute('aria-expanded', 'true');
+        if (!shut.length && all) all.remove();
+      };
+      const openFor = id => { const el = id && document.getElementById(id); const s = el && el.closest('.shut'); if (s) open(s); return el; };
+      const hash = decodeURIComponent(location.hash.slice(1));
+      units.slice(units.length >= 4 && !byH3 ? 2 : 1).forEach(([s, h]) => {
+        if (s.matches('.solo') || s.querySelector('.widget, .tabs, [role=tablist]') || (hash && (h.id === hash || s.querySelector('#' + CSS.escape(hash))))) return;
+        const body = document.createElement('div');
+        body.className = 'secbody';
+        while (h.nextSibling) body.appendChild(h.nextSibling);
+        s.appendChild(body);
+        body.setAttribute('hidden', 'until-found');
+        body.addEventListener('beforematch', () => open(s));
+        s.classList.add('shut');
+        h.classList.add('sec-toggle'); h.tabIndex = 0; h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', 'false');
+        const flip = () => open(s);
+        h.addEventListener('click', flip);
+        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+        shut.push(s);
+      });
+      if (shut.length) {
+        all = document.createElement('button');
+        all.type = 'button'; all.className = 'showrows openall'; all.textContent = 'Open all ' + units.length + ' sections';
+        all.addEventListener('click', () => [...shut].forEach(open));
+        shut[0].before(all);
+        addEventListener('hashchange', () => { const el = openFor(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); });
+        document.addEventListener('click', e => {
+          const a = e.target.closest && e.target.closest('a[href*="#"]');
+          if (a && a.pathname === location.pathname) openFor(decodeURIComponent(a.hash.slice(1)));
+        }, true);
+        document.querySelectorAll('.filterbar input').forEach(i => i.addEventListener('input', () => [...shut].forEach(open), { once: true }));
+        addEventListener('beforeprint', () => [...shut].forEach(open));
+      }
+    }
+  }
   /* One filter box for every table on a reference page (configuration directives). */
   document.querySelectorAll('.pagefilter').forEach(bar => {
     const input = bar.querySelector('input'), count = bar.querySelector('.count');
@@ -55,7 +144,7 @@
   /* Long grouped flag tables (serve flags): groups start closed; searching or picking a group chip opens everything. */
   document.querySelectorAll('body.docs table.flagtable').forEach(t => {
     const heads = [...t.querySelectorAll('tr.grouphead')];
-    if (heads.length < 3 || t.querySelectorAll('tbody tr').length < 40) return;
+    if (heads.length < 3 || t.querySelectorAll('tbody tr').length < 30) return;
     const bar = document.querySelector('[data-filter="' + t.id + '"]');
     const rowsOf = g => [...t.querySelectorAll('tbody tr[data-group="' + g + '"]:not(.grouphead)')];
     t.classList.add('foldable', 'folded');

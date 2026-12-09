@@ -208,7 +208,7 @@ body.docs .content section.solo>h2:first-child{position:absolute;left:-9999px}
 body.filtering tr.xrow{display:table-row}body.filtering .showrows{display:none}
 body.docs .content tbody tr[hidden]{display:none}
 .pagefilter{margin:8px 0 4px}
-body.docs .content pre.clip{max-height:340px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+body.docs .content pre.clip{max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 body.docs .codeframe+.showrows,body.docs pre+.showrows{margin-top:8px}
 
 /* /benchmarks/: the machine-written report, re-shelled at build time */
@@ -259,3 +259,17 @@ body.docs .codeframe+.showrows,body.docs pre+.showrows{margin-top:8px}
 .faq-sites .site:last-child::before{content:" and "}
 @media(max-width:560px){.faq-group summary{padding:14px 16px;font-size:16px}.faq-group details>p{padding:0 16px 16px}}
 .more-rows{margin-top:14px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+body.docs .content figure.diagram.clip{max-height:300px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+body.docs figure.diagram+.showrows{margin-top:8px}
+body.docs .content .sec-toggle{cursor:pointer;display:flex;align-items:baseline;gap:12px}
+body.docs .content .sec-toggle::after{content:"+";margin-left:auto;color:var(--muted);font-weight:400}
+body.docs .content .sec-toggle[aria-expanded=true]{cursor:default}
+body.docs .content .sec-toggle[aria-expanded=true]::after{content:none}
+body.docs .content .sec-toggle:hover::after{color:#fff}
+body.docs .content section.shut{margin-bottom:0;padding-bottom:0}
+body.docs .content .shut>.sec-toggle{margin-bottom:10px}
+body.docs .content .h3grp.shut{border-top:1px solid var(--line);padding-top:2px}
+body.docs .openall{margin:6px 0 18px}
+.cl-more{border-top:1px solid var(--line);padding-top:22px}
+.cl-more>summary{cursor:pointer;font-weight:600;font-size:17px;padding-bottom:22px}
+body.docs .content .sec-toggle{overflow-wrap:anywhere;min-width:0}body.docs .content .h3grp{min-width:0;max-width:100%}body.docs .content .secbody{min-width:0;max-width:100%}

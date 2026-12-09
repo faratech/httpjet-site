@@ -8,7 +8,12 @@
    "date": "2026-12-08",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "64 KiB files over HTTP/3 are now spread across every CPU core: 18,746 to 32,191 requests per second in the dedicated lab",
+    "PHP requests from signed-in members now take a faster path",
+    "PHP POST requests that answer with a redirect or client error are now finished on the same core",
+    "103 Early Hints responses are now replayed inline"
+   ]
   },
   {
    "version": "0.3.3",
@@ -44,7 +49,12 @@
    "date": "2026-12-02",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Adds embedded ModSecurity v3 and LiteSpeed ESI support",
+    "Adds multiplexed gRPC and WebSockets over HTTP/2",
+    "Adds transactional configuration reloads and ACME support",
+    "PHP over HTTP/3 now runs on the request's core, but was 37% slower under heavy QUIC load in the lab"
+   ]
   },
   {
    "version": "0.2.9",
@@ -62,7 +72,12 @@
    "date": "2026-11-27",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Fixes 29 security and RFC-compliance bugs",
+    "Cached pages for visitors with cookies get a faster path, with strict separation of signed-in members",
+    "Access-log writes are now batched in 64 KiB chunks",
+    "Cached pages for visitors with cookies over HTTP/2: +658.5% requests per second vs 0.2.7 in the dedicated lab"
+   ]
   },
   {
    "version": "0.2.7",
@@ -70,7 +85,12 @@
    "date": "2026-11-26",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "PHP over HTTP/1.1 and HTTP/2 now runs on the same core that handles the request",
+    "Access-log line prefixes are now prepared in advance",
+    "HTTP/2 response flushes are now done in a single inline step",
+    "PHP over HTTP/1.1: +32.3% requests per second vs 0.2.6 in the same-VM lab"
+   ]
   },
   {
    "version": "0.2.6",
@@ -97,7 +117,12 @@
    "date": "2026-11-20",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Small response bodies are now coalesced, and HPACK and QPACK headers are encoded directly, across HTTP/1.1, HTTP/2 and HTTP/3",
+    "Fixes 36 reliability issues across transport, page cache, rewrite, proxy and lifecycle paths",
+    "Header and path lookups in .htaccess and rewrite evaluation no longer allocate memory",
+    "HTTP/2 empty-body responses: +50.2% requests per second vs 0.2.3 in the dedicated lab"
+   ]
   },
   {
    "version": "0.2.3",
@@ -105,7 +130,12 @@
    "date": "2026-11-17",
    "commits": 2,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Cacheable misses with no declared length now stream to the client while the cache stores them in the background",
+    "Streamed zstd responses are now encoded once and cached",
+    "New --buffered-work-min-bytes option makes large buffered encodes yield in 64 KiB slices",
+    "HTTP/2 static 1 KiB: 794.6k to 849.1k requests per second vs 0.2.2 in the 2026-11-21 lab sweep"
+   ]
   },
   {
    "version": "0.2.2",
@@ -113,7 +143,12 @@
    "date": "2026-11-12",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Closes a bypass of the HTTP/3 (QUIC) flood guard that used a second datagram on the handshake slot",
+    "Access files are re-read when their change time, size or inode changes",
+    "Proxied upstreams are asked for uncompressed responses when subFilter is used",
+    "Refused ACME orders are dropped, and the page-cache admission filter gives fewer false positives"
+   ]
   },
   {
    "version": "0.2.1",
@@ -121,7 +156,12 @@
    "date": "2026-11-12",
    "commits": 3,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "The page-cache admission threshold works again, so a never-requested URL is no longer stored",
+    "The page-cache startup scan can no longer race a purge by tag",
+    "PHP (LSAPI) length-prefix checks are now kept in release builds",
+    "New metrics for HTTP/1 connection ends and the page-cache admission table"
+   ]
   },
   {
    "version": "0.2.0",
@@ -129,7 +169,12 @@
    "date": "2026-11-11",
    "commits": 5,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "The .htaccess chain is now parsed once before the first connection, not by every serving thread",
+    "Slowest request in a 64-way burst right after boot: 508 ms to 3 ms with the production config",
+    "Fixes 20+ security and robustness issues, including WebSocket handshake validation and out-of-order PHP packets",
+    "New metrics for HTTP/2 connection ends, page-cache ghost hits and .htaccess parses"
+   ]
   },
   {
    "version": "0.1.12",
@@ -252,7 +297,10 @@
    "date": "2026-09-27",
    "commits": 1,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Files are now opened with openat2",
+    "HTTP/3 header compression (QPACK) is built with profile-guided optimization"
+   ]
   },
   {
    "version": "0.0.2",

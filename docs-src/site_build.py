@@ -421,7 +421,8 @@ def changelog_body(out_perf):
                      f'<ul>{ch}</ul><p class="cl-links">{links}</p></article>')
     return ('<section class="phero">\n  <div class="container">\n    <div class="eyebrow">Changelog</div>\n    <h1 class="title">Every httpjet release</h1>\n'
             '    <p class="lede">Each published release, newest first, with what its commit messages say changed. Speed changes are measured separately: see <a href="/performance/releases/">results by release</a>.</p>\n'
-            '  </div>\n</section>\n<section class="section" style="padding-top:24px;padding-bottom:96px">\n  <div class="container cl">\n' + '\n'.join(items)
+            '  </div>\n</section>\n<section class="section" style="padding-top:24px;padding-bottom:96px">\n  <div class="container cl">\n' + '\n'.join(items[:8])
+            + (f'\n<details class="cl-more"><summary>Earlier releases ({len(items) - 8})</summary>\n' + '\n'.join(items[8:]) + '\n</details>' if len(items) > 8 else '')
             + '\n    <p class="legend">Dates are release dates. Each entry covers its rebuilds (tags such as v0.3.3-2) as well.</p>\n  </div>\n</section>')
 
 
