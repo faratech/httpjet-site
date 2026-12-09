@@ -1,0 +1,102 @@
+    <h1>Build from source</h1>
+    <p class="lede" id="source">Build httpjet yourself to develop or test it. For a real site, use the <a href="quickstart.html#install">published release</a> instead.</p>
+    <p>The steps below build the program, check an example setup, serve it on this machine only (loopback), and test it. Start with the <a href="#prereqs">prerequisites</a>.</p>
+
+    <section>
+      <h2 id="prereqs">Source-build prerequisites</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>You need</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Linux with <strong>io_uring</strong></td><td>The monoio/io_uring transport is the only transport. Runtimes must allow <code>io_uring_setup</code>/<code>io_uring_enter</code>/<code>io_uring_register</code> (see <a href="operations.html#oci">OCI</a>).</td></tr>
+          <tr><td><strong>Rust 1.100.0+</strong>, edition 2024</td><td>The workspace's minimum Rust version (MSRV). You also need a C toolchain for aws-lc-rs and mimalloc.</td></tr>
+          <tr><td>OpenSSL 3.x headers + pkg-config</td><td>Only for <code>--features ocsp</code>. Other builds don't need it.</td></tr>
+          <tr><td>An LSAPI-capable <code>lsphp</code></td><td>Only for PHP. Static, proxy and FastCGI setups need no PHP.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section>
+      <h2 id="build">1 · Build the binary</h2>
+      <p>Clone <a href="https://github.com/faratech/httpjet">github.com/faratech/httpjet</a> and build just the <code>httpjet</code> program in release mode:</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>build</b> · cargo</span></div>
+        <pre><code>git clone https://github.com/faratech/httpjet.git
+cd httpjet
+
+<span class="t-c"># release build of just the binary crate (the workspace is large — always scope with -p)</span>
+cargo build <span class="t-k">--release</span> -p httpjet        <span class="t-c"># → target/release/httpjet</span>
+
+<span class="t-c"># optional build features (each still needs explicit runtime opt-in):</span>
+cargo build <span class="t-k">--release</span> -p httpjet <span class="t-k">--features</span> acme,ocsp,otel</code></pre>
+      </div>
+      <p>Add <code>--locked</code> for reproducible builds. A debug build compiles faster but runs about 5× slower, so use it only while iterating.</p>
+    </section>
+    <section>
+      <h2 id="check">2 · Validate a configuration tree</h2>
+      <p>httpjet reads its settings from a <em>server root</em>: a folder holding <code>conf/httpd_config.xml</code>, an optional <code>conf/mime.properties</code>, and the per-site (vhost) XML files they refer to. The <code>examples/litespeed/</code> folder is a small one: one listener on <code>127.0.0.1:8080</code> and one static site, <code>example.test</code>, with scripting and symlinks off.</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>check</b> · config lint</span></div>
+        <pre><code><span class="t-c"># parse the tree and print a summary (check is also the default subcommand)</span>
+target/release/httpjet <span class="t-k">--root</span> "$PWD/examples/litespeed" check
+
+<span class="t-c"># strict: exit non-zero on lint errors (warnings never fail) — the deploy gate</span>
+target/release/httpjet <span class="t-k">--root</span> "$PWD/examples/litespeed" check <span class="t-k">--strict</span></code></pre>
+      </div>
+      <p>Always pass an absolute <code>--root</code>. <code>check --strict</code> fails when:</p>
+      <ul>
+        <li>two sites (vhosts) share one docroot;</li>
+        <li>a site's docroot is missing;</li>
+        <li>a mapped site's configuration did not load;</li>
+        <li>the first secure listener's TLS configuration fails to load.</li>
+      </ul>
+      <p>Geo rules without a database fail even a plain <code>check</code>. Everything else only warns. <a href="configuration.html">Configuration</a> and <a href="capabilities.html">Capabilities &amp; limits</a> explain the warnings.</p>
+    </section>
+    <section>
+      <h2 id="run">3 · Serve on loopback</h2>
+      <p>Lasting settings live in the XML. <code>serve</code> flags are for one-off overrides. The example below is HTTP only, with PHP and the page cache off:</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>serve</b> · development</span></div>
+        <pre><code>target/release/httpjet <span class="t-k">--root</span> "$PWD/examples/litespeed" serve \
+  <span class="t-k">--http-addr</span> 127.0.0.1:8080 <span class="t-k">--https-addr</span> <span class="t-s">""</span> \
+  <span class="t-k">--workers</span> 1 <span class="t-k">--no-php</span></code></pre>
+      </div>
+      <p>For HTTPS and HTTP/3, first add a secure listener: set <code>keyFile</code>/<code>certFile</code> in the XML, then <code>&lt;quic&gt;&lt;quicEnable&gt;1&lt;/quicEnable&gt;&lt;/quic&gt;</code>, and serve with <code>--https-addr 127.0.0.1:8443</code>. The same port answers over TCP and UDP. See <a href="certificates.html">TLS, ACME &amp; OCSP</a>.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Keep test state separate</span><p>Give a test instance its own ports, its own <code>--php-socket</code>, a low <code>--php-children</code> and its own <code>--page-cache-store-path</code>. Never point a test instance at a production LSAPI socket.</p></div></div>
+    </section>
+    <section>
+      <h2 id="verify">4 · Verify</h2>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>verify</b> · curl</span></div>
+        <pre><code>curl -i -H <span class="t-s">'Host: example.test'</span> http://127.0.0.1:8080/
+
+<span class="t-c"># h2c prior knowledge on the same plain port</span>
+curl -i --http2-prior-knowledge -H <span class="t-s">'Host: example.test'</span> http://127.0.0.1:8080/
+
+<span class="t-c"># Prometheus metrics (loopback-only by design)</span>
+curl -s http://127.0.0.1:9090/metrics | grep -E '^httpjet_(requests_total|active_connections)'</code></pre>
+      </div>
+      <p>You should see a LiteSpeed-style ETag (<code>"size-mtime-inode;;;"</code>), <code>Vary: Accept-Encoding</code> on compressible responses, and an <code>Alt-Svc</code> header once QUIC (HTTP/3) is on.</p>
+    </section>
+    <section>
+      <h2 id="php">5 · Add PHP (optional)</h2>
+      <p>Tell httpjet where your LSAPI-capable <code>lsphp</code> is: use <code>&lt;phpConfig&gt;</code>, or an <code>lsapi</code> <code>extProcessor</code> plus a <code>scriptHandler</code>, in the XML. Then drop <code>--no-php</code> and httpjet starts its own private PHP pool.</p>
+      <p>For deploys with no downtime, run the PHP pool as a separate process instead:</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>two processes</b> · external pool</span></div>
+        <pre><code><span class="t-c"># terminal 1 — the persistent PHP pool</span>
+httpjet <span class="t-k">--root</span> /abs/root lsphp <span class="t-k">--php-socket</span> /run/httpjet-test/php.sock <span class="t-k">--php-children</span> 4
+
+<span class="t-c"># terminal 2 — the web tier dials it and never spawns lsphp itself</span>
+httpjet <span class="t-k">--root</span> /abs/root serve <span class="t-k">--http-addr</span> 127.0.0.1:8080 <span class="t-k">--https-addr</span> "" \
+  <span class="t-k">--lsphp-external</span> /run/httpjet-test/php.sock \
+  <span class="t-k">--lsphp-generation-file</span> /run/httpjet-test/php.sock.generation</code></pre>
+      </div>
+      <p><a href="lsapi.html#zero-downtime">LSAPI &amp; PHP</a> covers pools and reloads.</p>
+    </section>
+    <section>
+      <h2 id="source-troubleshooting">If something goes wrong</h2>
+      <dl class="trouble">
+        <dt>"Address already in use" when serving on loopback</dt>
+        <dd>Another program has that port. Pick a free loopback port for <code>--http-addr</code> (or the metrics port) and use the same port in your <code>curl</code> checks.</dd>
+        <dt><code>check --strict</code> fails</dt>
+        <dd>Read the first error: it is one of the four cases in <a href="#check">step 2</a>. Warnings never fail the check.</dd>
+      </dl>
+    </section>

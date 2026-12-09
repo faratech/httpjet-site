@@ -43,3 +43,19 @@ multi-kilobyte paths); keep long flowcharts `TB` so they fit the 760 px column.
 
 Facts on the pages come from `/usr/local/httpjet` (CLAUDE.md, ARCHITECTURE.md,
 RESULTS.md, docs/*.md, `serve --help`) — that tree is the only authority.
+
+## The redesigned site (`site_build.py`)
+
+`site_build.py` builds the new marketing pages, the `/performance/` section and the docs in the
+site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
+
+    python3 site_build.py                 # preview bundle -> .wrangler/preview (noindex, no analytics)
+    python3 site_build.py --production    # release bundle -> .wrangler/site (runs build.py first)
+    python3 site/check_site.py ../.wrangler/site --old ../.wrangler/dist --production   # launch gate
+
+- `site/facts.json`: every number and command shown on the marketing pages.
+- `site/pages/*.html`: marketing pages; `site/partials/`: header, footer, player.
+- `site/docs/pages.json`: pages cut out of a long source page (`"from"` + `"sections"`), shown under
+  their parent in the sidebar. `site/docs/<slug>.html` overrides `pages/<slug>.html`.
+- The build prints every page's length and fails when a rewritten page is over its limit
+  (900 words for a guide, 1,400 for an operator page).

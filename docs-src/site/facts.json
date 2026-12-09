@@ -1,0 +1,63 @@
+{
+  "_comment": "Single source of truth for numbers and links on the marketing pages. Every value must trace to docs-src/pages/*.html or the httpjet source repository docs; the 'source' keys say where.",
+  "version": "0.3.4",
+  "commit": "a3462fb",
+  "release_date": "December 8, 2026",
+  "release_anchor": "/performance/v0.3.4/",
+  "headline": "Logged-in PHP pages 60–67% faster, large HTTP/3 downloads +72%",
+  "headline_source": "docs-src/pages/performance.html #release-0-3-4 (on-core member PHP +60–67% req/s; H3 64 KiB +71.7%)",
+  "platforms": "Linux · amd64 and arm64",
+  "license": "GPL-3.0",
+  "rust_min": "1.100",
+  "repo": "https://github.com/faratech/httpjet",
+  "releases": "https://github.com/faratech/httpjet/releases",
+  "install_cmd": "curl -fsSLo install.sh https://github.com/faratech/httpjet/releases/latest/download/install.sh\nsudo sh ./install.sh",
+  "verify_cmd": "gh attestation verify ./install.sh --repo faratech/httpjet --signer-workflow faratech/httpjet/.github/workflows/installer-publish-now.yml",
+  "docker_cmd": "curl -fsSLo compose.yaml https://raw.githubusercontent.com/faratech/httpjet/main/packaging/docker/compose.yaml\ncurl -fsSLo seccomp-httpjet.json https://raw.githubusercontent.com/faratech/httpjet/main/packaging/oci/seccomp-httpjet.json\ndocker compose up -d",
+  "source_cmd": "git clone https://github.com/faratech/httpjet.git\ncd httpjet\ncargo build --locked --release -p httpjet",
+  "stats": {
+    "h2_empty": "1.51M",
+    "h2_empty_source": "0.3.4 dedicated lab, 1,509,725 empty H2 req/s, 10-round median (docs-src/pages/performance.html #release-0-3-4)",
+    "h3_empty": "200K",
+    "cache_x": "40×",
+    "cache_x_source": "docs/performance: 152 KB page, 19,215 req/s from cache vs 480 req/s through PHP",
+    "h3_empty_source": "0.3.4 dedicated lab, 200,501 empty H3 req/s"
+  },
+  "sites": [
+    "WindowsForum.com",
+    "MoonTimeNow.com",
+    "ThisDayInHistory.ai"
+  ],
+  "nav": [
+    [
+      "product",
+      "Product",
+      "/docs/capabilities"
+    ],
+    [
+      "performance",
+      "Performance",
+      "/performance/"
+    ],
+    [
+      "compare",
+      "Compare",
+      "/compare/"
+    ],
+    [
+      "migrate",
+      "Migrate",
+      "/docs/migration"
+    ],
+    [
+      "docs",
+      "Docs",
+      "/docs/"
+    ],
+    [
+      "download",
+      "Download",
+      "/download/"
+    ]
+  ]
+}

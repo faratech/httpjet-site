@@ -4,3 +4,7 @@ __pycache__/
 # Agent guidance stays on the server, not in this public repository (operator decision 2026-10-31)
 CLAUDE.md
 .claude/settings.local.json
+
+# site_build.py outputs (release bundle and preview bundle)
+.wrangler/site/
+.wrangler/preview/

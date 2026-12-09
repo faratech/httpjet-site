@@ -1,0 +1,105 @@
+    <h1>Quickstart</h1>
+    <p class="lede">Install httpjet on a Linux server and see its welcome page. Most people only need the first section.</p>
+
+    <div class="pathpick">
+      <a href="#install"><b>I have a fresh server</b><span>Install a published release with two commands.</span></a>
+      <a href="#docker"><b>I use Docker</b><span>Run the published image with Docker Compose.</span></a>
+      <a href="#toml-quickstart"><b>I'm not using LiteSpeed</b><span>Start from a short <code>httpjet.toml</code> instead of XML.</span></a>
+      <a href="build-from-source"><b>I'm working on httpjet</b><span>Build from source and test on loopback.</span></a>
+    </div>
+
+    <section>
+      <h2 id="before">Before you start</h2>
+      <p>For the published release you need:</p>
+      <ul>
+        <li>A fresh Linux server on <strong>amd64/x86-64 or arm64/aarch64</strong>.</li>
+        <li>Linux <strong>io_uring</strong>, the kernel feature httpjet uses for all its network and file work. Some containers and older kernels block it.</li>
+        <li>Ports 80 and 443 free, and root access to run the installer.</li>
+      </ul>
+      <p>You do <em>not</em> need a Rust toolchain, LiteSpeed, PHP or a domain name.</p>
+    </section>
+    <section>
+      <h2 id="install">Install a published release</h2>
+      <ol class="steps">
+        <li><b>Download and run the installer</b>
+          <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>install</b> · Linux</span></div><pre><code>curl -fsSLo install.sh https://github.com/faratech/httpjet/releases/latest/download/install.sh
+sudo sh ./install.sh</code></pre></div>
+        </li>
+        <li><b>Check the welcome page</b>
+          <p>A fresh install serves a welcome page at <code>http://SERVER-IP/</code> on port 80 and <code>https://SERVER-IP/</code> on port 443. On the server itself:</p>
+          <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>check</b> · local welcome page</span></div><pre><code>curl -f http://127.0.0.1/
+<span class="t-c"># Accept the self-signed certificate for this loopback check only</span>
+curl -fk https://127.0.0.1/</code></pre></div>
+          <p>To reach it from another machine, open TCP ports 80 and 443 in your firewall.</p>
+        </li>
+        <li><b>Put your site in place</b>
+          <dl class="kv">
+            <dt><code>/var/www/httpjet</code></dt><dd>your site files</dd>
+            <dt><code>/etc/httpjet/conf/</code></dt><dd>configuration</dd>
+            <dt><code>/var/log/httpjet</code></dt><dd>logs</dd>
+          </dl>
+        </li>
+        <li><b>Add a trusted certificate</b>
+          <p>Each install makes its own self-signed certificate, so browsers warn until you replace it. Set <code>keyFile</code> and <code>certFile</code> in <code>/etc/httpjet/conf/httpd_config.xml</code>. See <a href="certificates.html">TLS, ACME &amp; OCSP</a>.</p>
+        </li>
+        <li><b>Check the configuration, then restart</b>
+          <p>Run <code>httpjet --root /etc/httpjet check --strict</code>. Restart the service only after the check passes. See <a href="https://github.com/faratech/httpjet#install-on-linux">installation options and service commands</a>.</p>
+        </li>
+      </ol>
+
+      <h3 id="installer-details">What the installer does</h3>
+      <ul>
+        <li>Picks signed DEB/APT or RPM packages on supported systemd systems, or a signed portable archive.</li>
+        <li>Verifies the release before installing anything.</li>
+        <li>Creates a dedicated <code>httpjet</code> account.</li>
+        <li>Starts the service on a fresh install when it finds a supported supervisor. The portable <code>--init none</code> route installs without starting a service.</li>
+        <li>On upgrades, keeps your existing configuration and certificates.</li>
+      </ul>
+      <p>Plain HTTP does not redirect to HTTPS by itself. <a href="https://github.com/faratech/httpjet/releases/latest">GitHub Releases</a> also has the DEB, RPM and static archives if you prefer to install them by hand.</p>
+      <div class="callout note"><div class="ico">i</div><div class="body"><span class="tag">Check it's genuine</span><p>Release files carry GitHub Actions publication attestations. To verify the installer yourself: <code>gh attestation verify ./install.sh --repo faratech/httpjet --signer-workflow faratech/httpjet/.github/workflows/installer-publish-now.yml</code>. The release's full distribution matrix was not completed.</p></div></div>
+    </section>
+    <section>
+      <h2 id="toml-quickstart">Start without LiteSpeed configuration (<code>httpjet.toml</code>)</h2>
+      <p>If you aren't moving from LiteSpeed, you don't need its XML files. Since v0.3.x httpjet can read one short file of its own, <code>httpjet.toml</code>. Create it, check it and serve:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>init</b> · native TOML config</span></div><pre><code>httpjet init -o httpjet.toml
+httpjet --config httpjet.toml check --strict
+httpjet --config httpjet.toml serve --no-php</code></pre></div>
+      <p>It becomes the same internal configuration (<code>ServerConfig</code> IR) as LiteSpeed XML. It also offers ready-made middleware: <code>jwt_auth</code>, <code>forward_auth</code>, <code>basic_auth</code>, <code>cors</code>, per-route <code>rate_limit</code>, <code>spa_fallback</code>, <code>autoindex</code>, <code>health_path</code> and <code>access_log_format = "json"</code>. See <a href="configuration.html#toml">Native <code>httpjet.toml</code> configuration</a>.</p>
+    </section>
+    <section>
+      <h2 id="docker">Docker and Docker Desktop with WSL 2</h2>
+      <p>The published Linux image runs on Docker Engine, or Docker Desktop with the WSL 2 backend. Docker's default security profile (seccomp) blocks io_uring, so download the supplied profile with the Compose file:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>container</b> · Docker Compose</span></div><pre><code>curl -fsSLo compose.yaml https://raw.githubusercontent.com/faratech/httpjet/main/packaging/docker/compose.yaml
+curl -fsSLo seccomp-httpjet.json https://raw.githubusercontent.com/faratech/httpjet/main/packaging/oci/seccomp-httpjet.json
+docker compose up -d</code></pre></div>
+      <p>Then open <code>http://localhost:8080/</code> or <code>https://localhost:8443/</code>. The container makes a self-signed certificate and keeps it in a named volume, so browsers warn until you configure a trusted one. Your host kernel and container runtime must allow io_uring. More in the <a href="https://github.com/faratech/httpjet/blob/main/packaging/docker/README.md">Docker and WSL 2 guide</a>.</p>
+    </section>
+    <section>
+      <h2 id="wslc">Microsoft WSL Containers (<code>wslc</code>)</h2>
+      <p>Not supported today. The <a href="https://github.com/faratech/httpjet/blob/main/packaging/docker/README.md">Docker and WSL guide</a> tracks the current status.</p>
+    </section>
+    <section>
+      <h2 id="troubleshooting">If something goes wrong</h2>
+      <dl class="trouble">
+        <dt>The browser warns that the connection isn't private</dt>
+        <dd>Expected on a fresh install: the certificate is self-signed. Set <code>keyFile</code> and <code>certFile</code> to a trusted certificate (<a href="#install">step 4</a>).</dd>
+        <dt>The welcome page works on the server but not from outside</dt>
+        <dd>Open TCP ports 80 and 443 in the server's firewall. If you typed <code>http://</code>, note that httpjet does not redirect HTTP to HTTPS by itself.</dd>
+        <dt>Docker starts, but httpjet won't</dt>
+        <dd>Docker's default seccomp profile blocks io_uring. Use the supplied <code>seccomp-httpjet.json</code>, and make sure the host kernel and runtime allow io_uring (<a href="#docker">Docker</a>).</dd>
+        <dt>Microsoft WSL Containers (<code>wslc</code>)</dt>
+        <dd>Not supported yet. Use <a href="#docker">Docker Desktop with WSL 2</a> instead.</dd>
+      </dl>
+    </section>
+    <section>
+      <h2 id="next">Where to go next</h2>
+      <ul>
+        <li><a href="build-from-source">Build from source</a>: for development and testing.</li>
+        <li><a href="migration.html">Migrating from LiteSpeed</a>: check and switch a real setup.</li>
+        <li><a href="page-cache.html">Page cache</a>: turn on <code>--page-cache</code> safely.</li>
+        <li><a href="operations.html">Operations</a>: systemd, the PHP pool and rollback.</li>
+        <li><a href="configuration.html">Configuration</a>: the XML reference.</li>
+        <li><a href="cli.html">CLI reference</a>: every <code>serve</code> flag.</li>
+        <li><a href="https://github.com/faratech/httpjet">github.com/faratech/httpjet</a>: source and issue tracker.</li>
+      </ul>
+    </section>

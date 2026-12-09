@@ -1,0 +1,116 @@
+/* httpjet.net marketing pages: copy buttons, tabs, menu close. No dependencies; external file
+   (no inline script) so the CSP can later drop 'unsafe-inline'. */
+(() => {
+  /* The old landing/docs scripts (index.min.js, docs.min.js) carry a soft router that swaps
+     <body> between the old landing and the old docs shell. It would mangle these pages, so claim
+     its slot first: both scripts skip their router when window.__hjRouter is already set. */
+  if (!window.__hjRouter) window.__hjRouter = { navigate: u => { location.href = u; }, prefetch: () => {} };
+  document.documentElement.classList.add('js');
+  /* A section that moved to another page (the long pages were split): follow old deep links. */
+  {
+    const map = (window.__hjAnchors || {})[location.pathname.replace(/\.html$/, '')];
+    const id = decodeURIComponent(location.hash.slice(1));
+    const here = id && document.getElementById(id);
+    if (map && id && map[id] && (!here || here.hidden)) { location.replace(map[id] + '#' + id); return; }
+  }
+  /* Long tables start folded to their first rows. Filterable tables and .keep tables are left alone. */
+  document.querySelectorAll('body.docs .content table:not(.flagtable):not(.keep)').forEach(t => {
+    const rows = [...t.querySelectorAll('tbody > tr')];
+    const keep = document.querySelector('.pagefilter') ? 5 : 8;   /* a page with its own filter box folds tighter */
+    if (rows.length <= keep + 2) return;
+    const hash = location.hash.slice(1);
+    if (hash && t.querySelector('#' + CSS.escape(hash))) return;
+    rows.slice(keep).forEach(r => r.classList.add('xrow'));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'showrows'; b.textContent = 'Show all ' + rows.length + ' rows';
+    b.addEventListener('click', () => { rows.forEach(r => r.classList.remove('xrow')); b.remove(); });
+    (t.closest('.tablewrap') || t).after(b);
+  });
+  /* Long code examples start clipped; the button opens them (a deep link into one opens it too). */
+  document.querySelectorAll('body.docs .content pre').forEach(pre => {
+    if (pre.scrollHeight < 560 || pre.closest('.widget')) return;
+    const lines = pre.textContent.replace(/\n$/, '').split('\n').length;
+    pre.classList.add('clip');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'showrows'; b.textContent = 'Show full example (' + lines + ' lines)';
+    b.addEventListener('click', () => { pre.classList.remove('clip'); b.remove(); });
+    (pre.closest('.codeframe') || pre).after(b);
+  });
+  /* One filter box for every table on a reference page (configuration directives). */
+  document.querySelectorAll('.pagefilter').forEach(bar => {
+    const input = bar.querySelector('input'), count = bar.querySelector('.count');
+    const rows = [...document.querySelectorAll('body.docs .content tbody > tr')];
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      document.body.classList.toggle('filtering', !!q);
+      let n = 0;
+      rows.forEach(r => { const ok = !q || r.textContent.toLowerCase().includes(q); r.hidden = !ok; if (ok) n++; });
+      document.querySelectorAll('body.docs .content section').forEach(sec => {
+        const rs = [...sec.querySelectorAll('tbody > tr')];
+        sec.hidden = !!q && rs.length > 0 && rs.every(r => r.hidden);
+      });
+      count.textContent = q ? n + ' of ' + rows.length : '';
+    });
+  });
+  /* Long grouped flag tables (serve flags): groups start closed; searching or picking a group chip opens everything. */
+  document.querySelectorAll('body.docs table.flagtable').forEach(t => {
+    const heads = [...t.querySelectorAll('tr.grouphead')];
+    if (heads.length < 3 || t.querySelectorAll('tbody tr').length < 40) return;
+    const bar = document.querySelector('[data-filter="' + t.id + '"]');
+    const rowsOf = g => [...t.querySelectorAll('tbody tr[data-group="' + g + '"]:not(.grouphead)')];
+    t.classList.add('foldable', 'folded');
+    heads.forEach(h => {
+      const rows = rowsOf(h.dataset.group), n = document.createElement('span');
+      n.className = 'n'; n.textContent = rows.length; h.firstElementChild.append(n);
+      h.tabIndex = 0; h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', 'false');
+      const toggle = () => { const on = !h.classList.contains('open'); [h, ...rows].forEach(r => r.classList.toggle('open', on)); h.setAttribute('aria-expanded', on); };
+      h.addEventListener('click', toggle);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+    if (bar) {
+      const sync = () => setTimeout(() => t.classList.toggle('folded', !bar.querySelector('input').value.trim() && !bar.querySelector('.fchip[aria-pressed=true]')), 0);
+      bar.addEventListener('input', sync); bar.addEventListener('click', sync);
+    }
+  });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('button.copy');
+    if (!btn) return;
+    const pre = btn.closest('.codebox').querySelector('pre');
+    const text = [...pre.childNodes].filter(n => !(n.classList && n.classList.contains('p'))).map(n => n.textContent).join('').replace(/^\s+/gm, '').trim();
+    const done = ok => { btn.textContent = ok ? 'Copied ✓' : 'Press Ctrl+C'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+    else done(false);
+  });
+  document.querySelectorAll('[role=tablist]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    const select = (t, focus) => {
+      tabs.forEach(x => {
+        const on = x === t;
+        x.setAttribute('aria-selected', on);
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) t.focus();
+      if (history.replaceState) history.replaceState(null, '', '#' + t.id.replace(/^tab-/, ''));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+    const want = location.hash && document.getElementById('tab-' + location.hash.slice(1));
+    if (want && tabs.includes(want)) select(want);
+  });
+  /* Charts and widgets render after load and push headings down, so a deep link like
+     /performance/#release-0-3-4 can land in the wrong place. Re-align once they have drawn. */
+  if (location.hash.length > 1) {
+    const go = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); };
+    addEventListener('load', () => { go(); setTimeout(go, 400); }, { once: true });
+  }
+  document.addEventListener('click', e => {
+    const m = document.querySelector('details.menu[open]');
+    if (m && !m.contains(e.target)) m.open = false;
+  });
+})();

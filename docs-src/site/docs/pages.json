@@ -1,0 +1,61 @@
+{
+ "build-from-source": {
+  "title": "Build from source",
+  "desc": "Build httpjet from source and test it on loopback.",
+  "parent": "quickstart"
+ },
+ "page-cache-internals": {
+  "title": "How the page cache works",
+  "desc": "Cache keys, tiers, what gets stored and why.",
+  "parent": "page-cache",
+  "kind": "reference"
+ },
+ "page-cache-operations": {
+  "title": "Running the page cache",
+  "desc": "Storage, purging, stale serving, metrics and pre-production tests.",
+  "parent": "page-cache",
+  "kind": "reference"
+ },
+ "cli-serve": {
+  "title": "serve flags",
+  "desc": "Every httpjet serve flag, with its default, grouped and searchable.",
+  "parent": "cli",
+  "kind": "table",
+  "from": "cli",
+  "sections": [
+   "serve"
+  ],
+  "lede": "Every flag <code>httpjet serve</code> accepts, in 12 groups. Groups start closed: click one to open it, or search all of them at once.",
+  "stub": "About 120 flags in 12 groups. Most sites set fewer than ten: <code>--http-addr</code>, <code>--https-addr</code>, <code>--workers</code>, <code>--root</code>, <code>--page-cache</code>, <code>--php-socket</code>, <code>--lsphp-external</code>, <code>--no-mtls</code>, <code>--metrics-addr</code> and <code>--no-php</code>."
+ },
+ "cli-env": {
+  "title": "Environment variables",
+  "desc": "Environment variables httpjet reads at start-up: logging, syslog, telemetry and kill switches.",
+  "parent": "cli",
+  "kind": "table",
+  "from": "cli",
+  "sections": [
+   "env"
+  ],
+  "lede": "Variables httpjet reads once at start-up. Set them in your systemd unit drop-in; restart to change them."
+ },
+ "configuration-reference": {
+  "title": "Configuration directives",
+  "desc": "Every supported LiteSpeed XML directive: server, security, listeners, external processors, virtual hosts and contexts.",
+  "parent": "configuration",
+  "kind": "table",
+  "from": "configuration",
+  "sections": [
+   "server",
+   "security",
+   "listeners",
+   "extprocessor",
+   "vhosts",
+   "contexts"
+  ],
+  "lede": "Every LiteSpeed XML directive httpjet reads, by where it lives in the tree. Type to search all six tables at once; each table shows its first rows until you open it.",
+  "stub": "The full list of directives httpjet reads from the LiteSpeed XML tree, one table per level.",
+  "parent_title": "Configuration",
+  "filter": "filter directives… (e.g. gzip, vhost, timeout)"
+ }
+}

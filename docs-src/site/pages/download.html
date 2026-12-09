@@ -1,0 +1,57 @@
+<!--meta {"slug": "download", "active": "download", "title": "Download httpjet — install on Linux in two commands", "desc": "Install httpjet on Linux amd64 or arm64 with the one-line installer, Docker Compose, or build it from source."}-->
+<section class="phero">
+  <div class="container dl-top">
+    <div>
+      <div class="eyebrow">Download</div>
+      <h1 class="title">Get httpjet running</h1>
+      <p class="lede">Choose how you like to install software. Most people want the one-line installer.</p>
+    </div>
+    <div class="release">
+      <div class="mono c2" style="font-size:12px">LATEST RELEASE</div>
+      <div style="margin-top:6px"><span class="v">v{{facts.version}}</span><span class="d">{{facts.release_date}}</span></div>
+      <div class="meta">{{facts.platforms}} · signed packages</div>
+      <a href="{{facts.release_anchor}}" style="display:inline-block;margin-top:12px;font-weight:600;font-size:14px">What's new →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div role="tablist" aria-label="Install method" class="tabs-list">
+      <button type="button" role="tab" id="tab-installer" aria-controls="panel-installer" aria-selected="true">One-line installer</button>
+      <button type="button" role="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="false" tabindex="-1">Docker</button>
+      <button type="button" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="false" tabindex="-1">From source</button>
+    </div>
+    <div class="tab-body">
+      <div class="tab-main">
+        <div role="tabpanel" id="panel-installer" aria-labelledby="tab-installer">
+          <p class="intro">The installer picks the right signed package for your system (DEB or RPM, or a portable archive), checks the release and, on a fresh install, starts httpjet.</p>
+          <div class="codebox"><div class="codebox-bar"><span>terminal · recommended</span><div class="spacer"></div><button type="button" class="copy">Copy</button></div><pre>{{install_pre}}</pre></div>
+          <div class="then"><b>Then</b><span>Open <code>http://YOUR-SERVER-IP/</code> to see the welcome page. Put your site files in <code>/var/www/httpjet</code>. Settings are in <code>/etc/httpjet/conf/</code>.</span></div>
+        </div>
+        <div role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" hidden>
+          <p class="intro">Runs on Docker Engine, or Docker Desktop with WSL 2. Docker's default security profile blocks io_uring, so download the supplied profile too.</p>
+          <div class="codebox"><div class="codebox-bar"><span>terminal · Docker Compose</span><div class="spacer"></div><button type="button" class="copy">Copy</button></div><pre>{{docker_pre}}</pre></div>
+          <div class="then"><b>Then</b><span>Open <code>http://localhost:8080/</code> or <code>https://localhost:8443/</code>. Your browser warns about the self-signed certificate until you add a real one.</span></div>
+        </div>
+        <div role="tabpanel" id="panel-source" aria-labelledby="tab-source" hidden>
+          <p class="intro">For development and testing. You need Rust {{facts.rust_min}} or newer and a C toolchain.</p>
+          <div class="codebox"><div class="codebox-bar"><span>terminal · Rust {{facts.rust_min}}+</span><div class="spacer"></div><button type="button" class="copy">Copy</button></div><pre>{{source_pre}}</pre></div>
+          <div class="then"><b>Then</b><span>The program is at <code>target/release/httpjet</code>. Try it with the example setup in the <a href="/docs/quickstart">Quickstart</a>.</span></div>
+        </div>
+      </div>
+      <aside class="tab-side">
+        <div class="box"><h2>You need</h2><ul><li>Linux on amd64 or arm64</li><li>A kernel with io_uring</li><li>Free ports 80 and 443</li><li>Root access</li></ul></div>
+        <div class="box"><h2>Is it genuine?</h2><p>Release files carry GitHub Actions attestations. The installer verifies the release before it installs. To check it yourself:</p><div class="codebox" style="margin-top:10px"><div class="codebox-bar"><span>GitHub CLI</span><div class="spacer"></div><button type="button" class="copy">Copy</button></div><pre>{{verify_pre}}</pre></div></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container grid3">
+    <a class="card" href="/docs/quickstart"><h3>Quickstart</h3><p>From install to your first page.</p></a>
+    <a class="card" href="/docs/migration"><h3>Coming from LiteSpeed?</h3><p>Bring your existing setup across.</p></a>
+    <a class="card" href="{{facts.releases}}"><h3>All releases ↗</h3><p>DEB, RPM and static archives on GitHub.</p></a>
+  </div>
+</section>

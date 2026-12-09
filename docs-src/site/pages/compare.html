@@ -1,0 +1,29 @@
+<!--meta {"slug": "compare", "active": "compare", "title": "httpjet vs OpenLiteSpeed, nginx and Apache — an honest comparison", "desc": "How httpjet compares with OpenLiteSpeed, nginx and Apache: .htaccess, HTTP/3, PHP, platforms and license, and when to choose something else.", "flybys": true}-->
+<section class="phero center">
+  <div class="container" style="position:relative;z-index:2">
+    <div class="eyebrow">Compare</div>
+    <h1 class="title">How httpjet stacks up</h1>
+    <p class="lede">A side-by-side with the servers you probably know, including where httpjet is not the right fit.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="tablewrap">
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col" class="us"><span class="grad">httpjet</span></th><th scope="col">OpenLiteSpeed</th><th scope="col">nginx</th><th scope="col">Apache</th></tr></thead>
+        <tbody>
+{{compare_rows}}
+        </tbody>
+      </table>
+    </div>
+    <p class="legend">✓ yes · ◐ partly · — no. Each cell for another server links to the page of that project's own documentation it was checked against in December 2026. httpjet also reads an existing LiteSpeed or OpenLiteSpeed configuration tree, so a move does not start with a rewrite. If something has changed, <a href="{{facts.repo}}/issues">tell us on GitHub</a>. Full httpjet detail: <a href="/docs/capabilities">Capabilities</a>.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container fit">
+    <div class="good"><h2>httpjet is a great fit if…</h2><ul><li>you run LiteSpeed or OpenLiteSpeed today and want more speed</li><li>your sites are PHP: WordPress, XenForo, Laravel and similar</li><li>you want HTTP/3 and a page cache without extra moving parts</li></ul></div>
+    <div class="bad"><h2>Choose something else if…</h2><ul><li>you need Windows or macOS (httpjet runs only on Linux)</li><li>your host blocks io_uring, as some containers and older kernels do</li><li>you rely on classic CGI scripts or uWSGI</li></ul></div>
+  </div>
+</section>

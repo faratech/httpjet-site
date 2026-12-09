@@ -1,0 +1,43 @@
+<!--meta {"slug": "", "active": "home", "title": "httpjet — fast Linux web server in Rust, a drop-in for LiteSpeed", "desc": "httpjet is a fast Linux web server written in Rust. It reads the LiteSpeed setup you already have, runs PHP over LSAPI, and serves HTTP/1.1, HTTP/2 and HTTP/3.", "fx": true, "flybys": true}-->
+<section class="hero">
+  <div class="wrap" id="wrap">
+    <div class="kicker">A&nbsp;web&nbsp;server&nbsp;·&nbsp;in&nbsp;Rust</div>
+    <h1 class="mark">httpjet<span class="dot">.</span></h1>
+    <div class="tag" id="tag" aria-live="polite">
+      <span class="on">Built for speed.</span>
+      <span>Reads LiteSpeed configuration.</span>
+      <span>HTTP/1 · 2 · 3, natively.</span>
+      <span>Optional origin page cache.</span>
+      <span>Native LSAPI for PHP.</span>
+    </div>
+    <p class="sub">A fast Linux web server that reads the LiteSpeed setup you already have. Keep your PHP apps, <code>.htaccess</code> rules and cache plugins as they are.</p>
+    <div class="codebox">
+      <div class="codebox-bar"><span>install · {{facts.platforms}}</span><div class="spacer"></div><button type="button" class="copy">Copy</button></div>
+      <pre>{{install_pre}}</pre>
+    </div>
+    <div class="chips">
+      <a class="chip" href="/performance/#release-0-3-4" title="0.3.4 dedicated lab, 10-round median"><b class="c1">{{facts.stats.h2_empty}}</b> empty-page requests/s (HTTP/2)</a>
+      <a class="chip" href="/performance/" title="152 KB page: 19,215 req/s from cache vs 480 req/s through PHP"><b class="c2">{{facts.stats.cache_x}}</b> faster with the page cache</a>
+      <a class="chip" href="/docs/protocols"><b class="c3">HTTP/3</b> built in</a>
+      <a class="chip" href="{{facts.release_anchor}}"><b style="color:#fff">v{{facts.version}}</b> what's new</a>
+    </div>
+  </div>
+</section>
+
+<section class="proof" aria-label="In production">
+  <div class="container">
+    <span class="lbl">In production on</span>
+    {{sites}}
+  </div>
+</section>
+
+<section class="paths">
+  <div class="container">
+    <h2>Where do you want to start?</h2>
+    <div class="grid3">
+      <a class="card" href="/download/"><div class="mono c1">NEW SERVER</div><h3>Set up a new site</h3><p>Install, add your files and go live. You don't need LiteSpeed.</p><div class="go">Download →</div></a>
+      <a class="card" href="/docs/migration"><div class="mono c2">SWITCHING</div><h3>Move from LiteSpeed</h3><p>Test httpjet beside your current server, and switch once it matches.</p><div class="go">Migration guide →</div></a>
+      <a class="card" href="/compare/"><div class="mono c3">CURIOUS</div><h3>See how it compares</h3><p>httpjet next to LiteSpeed, nginx and Apache, including when to pick something else.</p><div class="go">Compare →</div></a>
+    </div>
+  </div>
+</section>

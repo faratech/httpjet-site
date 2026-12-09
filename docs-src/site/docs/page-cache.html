@@ -1,0 +1,48 @@
+    <h1>Page cache</h1>
+    <p class="lede">The page cache saves finished pages, so repeat visitors get them straight from memory instead of waiting for PHP to build them again.</p>
+    <p>It speaks LiteSpeed's cache protocol — <code>X-LiteSpeed-Cache-Control</code>, <code>X-LiteSpeed-Tag</code>, <code>X-LiteSpeed-Vary</code>, <code>X-LiteSpeed-Purge</code> — so sites tuned for LSCache need no app change.</p>
+
+    <div class="inshort"><b>IN SHORT</b><ul>
+      <li>Off until you start httpjet with <code>--page-cache</code>, and even then it stores only what your app marks as cacheable.</li>
+      <li>A response that sets a private cookie is never stored for the public. An optional private tier keeps per-session copies apart from public pages.</li>
+      <li>Your app clears pages by tag when content changes.</li>
+      <li>In one measurement a cached forum page was served 40× faster than building it with PHP (<a href="performance.html#cache-result">details</a>).</li>
+    </ul></div>
+
+
+    <section>
+      <h2 id="when">When to use it</h2>
+      <ul>
+        <li><strong>Use it</strong> for PHP sites where many visitors see the same pages: forums, blogs, news and shop catalogues, especially if you used LSCache before.</li>
+        <li><strong>It does nothing</strong> for pages your app never marks as cacheable, so turning it on is safe for sites that don't send cache headers. It simply won't help them.</li>
+      </ul>
+    </section>
+    <section>
+      <h2 id="turn-on">Turn it on</h2>
+      <ol class="steps">
+        <li><b>Start httpjet with <code>--page-cache</code></b><p>Optionally add a file tier so pages survive restarts: <code>--page-cache-store-path /dev/shm/jetcache</code> (see <a href="#tiers">where pages are kept</a>).</p></li>
+        <li><b>Let your app mark pages as cacheable</b><p>An LSCache plugin already does this. Otherwise send <code>X-LiteSpeed-Cache-Control: public,max-age=3600</code> on pages that look the same for every visitor (see <a href="#opt-in">your app decides</a>).</p></li>
+        <li><b>Check it works</b><p>Request the same page twice. The <code>x-litespeed-cache</code> response header goes from <code>miss</code> to <code>hit</code> (see <a href="#observing">checking that it works</a>). A page usually needs two visits before it is stored.</p></li>
+        <li><b>Run the safety tests before real traffic</b><p>See <a href="#gates">tests to pass before production</a>.</p></li>
+      </ol>
+    </section>
+    <section>
+      <h2 id="troubleshooting">If something goes wrong</h2>
+      <dl class="trouble">
+        <dt>Every request says <code>miss</code></dt>
+        <dd>Check that httpjet runs with <code>--page-cache</code> and that the response carries a public <code>X-LiteSpeed-Cache-Control</code> header. With the default admission threshold of 2, a page is stored on its second visit. Only GET and HEAD requests are cached.</dd>
+        <dt>Signed-in visitors always get a <code>miss</code></dt>
+        <dd>With <code>--page-cache-private</code> on, requests with a session use the private tier (TTL capped at 300 s). Without a session, or when the site's private policy doesn't allow it, they bypass the cache. See <a href="#keys">keys and tiers</a>.</dd>
+        <dt>The cache is empty after a restart</dt>
+        <dd>The default cache is in RAM only. Add <code>--page-cache-store-path</code> for a tmpfs tier that survives restarts. <code>/__hj_cache_ready</code> returns 503 while the boot scan reloads it.</dd>
+        <dt>Visitors see an old or wrong page</dt>
+        <dd>Purge by tag or with <code>*</code> through the <a href="#purge">loopback purge endpoint</a>. If a wrong page reached your CDN, purge the CDN zone too: rolling back httpjet does not remove copies already stored there.</dd>
+      </dl>
+    </section>
+    <section>
+      <h2 id="deeper">Go deeper</h2>
+      <ul>
+        <li><a href="page-cache-internals">How the page cache works</a>: cache headers, keys and tiers, and what gets stored.</li>
+        <li><a href="page-cache-operations">Running the page cache</a>: storage and sizing, purging, stale serving, metrics and the tests to pass before production.</li>
+      </ul>
+    </section>

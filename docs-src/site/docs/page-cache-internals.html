@@ -1,0 +1,96 @@
+    <h1>How the page cache works</h1>
+    <p class="lede">What decides whether a response is cached, how a request finds its saved copy, and how signed-in visitors are kept apart. For turning the cache on, see the <a href="page-cache">Page cache guide</a>.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: cache lookup and store."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage on"><span class="k">cache</span></span><span class="stage"><span class="k">dispatch</span></span><span class="stage"><span class="k">finalize</span></span><span class="stage on"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="overview">How it is built</h2>
+      <p><code>hj-pagecache</code> is the store: sharded LRU, W-TinyLFU admission, key/vary/tag indexes and the HJPC file tier. The <code>lscache/</code> glue runs <code>cache_lookup</code> before any backend, and <code>cache_store</code> after <code>finalize_response</code>. Both stay inert without <code>--page-cache</code>.</p>
+      <div class="chips">
+        <span class="chip"><span class="dot"></span>Off by default · app opt-in per response</span>
+        <span class="chip"><span class="dot"></span>Keyed by the ORIGINAL URI · identity-guarded</span>
+        <span class="chip"><span class="dot"></span>Public · private · shared-path tiers</span>
+        <span class="chip"><span class="dot"></span>RAM index · hot tier · tmpfs file tier</span>
+        <span class="chip"><span class="dot"></span>Tag purge · stale-while-revalidate · stale-if-error · single flight</span>
+        <span class="chip"><span class="dot"></span>Per-vhost dictionaries · survives restarts</span>
+      </div>
+      <div class="callout note"><div class="ico">i</div><div class="body"><span class="tag">Two memos, kept apart</span><p>Static files use a separate default-on per-worker memo (1 s TTL) — see <a href="rewrite.html#memo">Rewrite → Two caches</a>. It never serves page-cache entries. Since 0.1.11 the page cache has its own default-on response memo, fenced by freshness, Age and purge epochs (<code>--no-page-cache-response-memo</code> disables it). With the default <code>coop</code> ring it measured +27.6% RPS / −26.7% CPU per cookieless H2 hit — see <a href="performance.html#release-0-1-11">Performance → 0.1.11</a>.</p></div></div>
+    </section>
+    <section>
+      <h2 id="opt-in">Your app decides what is cached</h2>
+      <p class="plain">Nothing is cached unless the response says so. Your app (or its cache plugin) adds a header; httpjet follows it.</p>
+      <p>Store only when the app says so. Gate lookups with <code>&lt;enableCache&gt;</code>, <code>CacheLookup</code> and <code>[E=no-cache]</code>; gate storage with the response header. <code>respectCacheable</code>/<code>enablePostCache</code> parse but do not enforce.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>app → httpjet</b> · the cache protocol headers</span></div><pre><code>X-LiteSpeed-Cache-Control: public,max-age=3600            <span class="t-c"># public entry, one hour</span>
+X-LiteSpeed-Cache-Control: private,max-age=120            <span class="t-c"># per-session entry (needs --page-cache-private; TTL capped 300 s)</span>
+X-LiteSpeed-Cache-Control: public,max-age=60,stale-while-revalidate=600,stale-if-error=3600
+X-LiteSpeed-Cache-Control: no-cache                       <span class="t-c"># never store this response</span>
+X-LiteSpeed-Tag: T1234,forum7                             <span class="t-c"># purge tags</span>
+X-LiteSpeed-Vary: cookie=xf_style_id                      <span class="t-c"># vary the public entry on a declared cookie value</span>
+X-LiteSpeed-Purge: tag=T1234                              <span class="t-c"># drop every entry carrying this tag (also: * for all)</span></code></pre></div>
+      <p><strong>Standards mode.</strong> List vhosts in <code>--page-cache-standard-vhosts</code> for OLS <code>checkPublicCache</code> shape: plain <code>Cache-Control: public</code> opts in. All other guards still apply.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Backends cannot self-purge</span><p>Strip <code>X-LiteSpeed-*</code> from proxied upstream responses. Only LSAPI/PHP responses and loopback purge callers shape cache behavior.</p></div></div>
+    </section>
+    <section>
+      <h2 id="lookup">How a request finds a cached page</h2>
+      <p class="plain">Before running PHP, httpjet looks for a saved copy that matches this exact request. If it finds one that is still fresh, it sends it straight away.</p>
+      <!--diagram:cache-lookup|<strong>Choosing a cache route.</strong> This diagram assumes the request has passed the initial lookup gates. Public and private paths still apply their respective policy and response guards.-->
+      <!--diagram:cache-freshness|<strong>Finding a response.</strong> The original URI and vary dimensions form the key; identity is checked before serving. Misses may share a single backend render, while stale entries follow their configured windows.-->
+      <p>With private caching enabled, user or session markers select private routing when a session is available and the vhost permits it. Missing sessions or a disabled private policy bypass the cache; an admitted allowlisted invariant path uses public routing. With the private tier disabled, public routing still applies its other cache eligibility guards. Key on the <em>original</em> URI. Serve only on identity match. Serve stale in-window with background refresh; collapse concurrent misses.</p>
+    </section>
+    <section>
+      <h2 id="keys">Keys, tiers and the identity check</h2>
+      <p class="plain">Each saved page is filed under a <em>key</em> built from the address the visitor asked for. Signed-in visitors get separate, private copies, so one person never sees another's page. Try the explorer to see which key and tier a request gets.</p>
+      <div class="widget" id="cachekey">
+        <p class="widget__title">key &amp; tier explorer — change the request and the app's header</p>
+        <div class="widget__row">
+          <label>method<select name="method"><option>GET</option><option>HEAD</option><option>POST</option></select></label>
+          <label>scheme<select name="scheme"><option>https</option><option>http</option></select></label>
+          <label>host<input type="text" name="host" value="example.test"></label>
+          <label>path<input type="text" name="path" value="/threads/hello.123/"></label>
+          <label>query<input type="text" name="query" value="page=2"></label>
+          <label>vary cookie xf_style_id<input type="text" name="style" value="" placeholder="(absent)"></label>
+        </div>
+        <div class="widget__row">
+          <label>login markers<select name="member"><option value="guest">none</option><option value="session">non-empty xf_session</option><option value="user">xf_user without session</option></select></label>
+          <label class="inline"><input type="checkbox" name="private" checked> --page-cache-private on</label>
+          <label class="inline"><input type="checkbox" name="shared"> path matches shared allowlist and canary admits it</label>
+          <label class="inline"><input type="checkbox" name="origin"> the .htaccess chain reads Origin</label>
+        </div>
+        <div class="widget__row"><label>X-LiteSpeed-Cache-Control on the response<input type="text" name="hdr" value="public,max-age=3600"></label></div>
+        <div class="widget__out" aria-live="polite"></div>
+        <p class="widget__hint">Illustrative routing: assumes the vhost permits caching, the private policy is enabled when selected, and shared-path canary selection succeeds. Other request and response guards still apply. The key shown is not its byte layout.</p>
+      </div>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Invariant 1 · key by the original URI</span><p>Key on <code>orig_path</code>/<code>orig_query</code>, never the rewrite-resolved path. XenForo rewrites every page to <code>/index.php</code>; resolved-path keying once served one page to everyone.</p></div></div>
+      <p>Every entry records its host and raw request path. Serve only when both match; a collision degrades to a miss (<code>httpjet_pagecache_key_id_collisions_total</code>), never wrong content. Add three key dimensions: <strong>per-URL cookie vary</strong> (<code>X-LiteSpeed-Vary: cookie=NAME</code>, plus <code>--page-cache-vary-cookies</code>; header vary hashes with SHA-256), <strong>Origin</strong> when the chain reads it (2026-09-16), and <strong>epoch + generation</strong> from the first <a href="admin-api.html#write">API publication</a>. Only the canonical Host spelling reads or populates an entry. An absent Origin keeps the historic base key.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Tier</th><th>Routed when</th><th>Keyed by</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Public</strong></td><td>No login marker, or private tier disabled; also admitted shared paths</td><td>vhost · scheme · host · original path?query · vary cookies (· Origin)</td><td>Strip <code>Set-Cookie</code> and <code>X-LiteSpeed-*</code>. A private-cookie response never stores.</td></tr>
+          <tr><td><strong>Private</strong></td><td>Private tier enabled, non-empty session, and private policy allowed</td><td>public key + session-cookie value</td><td>Never touches public entries. TTL capped at 300 s.</td></tr>
+          <tr><td><strong>Shared paths</strong></td><td>Member cookie + <code>--page-cache-shared-paths</code> match, within canary %</td><td>public key</td><td>Visitor-invariant HMAC image endpoints only. Never HTML; malformed specs abort startup.</td></tr>
+          <tr><td><strong>Bypass</strong></td><td>Non-GET/HEAD, <code>[E=no-cache]</code>, or private routing without a session or permission</td><td>—</td><td>Counted as <code>httpjet_cache_bypass</code>.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section>
+      <h2 id="store">What gets stored</h2>
+      <p class="plain">A response is saved only if it passes a series of safety checks. Pages seen just once are usually skipped, so rarely visited pages don't push out popular ones.</p>
+      <!--diagram:cache-store|<strong>Store gates.</strong> Responses must pass request, response, policy, vary and size checks. Public entries also pass frequency admission; private entries do not. The file tier is optional.-->
+      <p>A response must pass the request, status, policy, vary, self-redirect, purge-race and size checks before it can be stored. Public entries must also pass the private-cookie guard and W-TinyLFU admission; private entries use session identity and skip the admission threshold. The file tier is optional.</p>
+      <h3 id="admission">W-TinyLFU admission</h3>
+      <!--diagram:admission|For public entries, a fixed-memory frequency sketch rejects one-hit wonders: at the default threshold of 2 an eligible URL can be stored on its second sighting. One request is ONE sighting — the on-core fast path probes uncounted and records only a hit it serves. Size weighting adds +1 per 256 KiB. With dictionaries making storage cheap, <code>--page-cache-admit-threshold 1</code> permits a first-sighting store for an eligible public response below 256 KiB. Tune by <code>httpjet_cache_hit_ratio_real</code> and <code>httpjet_cache_admit_ratio</code>.-->
+      <p>Reject one-hit wonders with a fixed-memory frequency sketch. For public entries at threshold 2 (default), the second sighting can be stored; one request counts as one sighting. Size weighting adds +1 per 256 KiB. Set <code>--page-cache-admit-threshold 1</code> to permit first-sighting storage for eligible public bodies below 256 KiB. Tune by <code>httpjet_cache_hit_ratio_real</code> and <code>httpjet_cache_admit_ratio</code>.</p>
+      <p>Decline a cacheable 3xx whose <code>Location</code> is the request's own URL (hosts normalized without port). Re-check that guard at serve time; the XF add-on refuses at a third layer. De-cache cacheable redirects from the CDN via the deny-CDN-cache transform.</p>
+    </section>
+    <section>
+      <h2 id="generations">Config reloads and cache namespaces</h2>
+      <p>Derive an <em>epoch</em> from the process-bound revision at first API publication. Key all entries by epoch + generation (including SIGHUP). In-flight renders finish in their own namespace; restarts return to the on-disk namespace. Obsolete entries age out normally.</p>
+    </section>
+    <section>
+      <h2 id="microcache">Very short caching (microcaching)</h2>
+      <p>Apps can set short TTLs with an explicit cache header such as <code>public,max-age=2</code>. The usual eligibility and admission checks still apply. Route-level XML microcache policy is unimplemented.</p>
+    </section>
+    <section>
+      <h2 id="capsules">XenForo public-shell capsules <span class="badge hj">application-specific</span></h2>
+      <p>Enable <code>--xf-capsule</code> (requires <code>--page-cache</code>) for a public HTML <em>shell</em> on member requests; the add-on fills member bits client-side. Empty <code>--xf-capsule-vhosts</code> disables every vhost. Cover routes with <code>--xf-capsule-paths</code> or <code>all-get-classified</code>. Set <code>--xf-capsule-stale-secs</code> (production 3600). Since 2026-10-04 members use the <em>public</em> entry; <code>--xf-capsule-dedicated-store</code> (default off) restores a dedicated copy.</p>
+      <!--diagram:xf-capsule|<strong>Cache surfaces for XenForo.</strong> The arrows identify possible paths rather than evaluation order. Each surface has its own request, policy and response gates; ineligible requests bypass it. The capsule shell is anonymized and member state is hydrated in the browser.-->
+    </section>

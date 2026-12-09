@@ -1,0 +1,90 @@
+    <h1>Running the page cache</h1>
+    <p class="lede">Where cached pages are kept and how many fit, how to clear them, what happens when PHP is slow or down, and how to check the cache is healthy. For turning the cache on, see the <a href="page-cache">Page cache guide</a>.</p>
+
+    <section>
+      <h2 id="tiers">Where pages are kept (RAM and tmpfs)</h2>
+      <p class="plain">By default the cache lives in memory and empties when httpjet restarts. Point it at a tmpfs folder and it keeps its pages across restarts. Use the calculator to see how many pages fit.</p>
+      <!--diagram:cache-tiers|<strong>Dual-cap tier model.</strong> The RAM index describes every entry; with a file tier, bodies live as immutable HJPC files and are charged metadata-only against <code>--page-cache-mem</code> while their footprint counts against <code>--page-cache-disk-mem</code>. A small hot tier fronts the files. Every teardown path (evict, expire, purge, replace) is synchronous under the shard lock; only the <code>unlink(2)</code> syscall is deferred to just after the lock is released.-->
+      <p>Default to in-RAM only; restarts flush it. Set <code>--page-cache-store-path /dev/shm/jetcache</code> (or <code>default</code>/<code>jetcache</code>) for a <strong>tmpfs-primary</strong> tier. <code>PageStore::store</code> normally writes eligible bodies as immutable files. If the file store cannot open, the cache runs in RAM. An individual persistence failure can also leave that entry in RAM. HJPC containers authenticate with <code>--page-cache-integrity-key</code>. The LiteSpeed <code>cacheStorePath</code> parses but stays unused.</p>
+      <ul>
+        <li><strong>Survives restarts.</strong> A boot scan (up to 8 threads) rebuilds the index — scan duration depends on the store contents and host. <code>/__hj_cache_ready</code> returns 503 while scanning, then 200 + <code>x-hj-cache-ready: 1</code> + <code>x-hj-cache-loaded: N</code>.</li>
+        <li><strong>Reclaim invariant.</strong> Live entries resolve to live bodies. A missing file fails closed to a miss and counts <code>disk_read_err</code>.</li>
+        <li><strong>Durable purges.</strong> Purges remove matching entries and unlink their files. The file tier persists purge state for restart recovery and logs write failures.</li>
+        <li><strong>Dictionaries compress at store.</strong> A background task dict-recompresses the identity birth copy (~3.5–9× smaller), never inline. Incompressible types never encode; vhosts in <code>--page-cache-egress-at-rest-vhosts</code> skip this job (0.1.6).</li>
+      </ul>
+      <div class="widget" id="budget">
+        <p class="widget__title">budget calculator — how many pages fit?</p>
+        <div class="widget__row">
+          <label>--page-cache-mem (MiB)<input type="number" name="mem" value="128" min="16"></label>
+          <label>--page-cache-disk-mem (MiB)<input type="number" name="disk" value="2048" min="0"></label>
+          <label>--page-cache-hot-mem (MiB)<input type="number" name="hot" value="192" min="0"></label>
+          <label>typical page (KB, identity)<input type="number" name="page" value="150" min="1"></label>
+          <label>dictionary ratio ×<input type="number" name="ratio" value="5" min="1" step="0.5"></label>
+        </div>
+        <div class="widget__out" aria-live="polite"></div>
+        <p class="widget__hint">Rules of thumb only (≈6 KB metadata per entry, ratio 3.5–9× on forum HTML). tmpfs <em>is</em> RAM. The starting values in this calculator match the defaults.</p>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>--page-cache-mem</code></td><td>128 MiB</td><td>RAM index budget. File-tier bodies charge metadata-only here.</td></tr>
+          <tr><td><code>--page-cache-disk-mem</code></td><td>2 GiB</td><td>tmpfs footprint cap. 0 falls back to <code>--page-cache-mem</code>.</td></tr>
+          <tr><td><code>--page-cache-hot-mem</code></td><td>192 MiB</td><td>Hot bodies in RAM before files. Cold hits pay one tmpfs read + decode.</td></tr>
+          <tr><td><code>--page-cache-store-path</code></td><td><em>none</em></td><td>Enables the file tier. Deploy gate <code>ALLOW_PAGE_CACHE_FILE_TIER=1</code>.</td></tr>
+          <tr><td><code>--page-cache-dict-vhost</code> / <code>--page-cache-dict</code> / <code>--page-cache-dict-level</code></td><td>—</td><td>Per-vhost / fallback dictionaries; level 1–19 (default 12). Rotation needs a restart.</td></tr>
+          <tr><td><code>--page-cache-vary-default</code></td><td><em>empty</em></td><td><code>name=value</code> keyed as absent. E.g. <code>xf_style_id=50</code>.</td></tr>
+          <tr><td><code>--page-cache-opt-in-status</code> / <code>--page-cache-303-prefixes</code></td><td><em>empty</em></td><td>Cache 303/404/410 on explicit public opt-in only. TTL ≤ 300 s, no stale; default caches 200/301.</td></tr>
+          <tr><td><code>--page-cache-stream-fill-vhosts</code></td><td><em>empty</em></td><td>Stream length-less public 200 misses frame by frame. Errors and over-cap bodies never store.</td></tr>
+          <tr><td><code>--page-cache-egress-at-rest-vhosts</code></td><td><em>empty</em></td><td>Keep dictionary-less zstd at rest; skip re-encode. Stored copy stays larger; capsules keep the dictionary path.</td></tr>
+        </tbody></table></div>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Dictionaries can retain content</span><p>Train only on public, logged-out pages of one vhost. Served bytes are never dictionary-encoded. A missing compatible dictionary is a miss, never undecodable output.</p></div></div>
+    </section>
+    <section>
+      <h2 id="variants">Variants, compression and egress</h2>
+      <p>See <a href="compression.html#cache-interaction">Compression → cache interaction</a>. Variant and egress rules now live there.</p>
+    </section>
+    <section>
+      <h2 id="purge">Clearing pages (purge)</h2>
+      <p class="plain">When content changes, your app tells httpjet which tagged pages to drop. The next visitor gets a fresh copy.</p>
+      <p>Invalidate by tag. Emit <code>X-LiteSpeed-Purge: tag=T1234</code> (or <code>*</code>) on a response — every header line counts (0.0.5) — or POST the loopback endpoint. Reject a store that started before a purge and finished after it (<code>httpjet_pagecache_store_purge_rejections_total</code>).</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>purge</b> · loopback-only endpoint</span></div><pre><code>curl -s -X POST -H 'x-litespeed-purge: tag=T1234' -o /dev/null -w '%{http_code}\n' http://127.0.0.1/__hj_cache_purge   <span class="t-c"># 204</span>
+curl -s -X POST -H 'x-litespeed-purge: *' http://127.0.0.1/__hj_cache_purge                                          <span class="t-c"># everything</span></code></pre></div>
+      <p>Gate the endpoint on a <strong>raw loopback TCP source</strong> — no secret, no per-URL purge. CDN-relayed or LAN requests get 404. The endpoint answers <strong>POST only</strong> (2026-10-07); other methods get 405 + <code>Allow</code>. The former <code>--cache-peer</code> fan-out and <code>--cache-purge-secret-file</code> are gone.</p>
+    </section>
+    <section>
+      <h2 id="resilience">When the backend is slow or down</h2>
+      <p class="plain">httpjet can keep serving a slightly old copy while it fetches a new one, or while PHP is failing, and it never asks PHP for the same page twice at once.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Mechanism</th><th>Flags</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>stale-while-revalidate</td><td><code>--page-cache-stale-default-secs</code> (0), <code>--page-cache-stale-max-secs</code> (86400)</td><td>Serve stale now; refresh in background via full dispatch. An <code>X-LiteSpeed</code> opt-in never merges standard <code>Cache-Control</code> stale values (2026-10-04).</td></tr>
+          <tr><td>stale-if-error</td><td><code>--page-cache-stale-if-error-default-secs</code> (0), <code>--page-cache-stale-if-error-max-secs</code> (86400)</td><td>Serve the retained entry on backend 5xx as <code>hit,stale-if-error</code>. <code>public,max-age=30</code> egress, Age reset; production sets 30 s.</td></tr>
+          <tr><td>single flight</td><td>built in</td><td>Collapse concurrent misses onto one leader via <code>Notify</code>. Followers wait instead of rendering.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section>
+      <h2 id="observing">Checking that it works</h2>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>observe</b> · headers, entries, metrics</span></div><pre><code>$ curl -fsS -D - -o /dev/null -H 'Host: example.test' http://127.0.0.1:8080/ | grep -i x-litespeed-cache
+x-litespeed-cache: miss            <span class="t-c"># ran the backend; stored if admitted</span>
+$ curl -fsS -D - -o /dev/null -H 'Host: example.test' http://127.0.0.1:8080/ | grep -i x-litespeed-cache
+x-litespeed-cache: hit             <span class="t-c"># served from cache (also: hit,stale-if-error)</span>
+
+$ curl -s -H "Authorization: Bearer $(cat /etc/httpjet/profile.token)" http://127.0.0.1:9090/cache-entries   <span class="t-c"># totals, per-URL-class counts, top-N by size, ram/disk line, health line</span>
+$ curl -s http://127.0.0.1:9090/metrics | grep -E '^httpjet_(pagecache|cache)_'
+$ curl -sk https://127.0.0.1/__hj_cache_ready -o /dev/null -w '%{http_code}\n'   <span class="t-c"># 200 once the boot scan finished</span></code></pre></div>
+      <p>Judge health by <code>httpjet_cache_hit_ratio_real</code> and <code>httpjet_pagecache_{hits,misses,stores,purges,evictions}_total</code> (per-vhost split, 2026-10-04). Never judge by raw file count. Full list: <a href="observability.html#metrics">Observability</a>.</p>
+    </section>
+    <section>
+      <h2 id="gates">Tests to pass before production</h2>
+      <p class="plain">A cache mistake can show one visitor's page to another, so run these checks before turning the cache on for real traffic.</p>
+      <p>Pass these loopback scripts before shipping <code>--page-cache</code>:</p>
+      <ol class="steps gates">
+        <li><b><code>cache_xurl_test.sh</code></b><p>Three distinct URLs keep their own content — the front-controller poisoning class.</p></li>
+        <li><b><code>cache_scheme_test.sh</code></b><p>An HTTP-origin canonical 301 must not poison the HTTPS entry — the "Too Many Redirects" loop.</p></li>
+        <li><b><code>cache_xhost_test.sh</code></b><p>Foreign-host isolation.</p></li>
+        <li><b><code>cache_private_test.sh</code></b><p>Private-tier session isolation, plus the shared-paths case when configured.</p></li>
+        <li><b><code>cache_persist_test.sh</code></b><p>With a file tier: waits on <code>/__hj_cache_ready</code> and asserts the boot scan restored entries. It restarts the service — run once (five restarts a minute trip systemd's start limit).</p></li>
+        <li><b><code>cache_sie_test.sh</code> · <code>cache_capsule_purge_test.sh</code></b><p>Stale-if-error (freezes its own lsphp tree mid-test, the production outage shape) and the capsule purge invariant.</p></li>
+      </ol>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">A cache bug outlives a rollback</span><p>A wrong response cached at the CDN edge stays there for its edge TTL. If bad content shipped: confirm the origin is correct on loopback, then purge the CDN zone — a binary rollback does not remove objects already stored upstream.</p></div></div>
+    </section>

@@ -1,0 +1,76 @@
+<!--meta {"slug": "performance", "layout": "perf", "active": "performance", "title": "httpjet performance — benchmarks in plain terms, release by release", "desc": "How fast httpjet is, what each benchmark measures, and the full dated record of every release's lab results with raw data."}-->
+<section class="phero">
+  <div class="container">
+    <div class="eyebrow">Performance</div>
+    <h1 class="title">How fast is httpjet, <span class="grad">in plain terms?</span></h1>
+    <p class="lede">Benchmarks only help if you know what they measure. Here are the headline results and what they mean for your visitors. Every release has its own page of detailed results.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container pf-grid">
+    <div class="pf-card">
+      <h2>Same small file, three servers</h2>
+      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. OpenLiteSpeed is the fastest of the three on this test; httpjet serves about 80% more than nginx.</p>
+      <div class="bars">
+        <div class="bar-row"><div class="lbl"><span>OpenLiteSpeed</span><span class="num">422,500 / s</span></div><div class="bar-track"><div class="fill" style="width:100%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><b>httpjet 0.3.4</b><span class="num">292,900 / s</span></div><div class="bar-track"><div class="fill us" style="width:69%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>nginx 1.30.4</span><span class="num">160,700 / s</span></div><div class="bar-track"><div class="fill" style="width:38%"></div></div></div>
+      </div>
+      <p class="pf-note">On a site with heavy <code>.htaccess</code> rules the first two are close: OpenLiteSpeed 330,000, httpjet 315,800, nginx 157,600 per second. Measured for v0.3.4 on the production host, on one machine with no real network. <a href="#release-0-3-4">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>
+    </div>
+    <div class="pf-card">
+      <h2>A cached page vs building it fresh</h2>
+      <p>With the page cache on, a visitor gets a saved copy of the page instead of waiting for PHP to build it again.</p>
+      <div class="bars">
+        <div class="bar-row"><div class="lbl"><b>From the cache</b><span class="num">19,215 / s</span></div><div class="bar-track"><div class="fill us" style="width:100%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>Built by PHP</span><span class="num">480 / s</span></div><div class="bar-track"><div class="fill" style="width:2.5%"></div></div></div>
+      </div>
+      <p class="pf-note">40× more pages per second for the same 152 KB forum page, June 2026. <a href="#cache-result">Details</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="h2big">What v{{facts.version}} changed</h2>
+    <p class="lede">Each release is measured against the one before it, back to back on the same lab machine.</p>
+    <div class="wins">
+      <div><div class="big grad">+72%</div><div class="what">Large files over HTTP/3</div><p>64 KiB files over HTTP/3: 18,746 → 32,191 per second, now spread across every CPU core.</p></div>
+      <div><div class="big grad">+61%</div><div class="what">Pages for signed-in members</div><p>PHP pages for logged-in visitors over HTTP/2: 34,961 → 56,178 per second, and the slowest responses take about half as long. This is a test of logged-in visitors only; PHP speed for everyone else was unchanged.</p></div>
+      <div><div class="big grad">−28%</div><div class="what">Slowest PHP responses on HTTP/3</div><p>The slowest 1 in 100 PHP requests over HTTP/3 went from 15.6 ms to 11.2 ms.</p></div>
+    </div>
+    <p class="pf-note"><strong>What got slower.</strong> Three small-response tests over HTTP/3 dropped in the same run: empty responses −7% (215,895 → 200,501 per second), heavy <code>.htaccess</code> −9% and cached pages −6.5%. In the general lab tests (static files, cached pages, ordinary PHP), HTTP/1.1 and HTTP/2 stayed within about 3% of the previous release.</p>
+    <p class="pf-note">Dedicated lab, December 8, 2026, 0 errors. <a href="/performance/v0.3.4/">Full v{{facts.version}} results</a> · <a href="#timeline">Speed across every release</a></p>
+  </div>
+</section>
+
+<!--timeline-->
+<section class="section">
+  <div class="container">
+    <h2 class="h2big">Results by release</h2>
+    <p class="lede">Each release has a short page of its own: what changed, the tables, the charts and the raw files.</p>
+    <div class="chips rel-chips">{{perf_release_chips}}<a class="chip" href="/performance/releases/"><b>All releases →</b></a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container pf-grid">
+    <div class="pf-card">
+      <h2>Words you'll see</h2>
+      <dl class="words">
+        <div><dt>Requests per second</dt><dd>How many pages or files the server hands out each second. Higher means more visitors at once.</dd></div>
+        <div><dt>p99 (latency)</dt><dd>The wait for the slowest 1 in 100 requests. Lower means fewer people ever see a slow page.</dd></div>
+        <div><dt>Loopback</dt><dd>The test traffic never leaves the machine, so the network doesn't blur the result.</dd></div>
+        <div><dt>H1 / H2 / H3</dt><dd>HTTP/1.1, HTTP/2 and HTTP/3, the three versions of the web's protocol that httpjet speaks.</dd></div>
+      </dl>
+    </div>
+    <div class="pf-card">
+      <h2>How we measure</h2>
+      <p>Release tests run on a dedicated <code>c4-highmem-8</code> cloud machine: four CPUs for httpjet, four for the load generator, the same workloads every time, and rounds that alternate between the old and new build.</p>
+      <p>A lab number is not a promise of what your site will do. Your traffic, network and PHP code decide that. Every result names its setup and links to its raw data.</p>
+      <p class="pf-note"><a href="/performance/method/">More on the method</a> · <a href="/benchmarks/">Live benchmark report</a> · <a href="#build-ledger">Every build</a></p>
+    </div>
+  </div>
+</section>
+
