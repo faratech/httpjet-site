@@ -3,14 +3,14 @@
   <div class="container">
     <div class="eyebrow">Migrate</div>
     <h1 class="title">Move from LiteSpeed to httpjet</h1>
-    <p class="lede">httpjet reads the LiteSpeed or OpenLiteSpeed configuration you already have and runs PHP the way LiteSpeed does. You test it beside your current server, compare the two, and switch once they match.</p>
+    <p class="lede">httpjet reads the LiteSpeed or OpenLiteSpeed configuration you already have and talks to PHP over LSAPI, as LiteSpeed does. You test it beside your current server, compare the two, and switch once they match.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container fit">
     <div class="good"><h2>What carries over</h2><ul>
-      <li>Your configuration tree: the main <code>httpd_config.xml</code>, the per-site XML files and <code>mime.properties</code>.</li>
+      <li>Your configuration tree: the main <code>httpd_config.xml</code>, the per-site XML files and <code>mime.properties</code> (read best-effort).</li>
       <li>Your <code>.htaccess</code> files: the common rewrite, access, password, header, expiry, cache and environment rules.</li>
       <li>PHP over LSAPI, LiteSpeed's own PHP connection, with the <code>lsphp</code> you already use.</li>
       <li>The LiteSpeed cache headers that cache plugins send. httpjet's page cache is off until you turn it on.</li>
@@ -49,7 +49,7 @@
 <section class="section" style="padding-bottom:96px">
   <div class="container">
     <h2 class="h2big">Ready for the details?</h2>
-    <p class="lede">The migration guide has every command and test, in eight steps with three checkpoints, plus the record to keep for each move.</p>
+    <p class="lede">The migration guide has the commands and tests, in eight steps with three checkpoints, plus the record to keep for each move.</p>
     <p style="margin-top:24px"><a class="btn-grad" href="/docs/migration">Read the step-by-step guide →</a></p>
   </div>
 </section>

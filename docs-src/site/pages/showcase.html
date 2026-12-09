@@ -21,10 +21,9 @@
       <ul>
         <li>httpjet replaced LiteSpeed on all three.</li>
         <li>All three sit behind Cloudflare.</li>
-        <li>WindowsForum.com runs on an x86_64 server. MoonTimeNow.com and ThisDayInHistory.ai run on ARM64. These are the two common kinds of server processor.</li>
-        <li>The page cache is switched on, including its file tier, which keeps saved pages in memory-backed files.</li>
-        <li>PHP runs as its own always-on pool, so the web server can restart without stopping PHP.</li>
-        <li>The version and settings can differ from one site to another.</li>
+        <li>WindowsForum.com runs on an x86_64 server. MoonTimeNow.com and ThisDayInHistory.ai run on ARM64.</li>
+        <li>The page cache is switched on, including its file tier, which keeps saved pages in files so they survive restarts.</li>
+        <li>The version and settings can differ from one host to another.</li>
       </ul>
     </div>
   </div>

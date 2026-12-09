@@ -115,5 +115,11 @@
   "desc": "Connection pool, replay and retry rules, metrics, spawn-mode internals, LSAPI wire format and CGI variables.",
   "parent": "lsapi",
   "kind": "reference"
+ },
+ "certificates-acme": {
+  "title": "ACME and OCSP",
+  "desc": "Automatic certificate issuance and renewal with ACME, and OCSP stapling: setup, rules and limits.",
+  "parent": "certificates",
+  "kind": "reference"
  }
 }

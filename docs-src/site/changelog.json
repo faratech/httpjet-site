@@ -5,7 +5,7 @@
   {
    "version": "0.3.4",
    "tag": "v0.3.4",
-   "date": "2026-12-09",
+   "date": "2026-12-08",
    "commits": 1,
    "rebuilds": [],
    "changes": []
@@ -19,7 +19,7 @@
     "v0.3.3-2"
    ],
    "changes": [
-    "Includes 0.3.2, which was released without its own tag",
+    "Includes 0.3.2, which has a tag but no separate GitHub release",
     "Security and release-pipeline hygiene fixes",
     "PHP front-controller rewrites now run on the same core that handles the request",
     "HTTP/3 framing and fairness changes, plus internal code restructuring"

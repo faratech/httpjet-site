@@ -422,7 +422,7 @@ def changelog_body(out_perf):
     return ('<section class="phero">\n  <div class="container">\n    <div class="eyebrow">Changelog</div>\n    <h1 class="title">Every httpjet release</h1>\n'
             '    <p class="lede">Each published release, newest first, with what its commit messages say changed. Speed changes are measured separately: see <a href="/performance/releases/">results by release</a>.</p>\n'
             '  </div>\n</section>\n<section class="section" style="padding-top:24px;padding-bottom:96px">\n  <div class="container cl">\n' + '\n'.join(items)
-            + '\n    <p class="legend">Dates are the day the release was published on GitHub (UTC).</p>\n  </div>\n</section>')
+            + '\n    <p class="legend">Dates are release dates. Each entry covers its rebuilds (tags such as v0.3.3-2) as well.</p>\n  </div>\n</section>')
 
 
 # ---------- unused CSS ----------
@@ -769,6 +769,7 @@ def main():
     ap.add_argument('--index', action='store_true', help='allow search indexing (production only)')
     ap.add_argument('--production', action='store_true',
                     help='the release build: run build.py, then write .wrangler/site with analytics and indexing on')
+    ap.add_argument('--no-prune', action='store_true', help='keep the full inline CSS (to compare against the trimmed pages)')
     a = ap.parse_args()
     kept = {}
     if a.production:
@@ -976,7 +977,7 @@ def main():
         if os.path.exists(p):
             write(p, re.sub(r'httpjet\.net/docs/performance(#|\b)', r'httpjet.net/performance/\1', read(p)))
 
-    before, after = prune_inline_css(a.out, css)
+    before, after = (0, 0) if a.no_prune else prune_inline_css(a.out, css)
     report_lengths(lengths)
     print(f'docs/performance pages: inline CSS {before} -> {after} B')
     print('built', len(built), 'site pages', f'+ {len(DOCS_ORDER)} docs pages ({len(rewritten)} rewritten: {", ".join(rewritten) or "none"})',
