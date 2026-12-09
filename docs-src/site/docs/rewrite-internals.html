@@ -1,0 +1,98 @@
+    <h1>How the rewrite engine works</h1>
+    <p class="lede">How httpjet loads and rechecks <code>.htaccess</code> files, how it matches rules quickly, and the two caches that let it skip repeat work. For what each directive does, see the <a href="rewrite">Rewrite engine guide</a>.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: the rewrite stage."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage on"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage"><span class="k">dispatch</span></span><span class="stage on"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="loading">How <code>.htaccess</code> files are loaded</h2>
+      <p class="plain">httpjet reads each directory's <code>.htaccess</code> once, keeps the parsed result, and rereads it only when the file changes.</p>
+      <dl class="kv">
+        <dt>File name</dt><dd><code>HtaccessCache</code> loads each directory's file (<code>accessFileName</code>, default <code>.htaccess</code>; bare names only).</dd>
+        <dt>Change detection</dt><dd>Revalidation coalesces metadata checks for one second and compares device, inode, size, modification time, and change time.</dd>
+        <dt>What is kept</dt><dd>The parsed form holds directives, regexes, scopes, the auth map and the memo verdict.</dd>
+        <dt>Depth limit</dt><dd>The chain caps at <strong>64</strong> levels, then a deny-all sentinel applies.</dd>
+        <dt>Broken files</dt><dd>Since 2026-09-16 an unreadable, unparseable or over-16 MiB <code>.htaccess</code> fails closed to that deny-all sentinel. Non-UTF-8 bytes decode lossily.</dd>
+        <dt>Turning it off</dt><dd>Set <code>&lt;allowOverride&gt;0</code> to disable the chain; <code>autoLoadHtaccess</code> alone loads without overrides.</dd>
+        <dt>Reloads</dt><dd>Each generation owns its caches, so reloads never revive stale results.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2 id="matching">How rules are matched</h2>
+      <p class="plain">A large <code>.htaccess</code> can hold many rules. httpjet first asks, in one fast pass, which rules could possibly match the path, then runs only those.</p>
+      <p>Eligible patterns are compiled once into <strong>one dense DFA</strong> (<code>regex_automata::dfa::dense</code>), a precomputed state machine. One search of it tells which rules could match; only those rules then run for real. A dense DFA holds no lazy state, so the search is <strong>cacheless</strong>: no per-search allocation and no cross-thread pool lock.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>hot path</b> · prefilter, then evaluate</span></div><pre><code><span class="t-k">let</span> hits = prefilter.search(path);          <span class="t-c">// which rules *could* match — one DFA pass</span>
+<span class="t-k">for</span> rule <span class="t-k">in</span> hits {
+    <span class="t-k">if let</span> Some(m) = rule.regex.find(path) { <span class="t-k">return</span> rule.apply(m); }   <span class="t-c">// substitute + flags</span>
+}
+Outcome::Unchanged</code></pre></div>
+      <p>Each flagged rule runs through <code>CompiledRegex</code>. It prefers <code>regex_automata::meta::Regex</code> (per-pattern thread-local cache) and falls back to <code>fancy-regex</code> only where the linear engine cannot express a construct. Accepted patterns match identically under both.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Pattern shape</th><th>Engine</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Anchors, classes, alternation, repetition</td><td><code>regex_automata::meta</code></td><td>Linear time. Per-pattern thread-local cache, no shared lock.</td></tr>
+          <tr><td>Lookahead <code>(?=…)</code> / <code>(?!…)</code>, lookbehind</td><td><code>fancy-regex</code></td><td>Not a finite automaton. Backtracking only here.</td></tr>
+          <tr><td>In-pattern backreference <code>\1</code></td><td><code>fancy-regex</code></td><td>Requires backtracking. Backtracking only here.</td></tr>
+          <tr><td>Pure lookahead conjunction <code>^(?=.*A)(?=.*B)…</code></td><td><code>regex_automata::meta</code> per part</td><td>One linear search per part. <code>fancy-regex</code> only for captures (0.1.10: 29 → 1 µs).</td></tr>
+        </tbody></table></div>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Regex errors fail closed</span><p>A regex error at match time <strong>fails closed toward the rule's polarity</strong>. A failing deny counts as matched; a failing allow is withheld (hardened 2026-09-06).</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="prefilter">The dense-DFA prefilter</h2>
+      <p>See <a href="#matching">How rules are matched</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="memo">Two caches that skip repeat work</h2>
+      <p class="plain">Most requests to a busy site repeat. httpjet can remember the rewrite decision, and for plain static files the whole response, for a short time.</p>
+      <dl class="kv">
+        <dt>Outcome cache</dt><dd>Memoizes the rewrite decision for path-cacheable chains (<code>--rewrite-outcome-ttl-ms</code>, default 1000 ms; 0 disables). It keys on vhost, scheme, method, host, path, query and keyable headers. Counters: <code>httpjet_rewrite_outcome_{hits,misses,uncacheable}_total</code>.</dd>
+        <dt>UA classification</dt><dd>Enable <code>--rewrite-ua-classify</code> (default off) to key User-Agent chains by RewriteCond bitmap, when analysis proves that dependence. Since 2026-09-06 header collection continues past it, so Origin/Accept chains still key correctly (<code>httpjet_rewrite_ua_classify_entries</code>).</dd>
+        <dt>Finished-response memo</dt><dd>Serves repeat cookieless static GETs without the pipeline (default on; <code>--no-fast-memo</code> / <code>HJ_FAST_MEMO=0</code>). Per thread, 1 s TTL, 64 MiB/worker. It stores only 200 full bodies without <code>Set-Cookie</code>, after one full pass per key.</dd>
+      </dl>
+      <p>Whether a chain can use the memo is a <strong>parse-time verdict</strong> (<code>MemoClass</code>, fail-closed) that <code>httpjet check</code> prints per vhost. Note: <code>%{TIME*}</code> evaluates to the empty string, and chains reading it are ineligible for this memo.</p>
+      <!--diagram:memo-eligibility|<strong>Memo eligibility.</strong> A chain that reads anything the memo key cannot carry — client/server addresses, protocol, IP/env/host access operands, <code>REDIRECT_STATUS</code>, <code>%{HTTP_COOKIE}</code>, <code>%{TIME*}</code> — is ineligible and pays the full pipeline every time. Eligible chains memoize with a VARY-SET of every header the chain reads (raw Origin, UA bitmap …), so an 800-line forum chain still memoizes.-->
+      <div class="callout measure"><div class="ico">&#9089;</div><div class="body"><span class="tag">Measured</span><p>Same-binary A/B on the forum's 806-line chain (<code>/robots.txt</code>, c=100): <strong>h2 137k → 248k req/s (+81%)</strong>, <strong>h1 107k → 153k (+43%)</strong>. Gate <code>scripts/fast_memo_parity_test.sh</code> diffs UA × Origin × Accept-Encoding × scheme (192 cells, zero differences).</p><span class="regime">PGO · 2026-08-28 · parity re-run 2026-09-16</span></div></div>
+
+      <div class="widget" id="htaccess-inspector">
+        <p class="widget__title">Interactive · <code>.htaccess</code> &amp; <code>fast_memo</code> readiness inspector</p>
+        <div class="filterbar" style="margin:0 0 10px">
+          <span class="mini" style="margin-right:4px">Load preset:</span>
+          <button type="button" class="fchip" data-preset="xf" aria-pressed="true">XenForo + Bot Block (Eligible)</button>
+          <button type="button" class="fchip" data-preset="cookie" aria-pressed="false">%{HTTP_COOKIE} Rewrite (Ineligible)</button>
+          <button type="button" class="fchip" data-preset="ip" aria-pressed="false">IP Allow/Deny + Unsupported (Ineligible)</button>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:12px;color:var(--muted)">Paste or edit an <code>.htaccess</code> snippet to inspect <code>MemoClass</code> eligibility, <code>VARY-SET</code> headers, regex engine split, and directive support:
+          <textarea name="rules" rows="9" spellcheck="false">RewriteEngine On
+SetEnvIfNoCase User-Agent "SemrushBot|AhrefsBot|MJ12bot" bad_bot=1
+RewriteCond %{ENV:bad_bot} =1
+RewriteRule ^ - [F,L]
+
+Header always set Access-Control-Allow-Origin "https://windowsforum.com" env=CORS_OK
+RewriteCond %{HTTP:Origin} ^https://(www\.)?windowsforum\.com$ [NC]
+RewriteRule ^ - [E=CORS_OK:1]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.php [L]</textarea>
+        </label>
+        <div class="widget__out" aria-live="polite"></div>
+        <p class="widget__hint">Mirrors the parse-time <code>MemoClass</code> analysis printed by <code>httpjet --root /usr/local/lsws check</code>.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="outcome-cache">Rewrite-outcome cache &amp; UA classification</h2>
+      <p>See <a href="#memo">Two caches that skip repeat work</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="checks">Reproducible checks</h2>
+      <p>Run these from the httpjet source tree to test the engine yourself.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>tests</b></span></div><pre><code>cargo test -p hj-rewrite                                   <span class="t-c"># parser, evaluator, access, auth, cache directives</span>
+cargo test -p hj-rewrite --test header_compat              <span class="t-c"># characterization fixtures for the Header boundary</span>
+cargo test -p hj-rewrite --test redirect_repro
+cargo test -p httpjet pipeline::fast_memo</code></pre></div>
+    </section>

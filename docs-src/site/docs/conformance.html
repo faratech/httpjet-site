@@ -1,0 +1,105 @@
+    <h1>Conformance &amp; testing</h1>
+    <p class="lede">This page lists which protocols httpjet implements and what testing backs each claim. In the historical TLS run, httpjet passed <strong>146 / 146</strong> h2spec 2.6.0 cases. h2spec is a public HTTP/2 conformance test suite.</p>
+
+    <section>
+      <h2 id="matrix">Conformance matrix</h2>
+      <p>The table records implemented protocol surfaces and selected test evidence. Each row names the standard, the status and a note.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Area</th><th>Standard / reference</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>HTTP/1.1</td><td>RFC 9110 · RFC 9111 · RFC 9112</td><td>Strict framing, conditionals, ranges, <code>Vary</code>, 103.</td><td>Targets below.</td></tr>
+          <tr><td>HTTP/2</td><td>RFC 9113 (native <code>hj-h2</code>)</td><td>146 / 146 h2spec cases in the historical TLS run.</td><td>h2c 145/146, one exception.</td></tr>
+          <tr><td>HPACK</td><td>RFC 7541</td><td>Bounded dynamic table and header decoding.</td><td>Two fuzz targets.</td></tr>
+          <tr><td>HTTP/3 / QUIC</td><td>RFC 9114 over RFC 9000 (quinn-proto), QPACK RFC 9204</td><td>Public source includes aioquic and telemetry fixtures.</td><td>Migration disabled.</td></tr>
+          <tr><td>TLS</td><td>rustls + aws-lc-rs · RFC 8446 mandatory suite</td><td>SNI mirrors OLS; mTLS + CRLs.</td><td>Single-use tickets; 0-RTT off.</td></tr>
+          <tr><td>ACME</td><td>RFC 8555 §8.1 / §8.3 (Pebble v2.10.1 fixtures)</td><td>HTTP-01, DNS-01.</td><td>Behind <code>--features acme</code>.</td></tr>
+          <tr><td>OCSP</td><td>RFC 6960 with the lightweight-profile conventions (SHA-256 issuer identity, bounded fetch — not full client conformance)</td><td>Bounded fetch.</td><td>Behind <code>--features ocsp</code>.</td></tr>
+          <tr><td>PROXY protocol</td><td>v2 binary + v1 text</td><td>Per-listener, fail-closed.</td><td>Pre-TLS. Relayed source addresses that claim loopback or unspecified are refused.</td></tr>
+          <tr><td>LSAPI</td><td>Native wire codec (vendored php-src <code>lsapidef.h</code>)</td><td><code>lsphp</code> parity.</td><td>Header parser fuzzed.</td></tr>
+          <tr><td>FastCGI</td><td>FastCGI 1.0 (65,535-byte records, application record types)</td><td>Synthetic responder interop.</td><td>65,535-byte records.</td></tr>
+          <tr><td>ETag</td><td>LiteSpeed <code>fileETag=28</code></td><td>Byte-for-byte.</td><td><code>"&lt;size&gt;-&lt;mtime&gt;-&lt;inode&gt;;;;"</code></td></tr>
+          <tr><td><code>.htaccess</code></td><td>Apache mod_rewrite / mod_access / mod_auth_basic / mod_headers / mod_expires subset</td><td>Common-core parity.</td><td><code>Expires*</code>, <code>Header merge</code>, APR1 htpasswd.</td></tr>
+          <tr><td>OpenTelemetry</td><td>OTLP HTTP/protobuf, W3C traceparent (version 00)</td><td>Protobuf tests pass.</td><td>Behind <code>--features otel</code>.</td></tr>
+          <tr><td>LiteSpeed parity</td><td>Retired differential matrix vs LSWS 6.3.5</td><td>11 / 11 retained.</td><td>Historical differential results.</td></tr>
+        </tbody></table></div>
+      <h3 id="intake">Request intake</h3>
+      <ul>
+        <li>Origin-form targets are accepted.</li>
+        <li><code>*</code> is accepted for OPTIONS only.</li>
+        <li>With an absolute-form target, the authority in the target replaces Host.</li>
+        <li>CONNECT gets 405.</li>
+        <li>Authority-form targets, a raw <code>#</code> and a bare LF (a line ending without CR) get 400.</li>
+        <li>HTTP/1.1 requires Host, h2-validated.</li>
+      </ul>
+      <p>To check application compatibility, verify your own configuration with the <a href="migration.html">migration checklist</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="parity">LiteSpeed parity and the clean-room boundary</h2>
+      <p>Differential testing against LiteSpeed hit 11/11 pre-retirement. It covered ETag, <code>.html</code>→PHP, LSAPI encoding and rewrite flags. Those trials cover selected behaviors only.</p>
+      <p>The code is clean-room: the reference was the GPL OpenLiteSpeed source, read for behavior only. httpjet is reimplemented from scratch and no OLS code is copied.</p>
+      <ul>
+        <li>License: <strong>GPL-3.0-only</strong>.</li>
+        <li>There is no paid edition and no key.</li>
+        <li>httpjet is independent and not endorsed by LiteSpeed Technologies.</li>
+      </ul>
+      <p>The ETag matches LiteSpeed's <code>fileETag=28</code> format. Strict validators compare bytes:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>fileETag=28</b> · byte-for-byte</span></div><pre><code>ETag: "4096-1718800000-1572934;;;"     <span class="t-c"># size-mtime-inode, three trailing semicolons — strict validators compare bytes</span></code></pre></div>
+      <p>Suffix routing (choosing a handler from the file extension) follows OLS order, including the disclosure guard. A script handler with no pool returns 503. It never serves the file statically instead.</p>
+    </section>
+
+    <section>
+      <h2 id="testing">Test layers</h2>
+      <p>Tests come in four layers, from one crate to fixtures that run a real server.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Layer</th><th>What it covers</th><th>Run</th></tr></thead>
+        <tbody>
+          <tr><td><span class="crate">unit</span></td><td>Pure logic per crate: config parsing, rewrite evaluation, HPACK, ETags, cache keys, ACME snapshots, OCSP profiles, FastCGI records.</td><td><code>cargo test -p &lt;crate&gt;</code></td></tr>
+          <tr><td><span class="crate">integration</span></td><td>Crate boundaries: <code>.htaccess</code> engine (<code>redirect_repro</code>, <code>header_compat</code>), upstreams, cache races, pipeline e2e, H1 corpus (2,333 cases).</td><td><code>cargo test --workspace</code></td></tr>
+          <tr><td><span class="crate">live (<code>#[ignore]</code>)</span></td><td>Spawn <code>lsphp</code>, read real certificates, bind ports, QUIC round-trips, Pebble issuance. Run individually with their prerequisites; never as one batch.</td><td><code>cargo test -- --ignored &lt;name&gt;</code></td></tr>
+          <tr><td><span class="crate">scripts</span></td><td>Real-server fixtures on isolated loopback listeners: h2spec, ACME/OCSP/admin runtime tests, the cache gates, memo parity, OCI smoke.</td><td>see each page</td></tr>
+        </tbody></table></div>
+      <p>Verified runs: v0.2.8 passed 3,302 workspace tests (v0.2.4: 3,237; v0.1.10: 3,068). For any new build, record the exact commit, commands and results you verify.</p>
+      <!--diagram:verification-pyramid|<strong>Verification layers.</strong> Choose checks for the change and runtime you are qualifying. Release publication status separately records distribution coverage.-->
+      <p>For a deployment, run the checks relevant to its enabled features. See the <a href="operations.html#deploy">deployment workflow</a> and the <a href="page-cache.html#gates">page-cache checks</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="ci">CI and interoperability jobs</h2>
+      <p>The public release includes workflows (CI jobs) for installer, container and dependency checks. The commands below run the public protocol fixtures on your own machine. An available fixture or workflow does not establish that release binaries passed it.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>local reproduction</b></span></div><pre><code>cargo test --locked -p httpjet --test h1_corpus -- --nocapture
+cargo build --locked -p httpjet --features otel --bin httpjet
+python3 -B scripts/ci-h2spec.py --binary target/debug/httpjet --h2spec h2spec
+cargo test --locked -p httpjet --features otel traced_fast_and_bridged_requests
+cargo test --locked -p httpjet --features otel traced_quic_roundtrip -- --ignored</code></pre></div>
+      <p class="mini">Hosted execution evidence is tracked separately from local runs; a runner label being available is not proof a job executed.</p>
+    </section>
+
+    <section>
+      <h2 id="fuzz">Fuzzing</h2>
+      <p>Fuzzing feeds a parser large amounts of random or malformed input to find crashes and broken invariants. The v0.2.8 source ships 14 fuzz targets:</p>
+      <ul>
+        <li><code>fastcgi_records</code></li>
+        <li><code>h1_chunked_decode</code></li>
+        <li><code>h1_request_framing</code></li>
+        <li><code>h2_frames</code></li>
+        <li><code>h3_control</code></li>
+        <li><code>h3_request_stream</code></li>
+        <li><code>hpack_decode</code></li>
+        <li><code>hpack_roundtrip</code></li>
+        <li><code>lsapi_packet_stream</code></li>
+        <li><code>lsapi_resp_header</code></li>
+        <li><code>lscache_control</code></li>
+        <li><code>pagecache_container</code></li>
+        <li><code>proxy_protocol_parse</code></li>
+        <li><code>qpack_decode</code></li>
+      </ul>
+      <p>Each target checks the invariants documented in the <a href="https://github.com/faratech/httpjet/blob/v0.2.8/fuzz/README.md">public fuzzing guide</a>. Bounded fuzz run and seed corpus (the starting inputs) regeneration:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>bounded fuzz</b></span></div><pre><code>FUZZ_TOOLCHAIN=nightly FUZZ_SECONDS=5 bash scripts/fuzz-bounded.sh h1_request_framing
+python3 scripts/fuzz-seeds.py     <span class="t-c"># regenerate the shared seed corpus</span></code></pre></div>
+    </section>
+
+    <section>
+      <h2 id="gates">Production gates</h2>
+      <p>Use the <a href="operations.html#changes">staged change workflow</a> and record the checks that ran against your candidate.</p>
+    </section>

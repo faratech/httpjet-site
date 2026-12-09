@@ -1,0 +1,98 @@
+    <h1>Operations &amp; deployment</h1>
+    <p class="lede">Install httpjet, change its configuration safely, deploy a new binary and roll it back. A fresh packaged installation runs a static service under a dedicated account. Socket activation, persistent PHP pools and containers are covered in <a href="operations-advanced">Advanced deployment</a>.</p>
+
+    <div class="pathpick">
+      <a href="#install"><b>I'm setting up a server</b><span>Use the installer, or build and install from source.</span></a>
+      <a href="#changes"><b>I'm changing the configuration</b><span>Check, test, apply and verify.</span></a>
+      <a href="#deploy"><b>I'm upgrading or rolling back</b><span>Keep a known-good binary and switch features off.</span></a>
+      <a href="operations-advanced#oci"><b>I use containers</b><span>Docker and the hardened OCI example.</span></a>
+    </div>
+
+    <section>
+      <h2 id="install">Install httpjet</h2>
+      <h3>Fresh installer</h3>
+      <p>On a fresh Linux server, use the <a href="quickstart.html#install">signed installer</a>. It:</p>
+      <ul>
+        <li>picks the native package or the portable archive;</li>
+        <li>starts the welcome page on ports 80 and 443;</li>
+        <li>creates a unique self-signed certificate.</li>
+      </ul>
+      <p>Browsers warn about that certificate until you configure a trusted one. This is expected. io_uring (a Linux kernel interface) must be available.</p>
+      <h3>Source build</h3>
+      <p>To build and deploy from source, install the binary at a stable path <em>outside</em> Cargo's <code>target/</code> directory. Otherwise a later <code>cargo clean</code> can delete the file a running service depends on.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__label">public static example</span></div><pre><code>cargo build --locked --release -p httpjet
+sudo install -m0755 target/release/httpjet /usr/bin/httpjet
+sudo install -d /etc/httpjet
+sudo cp -a examples/litespeed /etc/httpjet/litespeed
+sudo install -m0644 packaging/systemd/httpjet-example.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now httpjet-example
+curl -f -H 'Host: example.test' http://127.0.0.1:8080/</code></pre></div>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Review before start</span><p>The example units listen only on loopback (this machine) and use example document roots. Before you enable a public service, set these yourself: listeners, domains, document roots, TLS material, writable paths and the service identity. The static reference unit uses <code>DynamicUser=yes</code>, and runs its strict config check under that service identity.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="changes">Change the configuration safely</h2>
+      <ol class="steps">
+        <li><b>Edit in a reviewable change</b><p>This covers the configuration tree and application content.</p></li>
+        <li><b>Run <code>check --strict</code></b><p>This is the deploy gate. If you send SIGHUP (reload) with a broken config, httpjet keeps the old generation, but the check should catch the problem first.</p></li>
+        <li><b>Test in isolation</b><p>Use alternate ports, a separate PHP socket, a separate cache store path and low worker/child counts. Kill test instances by exact PID. A leaked test instance using SO_REUSEPORT silently shares the port, with its own cache and htaccess state.</p></li>
+        <li><b>Apply</b>
+          <dl class="kv">
+            <dt><code>systemctl reload httpjet</code> (SIGHUP)</dt><dd>vhost, rewrite, access, expires, tuning and certificate changes</dd>
+            <dt><code>systemctl restart httpjet</code></dt><dd>the binary or boot-owned resources</dd>
+            <dt><a href="admin-api.html#write">write API</a></dt><dd>validated in-memory replacement</dd>
+          </dl></li>
+        <li><b>Verify on loopback, then watch</b><p>Run <code>curl -sk -H 'Host: …' https://127.0.0.1/…</code>, then watch the journal, <code>httpjet_requests_total</code> and the 5xx counters. If an incorrect cacheable response reached an outer cache (such as a CDN), purge it.</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 id="deploy">Deploy a binary and roll back</h2>
+      <!--diagram:deploy-flow|<strong>Manual source-build deployment.</strong> Validate a candidate, retain a known-good binary and verify representative requests before considering the deployment healthy.-->
+      <p>Each kill switch turns off one feature.</p>
+      <div class="kv">
+        <dt>Kill switch: cache</dt><dd>Drop <code>--page-cache</code> from the unit (a drop-in override) and restart. The cache code is inert without the flag.</dd>
+        <dt>Kill switch: capsules</dt><dd>Drop the <code>--xf-capsule*</code> flags and restart.</dd>
+        <dt>Kill switch: fast memo</dt><dd><code>--no-fast-memo</code> or <code>HJ_FAST_MEMO=0</code>.</dd>
+        <dt>Kill switch: WAF</dt><dd>Remove <code>--waf-sidecar-addr</code>. The seam is completely inert without it.</dd>
+        <dt>Rollback</dt><dd>Keep the previous binary beside the current one (<code>bin/httpjet.prev</code>), then restore it and restart. A rollback does not remove bad objects already stored in the origin cache (purge it) or at the CDN edge (purge the zone).</dd>
+        <dt>Start limits</dt><dd>The portable systemd unit allows three starts per 60 seconds. Check the journal and fix the failure before you reset the unit’s failed state.</dd>
+      </div>
+      <p>Production examples may use profile-guided optimization. Record the build profile and flags so benchmark comparisons can account for them.</p>
+    </section>
+
+    <section>
+      <h2 id="reload">What a reload (SIGHUP) changes</h2>
+      <p>A reload applies these without a restart:</p>
+      <ul>
+        <li>vhost maps, rewrites, document roots and contexts;</li>
+        <li>access, expires and tuning settings;</li>
+        <li>cache policy gates;</li>
+        <li>TLS certificates, as long as the listener topology is unchanged.</li>
+      </ul>
+      <p>These need a restart: listener addresses, QUIC enablement, PHP topology, cache-store identity, privileges and log paths. A reload that includes one of them logs "requires a restart — keeping current config", and nothing changes.</p>
+      <p>Other rules:</p>
+      <ul>
+        <li>httpjet registers the signal streams (<code>SIGHUP</code>, <code>SIGUSR1</code>, <code>SIGUSR2</code>) as soon as the runtime starts. A certbot or reload signal that arrives during boot queues cleanly instead of terminating the process.</li>
+        <li>httpjet refuses a reload that would 404 a mapped vhost because its per-vhost file failed to load.</li>
+        <li>The dictionary registry is kept across SIGHUP. Rotating dictionaries needs a restart.</li>
+      </ul>
+      <p>Full semantics: <a href="admin-api.html#reload">Admin API &amp; reload</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="observability">Monitoring checklist</h2>
+      <ul>
+        <li>Check the loopback surfaces first.</li>
+        <li>Pair the counters with a process monitor.</li>
+      </ul>
+      <p>For metrics and logs, see <a href="observability.html">Observability</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="release">Releases and upgrades</h2>
+      <p>GitHub Releases provides the installer, two static Linux archives, and native DEB and RPM packages for x86-64 and ARM64. The package site hosts signed manifests and repository metadata. A build-only publication records that distribution qualification is incomplete.</p>
+      <p>For a manual source upgrade, keep a known-good binary and validate the candidate before you restart. After dictionary rotation, old entries that need an unavailable dictionary become misses.</p>
+      <p>See the <a href="https://github.com/faratech/httpjet/blob/v0.2.8/packaging/release/README.md">release process</a> and <a href="https://github.com/faratech/httpjet/releases/latest">current downloads</a>.</p>
+    </section>

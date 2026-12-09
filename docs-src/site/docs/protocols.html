@@ -1,0 +1,96 @@
+    <h1>Protocol stacks</h1>
+    <p class="lede">httpjet speaks HTTP/1.1, HTTP/2 and HTTP/3 and picks the right one for each connection by itself. Read this page to get HTTP/3 working, to put httpjet behind a load balancer or on a Unix socket, and to see which newer protocol features you can switch on.</p>
+
+    <div class="inshort"><b>IN SHORT</b><ul>
+      <li>httpjet chooses the protocol for each connection. One unconditional io_uring / monoio transport serves all three.</li>
+      <li>HTTP/3 needs the HTTPS port open for UDP as well as TCP.</li>
+      <li>Behind a load balancer that sends the PROXY protocol, turn on <code>&lt;proxyProtocol&gt;1&lt;/proxyProtocol&gt;</code> for that listener only. Never on an internet-facing bind.</li>
+      <li>WebSockets over HTTP/2, shared gRPC upstreams, BBR for HTTP/3, ESI and JSON access logs are turned on by flags.</li>
+    </ul></div>
+
+    <div class="rail locator" role="img" aria-label="You are here: transport and TLS touch the resolve, acl, and dispatch stages."><div class="rail__track"><span class="stage on"><span class="k">resolve</span></span><span class="stage on"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage on"><span class="k">dispatch</span></span><span class="stage"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="overview">How httpjet picks a protocol</h2>
+      <p>The binary’s <code>uring/</code> module accepts every connection and decides which protocol it speaks:</p>
+      <ul>
+        <li><strong>Over TLS</strong> it uses ALPN, the step of the TLS handshake where browser and server agree on a protocol.</li>
+        <li><strong>Without TLS</strong> it looks at the first bytes. A client that already knows the server speaks HTTP/2 opens with a fixed 24-byte "preface"; anything else is HTTP/1.1. Cleartext HTTP/2 is called h2c.</li>
+        <li><strong>UDP</strong> traffic on the HTTPS port is HTTP/3.</li>
+      </ul>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Signal</th><th>Stack and limits</th></tr></thead>
+        <tbody>
+          <tr><td>TLS ALPN <code>h2</code></td><td>Native <code>hj-h2</code>. TLS only.</td></tr>
+          <tr><td>TLS ALPN other / none</td><td>Custom monoio + <code>httparse</code> HTTP/1.1. Http/1.1 or none.</td></tr>
+          <tr><td>Cleartext 24-byte h2 preface</td><td>Native <code>hj-h2</code> h2c. Prior knowledge, no upgrade.</td></tr>
+          <tr><td>Cleartext other bytes</td><td>HTTP/1.1. Sniff is non-destructive.</td></tr>
+          <tr><td>UDP on the HTTPS port</td><td>HTTP/3, <code>quinn-proto</code> on io_uring. See <a href="#http3">HTTP/3</a>.</td></tr>
+        </tbody></table></div>
+      <p>"Non-destructive" means the bytes httpjet reads to decide are handed on to the protocol it picks, so nothing is lost. h2c needs no upgrade handshake.</p>
+      <!--diagram:connection-lifecycle|<strong>A TCP connection's life.</strong> PROXY stripping (if opted in) precedes TLS or the cleartext sniff. ALPN picks the TLS stack; the 24-byte preface picks the cleartext one. H2 drains with GOAWAY on shutdown.-->
+      <p>How each protocol handles framing, limits and abuse is in <a href="protocols-internals#http1">How the protocols work</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="http3">HTTP/3 &amp; QUIC</h2>
+      <p>HTTP/3 runs over QUIC, a transport built on UDP instead of TCP. <code>uring/h3.rs</code> runs <code>quinn-proto</code> state over io_uring UDP and bridges requests into the same pipeline.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Publish UDP too</span><p>You must publish the same numeric HTTPS port over TCP and UDP. Publishing <code>8443/tcp</code> alone gives you no HTTP/3.</p></div></div>
+      <ul>
+        <li>Browsers learn about HTTP/3 from the <strong>Alt-Svc</strong> header, which httpjet adds as the last TLS transform.</li>
+        <li>Trust and mTLS (client-certificate) settings are pinned when a connection is accepted. <a href="admin-api.html#reload">Reloads</a> affect future handshakes only.</li>
+        <li>Connection migration (a client keeping its connection when its address changes) is disabled.</li>
+      </ul>
+      <p>Handshake limits, memory budgets and the admission diagram are in <a href="protocols-internals#http3-limits">HTTP/3 limits</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="frontdoors">Load balancers and Unix sockets</h2>
+      <p>Two per-listener features run before protocol detection. Both are httpjet-native, with no LiteSpeed listener equivalent.</p>
+      <h3 id="proxy-protocol">PROXY protocol v2 / v1</h3>
+      <p>A load balancer that passes TCP through can prepend a PROXY header that names the real client address. Set <code>&lt;proxyProtocol&gt;1&lt;/proxyProtocol&gt;</code> on the listener and httpjet requires that header on every connection. It installs the claimed address before TLS or the H1/h2c sniff.</p>
+      <ul>
+        <li>A connection without the header is closed. It is fail-closed both ways.</li>
+        <li>Loopback or unspecified source addresses are refused at the parser (2026-09-16). They would otherwise forge mTLS exemption and the loopback purge gate.</li>
+      </ul>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">The listener opt-in is the trust decision</span><p>Never enable this on an internet-facing bind. Anyone can forge their client address there; <code>check</code> warns on wildcard or public binds.</p></div></div>
+      <h3 id="uds">HTTP over Unix sockets</h3>
+      <p>A Unix socket is a file on the same machine that programs connect to instead of a network port. Use <code>unix:/path/sock</code> (or <code>uds:</code>), or <code>--http-uds</code>, for plain HTTP over one. httpjet serves H1 and h2c prior knowledge on one accept core.</p>
+      <ul>
+        <li>The socket mode is 0660: owner and group can read and write. SO_REUSEPORT does not exist for AF_UNIX; socket-activated fds are adopted by path.</li>
+        <li>A stale socket file is unlinked only after <code>connect(2)</code> proves it dead. Cleanup is bound to the owned directory and socket identity.</li>
+        <li>Peers have no address. ACLs, the per-IP throttle and <code>REMOTE_ADDR</code> see a fabricated loopback address; the log shows <code>unix:</code>.</li>
+        <li>TLS over a Unix socket is not supported. <code>check</code> lints it.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="modern-protocols">Optional protocol features (v0.3.x)</h2>
+      <p>You turn each one on with the flag or setting in the second column.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Feature</th><th>Flag / Config</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>HTTP/2 WebSockets (RFC 8441)</td><td><code>--h2-websockets</code></td><td>Advertises <code>SETTINGS_ENABLE_CONNECT_PROTOCOL=1</code> and upgrades HTTP/2 Extended CONNECT streams with <code>:protocol = websocket</code> to configured WebSocket upstreams alongside HTTP/1.1 upgrades.</td></tr>
+          <tr><td>Shared gRPC HTTP/2 upstreams</td><td><code>--grpc-shared-upstreams</code></td><td>Multiplexes concurrent gRPC streams over a shared HTTP/2 connection per backend peer instead of opening a connection per call.</td></tr>
+          <tr><td>QUIC BBR congestion control</td><td><code>--h3-cc bbr</code></td><td>Selects BBR (vs default <code>cubic</code>) for HTTP/3 QUIC connections, paired with configurable <code>ACK_FREQUENCY</code> (<code>--h3-ack-eliciting-threshold</code> default 2, <code>--h3-max-ack-delay-us</code> default 500) and fair 16 KiB round-robin stream pumping across concurrent H3 streams.</td></tr>
+          <tr><td>LiteSpeed ESI assembly</td><td><code>--esi-vhosts</code></td><td>Assembles application <code>&lt;esi:include&gt;</code> templates for allowlisted virtual hosts while preserving page-cache isolation.</td></tr>
+          <tr><td>Structured JSON access logs</td><td><code>--access-log-format json</code> or <code>access_log_format = "json"</code></td><td>Emits one JSON object per request (JSON Lines) for direct ingestion by log collectors, alongside default Apache/LiteSpeed Combined (<code>clf</code>).</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section>
+      <h2 id="tls">TLS in brief</h2>
+      <p><code>hj-tls</code> builds one <code>rustls::ServerConfig</code> for both TCP and QUIC, on aws-lc-rs.</p>
+      <ul>
+        <li><strong>Certificates.</strong> SNI (the site name the browser sends) maps directly to the configured chains, with no cert-name-match, like OLS. Each name can have dual ECDSA+RSA chains.</li>
+        <li><strong>Client certificates.</strong> Verification uses the listener CA only, with CRL enforcement.</li>
+        <li><strong>Resumption and reload.</strong> See <a href="certificates.html#tls">TLS, ACME &amp; OCSP</a> for <code>--tls-session-tickets</code> (default 2; 0-RTT off) and reload.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="deeper">Go deeper</h2>
+      <ul>
+        <li><a href="protocols-internals">How the protocols work</a>: HTTP/1.1 rules, native HTTP/2, HPACK, HTTP/3 limits, and sendfile and kTLS for file downloads.</li>
+      </ul>
+    </section>

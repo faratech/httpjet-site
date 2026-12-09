@@ -57,5 +57,63 @@
   "stub": "The full list of directives httpjet reads from the LiteSpeed XML tree, one table per level.",
   "parent_title": "Configuration",
   "filter": "filter directives… (e.g. gzip, vhost, timeout)"
+ },
+ "admin-api-internals": {
+  "title": "Reload internals",
+  "desc": "Who owns each resource during a reload, how open connections are handled, and the TCP trust-change order.",
+  "parent": "admin-api",
+  "kind": "reference"
+ },
+ "gateways-reference": {
+  "title": "Proxy and FastCGI in detail",
+  "desc": "Upstream group selection, health probes and metrics, plus FastCGI wire limits, pool and responses.",
+  "parent": "gateways",
+  "kind": "reference"
+ },
+ "observability-metrics": {
+  "title": "Metrics list",
+  "desc": "Every Prometheus metric on /metrics, grouped by area, with a filter box.",
+  "parent": "observability",
+  "kind": "table"
+ },
+ "observability-otel": {
+  "title": "OpenTelemetry",
+  "desc": "Send request traces and metrics to an OpenTelemetry collector: setup, sampling, trust and bounds.",
+  "parent": "observability"
+ },
+ "architecture-internals": {
+  "title": "Architecture internals",
+  "desc": "The frozen hj-core handler contract and the code conventions used across the workspace.",
+  "parent": "architecture",
+  "kind": "reference"
+ },
+ "operations-advanced": {
+  "title": "Advanced deployment",
+  "desc": "Socket activation, a persistent PHP pool, and hardened container deployment for httpjet.",
+  "parent": "operations"
+ },
+ "security-reference": {
+  "title": "Security reference",
+  "desc": "TLS and mTLS, request limits, the PHP jail, control endpoint guards and the security audit history.",
+  "parent": "security",
+  "kind": "reference"
+ },
+ "protocols-internals": {
+  "title": "How the protocols work",
+  "desc": "HTTP/1.1 rules, native HTTP/2 and HPACK, HTTP/3 limits, and sendfile/kTLS file downloads.",
+  "parent": "protocols",
+  "kind": "reference"
+ },
+ "rewrite-internals": {
+  "title": "How the rewrite engine works",
+  "desc": "How .htaccess files are loaded, how rules are matched, and the caches that skip repeat work.",
+  "parent": "rewrite",
+  "kind": "reference"
+ },
+ "lsapi-internals": {
+  "title": "How httpjet talks to PHP",
+  "desc": "Connection pool, replay and retry rules, metrics, spawn-mode internals, LSAPI wire format and CGI variables.",
+  "parent": "lsapi",
+  "kind": "reference"
  }
 }

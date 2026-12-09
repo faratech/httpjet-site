@@ -1,0 +1,67 @@
+    <h1>Compression</h1>
+    <p class="lede">httpjet shrinks responses with gzip, brotli and zstd, so pages download faster. It picks a codec (a compression format) that is enabled and that the visitor's browser accepts. The <code>hj-compress</code> crate does the work.</p>
+    <p>Compressing responses is on for all three codecs by default. Decompressing <em>request</em> bodies that clients upload is a separate feature: gzip is on by default, and brotli and zstd need <a href="#request">opt-in</a>.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: finalize."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage"><span class="k">dispatch</span></span><span class="stage on"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="codecs">Which codecs are used and how one is chosen</h2>
+      <p>Each codec has a default level (higher means smaller output and more CPU) and XML settings that switch it on or off and set its level.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Codec</th><th>Backend</th><th>Default level</th><th>XML switches</th></tr></thead>
+        <tbody>
+          <tr><td><span class="crate">zstd</span></td><td><code>zstd</code></td><td>3 (1–22)</td><td><code>enableZstdCompress</code>, <code>enableDynZstdCompress</code>, <code>zstdCompressLevel</code></td></tr>
+          <tr><td><span class="crate">brotli</span></td><td><code>brotli</code></td><td>5 (0–11). Without <code>brCompressLevel</code>, <code>enableBrCompress</code> level 1–6 sets it, 0 disables.</td><td><code>enableBrCompress</code>, <code>enableDynBrCompress</code>, <code>brCompressLevel</code></td></tr>
+          <tr><td><span class="crate">gzip</span></td><td><code>flate2</code></td><td>6 (1–9)</td><td><code>enableGzipCompress</code>, <code>enableDynGzipCompress</code>, <code>gzipCompressLevel</code></td></tr>
+        </tbody></table></div>
+      <!--diagram:compression-negotiation|<strong>Choosing an encoder.</strong> The dynamic response transform checks content type, cache directives, range and encoding headers. Known-size bodies need at least 201 bytes. Stream compression has separate per-codec gates.-->
+      <p><strong>What gets compressed.</strong> A response is compressed only if it passes every check:</p>
+      <ul>
+        <li>Known-size bodies need at least 201 bytes. Streamed bodies are checked against the selected codec’s streaming switch.</li>
+        <li>The type is in LiteSpeed's <code>compressibleTypes</code>. Other types pass through.</li>
+        <li>The response is not already encoded, has no range and has no <code>Cache-Control: no-transform</code>. The transform also skips 204, 206 and 304 responses.</li>
+        <li>Buffered bodies can encode in one shot or in cooperative slices when configured. Eligible streams encode incrementally.</li>
+      </ul>
+      <p>Every encoded response carries <code>Vary: Accept-Encoding</code>, which tells caches that the body depends on the browser's <code>Accept-Encoding</code> header.</p>
+      <p>Implementation notes: zstd uses a per-thread <code>ZSTD_CCTX</code> pool and pooled buffers (<code>hj_core::recycle::BODY_BUFS</code>). Streamed bodies (<code>Body::Stream</code>) wrap in a lazy <code>CompressStream</code>, while SSE (server-sent events) bypasses compression.</p>
+    </section>
+
+    <section>
+      <h2 id="precompressed">Serve precompressed files</h2>
+      <p>If a <code>.br</code> or <code>.gz</code> file sits next to the original, httpjet serves it directly (<code>gzip_static</code>/<code>brotli_static</code>, brotli preferred), with matching <code>Content-Encoding</code>/<code>Vary</code>. Ranged requests skip the swap. A missing sibling costs one stat, then on-the-fly compression.</p>
+    </section>
+
+    <section>
+      <h2 id="cf-zstd">Send zstd to Cloudflare or another trusted proxy</h2>
+      <p><code>--cf-send-zstd</code> (or <code>CF_SEND_ZSTD=1</code>) forces zstd to a <em>trusted-proxy</em> peer, ignoring forwarded <code>Accept-Encoding</code>. Cloudflare re-encodes per browser at its edge, so browser bytes stay unchanged (cheapest-to-produce form; officially unsupported CDN↔origin).</p>
+      <div class="callout warn"><div class="ico">!</div><div class="body"><span class="tag">Off by default</span><p>Enable it only when every peer classified as a trusted proxy can accept zstd. It never applies to untrusted clients.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="cache-interaction">Compression and the page cache</h2>
+      <p>The <a href="page-cache.html#variants">page cache</a> keeps identity bytes plus one best variant (server priority). Other clients get a per-serve re-encode. Dictionaries never reach the wire; hits decode to identity first.</p>
+    </section>
+
+    <section>
+      <h2 id="request">Accept compressed uploads</h2>
+      <p>You decode one supported <code>Content-Encoding</code> after full body framing. Decoding runs before rewrite, cache, WAF, proxy and dispatch. One decoder serves HTTP/1.1, HTTP/2, h2c and HTTP/3. Gzip is on by default; brotli and zstd are opt-in:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>serve</b> · opt-in codings</span></div><pre><code>httpjet --root /abs/root serve … --request-decompression-extra br,zstd     <span class="t-c"># accepts br, brotli, zstd; "gzip" is rejected as redundant</span></code></pre></div>
+      <!--diagram:request-decompression|<strong>Bounded, buffered, fail-safe.</strong> Only exactly one coding is decoded; malformed streams and the 16 MiB ceiling forward the original representation unchanged (the destination applies its own policy); the codec workspace and both body forms are charged to the shared budget first.-->
+      <p><strong>What happens to the request:</strong></p>
+      <ul>
+        <li>A successful decode removes <code>Content-Encoding</code>. It replaces <code>Content-Length</code> with the decoded length before any handler runs.</li>
+        <li>Decoded output may not exceed <code>maxReqBodySize</code> (413). The absolute decoder ceiling is 16 MiB.</li>
+        <li>At the 16 MiB ceiling, you forward the encoded body unchanged. You never expose a truncated body.</li>
+        <li>Brotli large-window extensions stay disabled. Zstd frames cap at a 2<sup>24</sup>-byte window; <code>deflate</code> never decodes.</li>
+        <li>Brotli/zstd reserve 17 MiB for decoder tables first. If workspace plus both body forms cannot reserve, you get 503.</li>
+      </ul>
+      <p><strong>Limits.</strong> Response-side decoding caps <code>windowLogMax</code> and bounds decoded size. A hostile or corrupt frame fails the decode instead of ballooning memory.</p>
+      <p>Compare representative hits and misses before trading CPU for bytes. Production samples this phase as <code>httpjet_phase_compress_seconds</code>.</p>
+      <p>To run the request-decoding tests:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>tests</b></span></div><pre><code>cargo test --locked -p httpjet uring::request_body --no-fail-fast     <span class="t-c"># all three codecs, bombs, malformed input, stacked encodings, workspace exhaustion</span></code></pre></div>
+    </section>
+
+    <section>
+      <h2 id="decode-safety">Decode safety and limits</h2>
+      <p>See <a href="#request">Request decompression → Limits</a>. Response-side caps now live there.</p>
+    </section>

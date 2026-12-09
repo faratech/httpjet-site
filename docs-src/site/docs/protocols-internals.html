@@ -1,0 +1,122 @@
+    <h1>How the protocols work</h1>
+    <p class="lede">The rules each protocol stack enforces: request framing, limits, abuse protection and how responses are written. For choosing protocols and turning on HTTP/3, see the <a href="protocols">Protocol stacks guide</a>.</p>
+
+    <section>
+      <h2 id="http1">HTTP/1.1 &amp; h2c detection</h2>
+      <p class="plain">HTTP/1.1 follows strict RFC 9112 framing. Cleartext HTTP/2 (h2c) is detected without an upgrade handshake.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Rule</th><th>Behavior and limits</th></tr></thead>
+        <tbody>
+          <tr><td>Framing</td><td>Single <code>Content-Length</code> only. Conflicting lengths rejected.</td></tr>
+          <tr><td>Reads and bodies</td><td>Bounded incomplete reads; chunked bodies decoded. Deadlines extend only on progress, to an absolute ceiling.</td></tr>
+          <tr><td>Keep-alive</td><td>Keep-alive and pipelining supported. <code>maxKeepAliveReq</code> 0 or 1 disables keep-alive, matching OpenLiteSpeed.</td></tr>
+          <tr><td>Request target</td><td>Origin-form, plus <code>*</code> for OPTIONS. Http/https absolute-form reduces to origin-form; its authority replaces <code>Host</code>.</td></tr>
+          <tr><td><code>CONNECT</code> / authority-form / raw <code>#</code></td><td><code>CONNECT</code> answers 405. Authority-form and raw <code>#</code> answer 400.</td></tr>
+          <tr><td><code>Host</code></td><td>HTTP/1.1 requires <code>Host</code>; HTTP/1.0 may omit it. Must be UTF-8 and pass the h2/h3 <code>:authority</code> validation.</td></tr>
+          <tr><td>Line endings</td><td>Bare LF ends no header line. Rejected 400 before the head materializes.</td></tr>
+          <tr><td>Refusals</td><td>Lingering close drains unread request bytes. The peer reads the error status cleanly.</td></tr>
+          <tr><td>Egress</td><td>Large responses stream from the bridge. Minimum send-progress rate applies; see below.</td></tr>
+        </tbody></table></div>
+      <p>These rules date from the 2026-10-06 review. h2c detection is non-destructive: the bytes read to decide are passed to the winning stack.</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>uring</b> · ALPN + cleartext routing</span></div>
+        <pre><code><span class="t-c">// over TLS: ALPN decides the TCP stack</span>
+<span class="t-k">match</span> alpn {
+    b"h2"       =&gt; hj_h2::server::serve_local_with_prefix(io, prefix, service, cfg).<span class="t-k">await</span>,
+    _           =&gt; handle_h1_bridged(io, prefix, service).<span class="t-k">await</span>,   <span class="t-c">// http/1.1 or none</span>
+}
+
+<span class="t-c">// cleartext: sniff the 24-byte preface, pass the observed bytes along</span>
+<span class="t-k">match</span> sniff_cleartext(&amp;<span class="t-k">mut</span> stream).<span class="t-k">await</span>? {
+    Proto::Http2(prefix) =&gt; hj_h2::server::serve_local_with_prefix(stream, prefix, service, cfg).<span class="t-k">await</span>,
+    Proto::Http1(prefix) =&gt; handle_h1_bridged(stream, prefix, service).<span class="t-k">await</span>,
+}</code></pre>
+      </div>
+      <dl class="kv">
+        <dt>103 Early Hints</dt>
+        <dd>An interim <code>103</code> response lets the browser start loading assets before the page is ready. It is emitted from the shared preload/preconnect <code>Link</code> matcher and batched with the final head when that is ready. <code>101</code> upgrades bypass it; canonical/alternate links are excluded.</dd>
+        <dt>Ranges</dt>
+        <dd>RFC 9110 multi-range sets are parsed, clamped and coalesced into <code>multipart/byteranges</code>, capped at 8 ranges / 8 MiB part bytes, with a full-200 fallback. An invalid component poisons the header (200). An unsatisfiable set is 416.</dd>
+        <dt>Request decompression</dt>
+        <dd>gzip request bodies are decoded by default. Brotli/zstd need <code>--request-decompression-extra</code>. Decoding is bounded and buffered; see <a href="compression.html#request">Compression</a>.</dd>
+        <dt>Bandwidth pacing</dt>
+        <dd>When <code>bandwidthLimit</code> is set, a per-connection token bucket (burst 2× rate) paces <code>Body::Full</code> as 64 KiB slices and streams per chunk. A matched context overrides the server-wide rate.</dd>
+        <dt>Send progress</dt>
+        <dd>A response that delivers under 16 KiB per <code>connTimeout</code> window is ended. This applies to every response write, sendfile included.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2 id="http2">Native HTTP/2</h2>
+      <p class="plain"><code>hj-h2</code> serves ALPN <code>h2</code> and cleartext h2c. Its multiplexing (many requests sharing one connection) is optimized for few, long-lived CDN connections.</p>
+      <figure class="figure">
+        <svg viewBox="0 0 880 300" role="img" aria-label="The HTTP/2 single-task model: one connection task multiplexes all streams via FuturesUnordered, doing one vectored write per wake.">
+          <defs><linearGradient id="brandgrad2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2c3856"/></marker></defs>
+          <g><rect class="node-box" x="20" y="118" width="146" height="52" rx="10"/><text class="node-t" x="93" y="140" text-anchor="middle">TLS conn</text><text class="node-d" x="93" y="155" text-anchor="middle">ALPN h2 / h2c</text></g>
+          <path class="edge" d="M166,144 L214,144" marker-end="url(#ar2)"/>
+          <g><rect class="node-core" x="216" y="40" width="432" height="222" rx="12"/><text class="node-d" x="236" y="64" fill="#8b95ad">ONE connection task</text>
+            <text class="node-d" x="236" y="92">FuturesUnordered⟨stream⟩</text>
+            <rect x="236" y="98" width="182" height="30" rx="6" fill="#13203a" stroke="#2c3856"/><text class="node-t" x="327" y="118" text-anchor="middle" font-size="10.5">stream 1 · handler</text>
+            <rect x="236" y="134" width="182" height="30" rx="6" fill="#13203a" stroke="#2c3856"/><text class="node-t" x="327" y="154" text-anchor="middle" font-size="10.5">stream 2 · handler</text>
+            <text class="node-d" x="327" y="186" text-anchor="middle">… stream N</text>
+            <rect x="438" y="98" width="192" height="30" rx="6" fill="#0d1526" stroke="#243049"/><text class="node-t" x="534" y="118" text-anchor="middle" font-size="10.5">HPACK enc / dec</text>
+            <rect x="438" y="134" width="192" height="30" rx="6" fill="#0d1526" stroke="#243049"/><text class="node-t" x="534" y="154" text-anchor="middle" font-size="10.5">send flow control · deadlines</text>
+            <text class="node-d" x="534" y="210" text-anchor="middle">one vectored writev / wake</text>
+          </g>
+          <path d="M648,144 L716,144" stroke="url(#brandgrad2)" stroke-width="1.6" fill="none"/>
+          <g><rect x="718" y="118" width="142" height="52" rx="10" fill="#13203a" stroke="url(#brandgrad2)" stroke-width="1.6"/><text class="node-t" x="789" y="140" text-anchor="middle" fill="#fff">wire</text><text class="node-d" x="789" y="155" text-anchor="middle">zero-copy Bytes</text></g>
+          <path class="edge" d="M432,262 L432,288" marker-end="url(#ar2)" stroke-dasharray="3 3"/>
+          <text class="node-d" x="444" y="284">bridge dispatch → shared pipeline → monoio writes</text>
+        </svg>
+        <figcaption>One connection task multiplexes every stream. It emits a single vectored write per wake.</figcaption>
+      </figure>
+      <h3 id="h2-design">How it is built</h3>
+      <ul>
+        <li><strong>One task per connection.</strong> Streams multiplex through <code>FuturesUnordered</code>, so 100 streams cost one task.</li>
+        <li><strong>Flow control.</strong> Per-stream and connection windows apply. Frame, header-block and body deadlines run on the monoio loop.</li>
+        <li><strong>Streaming bodies.</strong> LSAPI, proxy, SSE and file bodies stream unbuffered. <a href="observability.html#otel">spans</a> stay open through the final flush.</li>
+        <li><strong>Writes.</strong> One vectored write per wake; large bodies stay zero-copy <code>Bytes</code>. Vendored <code>monoio-rustls</code> adds <code>writev</code>, one flush write and per-core pooled buffers.</li>
+        <li><strong>Pacing.</strong> Per-connection, at OutQueue flush. Server-wide rate only; H3 is unpaced.</li>
+      </ul>
+      <h3 id="h2-limits">Validation and abuse limits</h3>
+      <ul>
+        <li><strong>Validation.</strong> Inbound frames are checked against RFC 9113, with GOAWAY drain on shutdown. A stray <code>CONTINUATION</code> and stream-id reuse are connection errors.</li>
+        <li><strong>Stalled streams.</strong> Under 16 KiB per <code>connTimeout</code> window earns <code>RST_STREAM(CANCEL)</code>. Withheld flow-control credit only.</li>
+        <li><strong>Oversize heads.</strong> An over-cap header block gets a bodiless 431; an over-cap body gets 413. Then <code>RST_STREAM(NO_ERROR)</code>; a suppressed decode keeps HPACK in sync.</li>
+        <li><strong>Refusals.</strong> Budget-refused streams get <code>RST_STREAM(REFUSED_STREAM)</code>. The rapid-reset budget is 200, refilled 10/s; past it, GOAWAY(ENHANCE_YOUR_CALM).</li>
+        <li><strong>Abuse bounds.</strong> HTTP/2 Bomb (CVE-2026-49975) and no-progress stay bounded. See the rapid-reset budget.</li>
+      </ul>
+      <div class="callout measure"><div class="ico">&#9089;</div><div class="body"><span class="tag">Measured</span><p>httpjet passes <strong>146 of 146</strong> h2spec 2.6.0 cases over TLS. Three consecutive runs is the gate; h2c records 145/146, with generic §3.5/2 structurally unsatisfiable on the sniffing port.</p><span class="regime">Historical result · public harness: scripts/ci-h2spec.py</span></div></div>
+      <div class="callout"><div class="ico">i</div><div class="body"><span class="tag">HPACK</span><p>RFC 7541 HPACK lives in the <code>hpack</code> submodule of <code>hj-h2</code>, with bounded header decoding (<code>#![forbid(unsafe_op_in_unsafe_fn)]</code>). Huffman codes to 11 bits resolve from a 4 KiB root table. Three 32-entry sub-tables cover 12–16-bit codes (0.1.7; replaced 256 KiB flat; cold decode 16.6 → 4.6 µs). The encoder remembers eight long literals (257+ bytes) per thread (0.1.10; 4.73 → 1.34 µs per block). Decoder and round-trip are <a href="conformance.html#fuzz">fuzz targets</a>. See the <a href="#hpack">HPACK stub</a>.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="hpack">HPACK</h2>
+      <p>HPACK is how HTTP/2 compresses headers. Its summary now lives in <a href="#http2">Native HTTP/2</a>; this section stays so existing links keep working.</p>
+    </section>
+
+    <section>
+      <h2 id="http3-limits">HTTP/3 limits</h2>
+      <p class="plain">For what HTTP/3 needs to work, see <a href="protocols#http3">HTTP/3 &amp; QUIC</a>. These are the limits that protect the server while QUIC connections are set up and used.</p>
+      <ul>
+        <li><strong>Intake and parsing.</strong> httpjet uses <code>quinn-udp</code> metadata (GSO/GRO, live GSO cap) and parses streams incrementally. QUIC DATAGRAM is disabled. QPACK head bytes charge <code>total_req_bytes</code> and the body budget.</li>
+        <li><strong>Bodies and stalls.</strong> Small, cached and sub-threshold bodies go whole; large, SSE and proxy bodies stream HEADERS-first. DATA is backpressured, send-stalled streams are reset, and retained memory is bounded per connection (2026-09-06).</li>
+        <li><strong>Budget.</strong> A connection is charged at <code>Connected</code>, after validation, so spoofed Initials cannot hold budget. A full budget closes with <code>H3_EXCESSIVE_LOAD</code>.</li>
+        <li><strong>Handshake slots.</strong> All pending handshakes share 256 slots per core. Starting at 64 pending handshakes, an unvalidated Initial must complete stateless Retry when available. The hard cap applies even after address validation. The handshake deadline is 10 seconds.</li>
+      </ul>
+      <!--diagram:h3-admission|<strong>HTTP/3 UDP intake.</strong> Incoming connections check admission before taking a per-core handshake slot. The global active connection permit is acquired at <code>Connected</code>. QPACK heads charge <code>total_req_bytes</code> and <code>BodyBufferBudget</code>.-->
+    </section>
+
+    <section>
+      <h2 id="sendfile">File downloads: sendfile &amp; kTLS</h2>
+      <p class="plain"><code>sendfile(2)</code> lets the kernel copy a file straight to the network without passing it through httpjet. kTLS moves TLS encryption into the kernel so encrypted connections can use it too.</p>
+      <p>An uncached <code>Body::File</code> keeps its pinned inode and byte range across the bridge. Plain TCP HTTP/1 attempts bounded, nonblocking <code>sendfile(2)</code> when it has a suitable output descriptor. Otherwise the server uses buffered file reads.</p>
+      <ul>
+        <li>Unsupported pairs resume at the exact offset via positional io_uring reads. Short files or aborts close the connection, never send a wrong <code>Content-Length</code>.</li>
+        <li>Stalled sendfile backs off 100 µs → 12.8 ms. The 16 KiB per <code>connTimeout</code> progress rule still applies.</li>
+        <li><code>--features ktls</code> extends this to TLS 1.3 H1 after the rustls handshake. A queued peer KeyUpdate applies before the next writes, fencing TX rekey.</li>
+        <li>The policy is <code>--ktls=auto|on|off</code>. <code>auto</code> (default in feature builds) checks the IPv4 default-route NIC via ethtool. It enables kTLS only with active <code>tls-hw-tx-offload</code> on a non-virtual NIC; otherwise it logs one reason and stays on rustls.</li>
+        <li>TLS 1.2, H2, H3 and UDS keep userspace paths.</li>
+      </ul>
+      <div class="callout measure"><div class="ico">&#9089;</div><div class="body"><span class="tag">Measured</span><p>Plaintext sendfile: 5,000 × 1 MiB at c=50 → <strong>4,852 req/s</strong>, 10.08 ms mean, zero failures. Software kTLS on a virtual GVE NIC: <strong>2,999.7 req/s off vs 2,944.9 on</strong>.</p><span class="regime">loopback · 2026-09-09 · <code>bench-results/httpjet-sendfile-*.csv</code>, <code>httpjet-ktls-sendfile-*.csv</code></span></div></div>
+    </section>

@@ -1,0 +1,111 @@
+    <h1>PHP with LSAPI</h1>
+    <p class="lede">httpjet runs PHP by talking LSAPI, LiteSpeed's PHP protocol, directly to an <code>lsphp</code> binary you install. There is no FastCGI layer in between. In production, run PHP as its own service (the external pool), so that restarting the web server keeps PHP and its opcache warm.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: the dispatch stage, where PHP requests are routed to lsphp over LSAPI."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage on"><span class="k">dispatch</span></span><span class="stage"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <div class="inshort"><b>IN SHORT</b><ul>
+      <li>httpjet ships no PHP. You provide <code>lsphp</code>, its extensions, <code>php.ini</code> and opcache settings.</li>
+      <li>For production, run PHP as a separate service with <code>httpjet lsphp</code> and point <code>serve</code> at its socket with <code>--lsphp-external</code>.</li>
+      <li>If a site's PHP pool is unavailable, httpjet answers 503 and never serves raw <code>.php</code> source.</li>
+    </ul></div>
+
+    <section>
+      <h2 id="overview">How PHP requests reach lsphp</h2>
+      <p>A request goes to PHP when its file suffix is routed there by <code>&lt;phpConfig&gt;</code>, an <code>lsapi</code> <code>extProcessor</code>, or <code>SetHandler application/x-httpd-php</code>. httpjet then speaks LSAPI directly. PHP stays optional: static, proxy and FastCGI deployments do not need it.</p>
+      <figure class="figure">
+        <svg viewBox="0 0 880 210" role="img" aria-label="LSAPI request flow: a client request reaches the httpjet LSAPI handler, which sends a native LSAPI BEGIN_REQUEST frame over a Unix socket to the lsphp worker pool, and streams the response back.">
+          <defs><linearGradient id="brandgrad3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2c3856"/></marker></defs>
+          <g><rect class="node-box" x="24" y="60" width="118" height="48" rx="10"/><text class="node-t" x="83" y="82" text-anchor="middle">client</text><text class="node-d" x="83" y="97" text-anchor="middle">HTTP/1·2·3</text></g>
+          <path class="edge" d="M142,84 L214,84" marker-end="url(#ar3)"/><text class="node-d" x="160" y="76">HTTP</text>
+          <g><rect class="node-core" x="216" y="56" width="180" height="56" rx="10"/><text class="node-t" x="306" y="80" text-anchor="middle" fill="#fff">httpjet</text><text class="node-d" x="306" y="96" text-anchor="middle">LSAPI handler · CGI env</text></g>
+          <path d="M396,84 L470,84" stroke="url(#brandgrad3)" stroke-width="1.6" fill="none"/><text class="node-d" x="402" y="76">LSAPI · UDS</text>
+          <g><rect class="node-box" x="472" y="38" width="384" height="92" rx="10"/><text class="node-d" x="488" y="58" fill="#8b95ad">lsphp pool — capped by --php-children / maxConns</text>
+            <rect x="492" y="72" width="78" height="40" rx="7" fill="#13203a" stroke="#2c3856"/><text class="node-t" x="531" y="96" text-anchor="middle" font-size="11">php #1</text>
+            <rect x="582" y="72" width="78" height="40" rx="7" fill="#13203a" stroke="#2c3856"/><text class="node-t" x="621" y="96" text-anchor="middle" font-size="11">php #2</text>
+            <text class="node-d" x="686" y="96">…</text>
+            <rect x="742" y="72" width="94" height="40" rx="7" fill="#13203a" stroke="#2c3856"/><text class="node-t" x="789" y="96" text-anchor="middle" font-size="11">php #N</text>
+          </g>
+          <path class="edge" d="M600,130 C600,182 83,182 83,108" marker-end="url(#ar3)" fill="none"/>
+          <text class="node-d" x="340" y="178">streamed response · php-slow log · lsapi_ttfb histogram</text>
+        </svg>
+        <figcaption>Native LSAPI over a Unix socket. httpjet either owns the pool (spawn mode) or dials one that runs separately (external mode, the production shape).</figcaption>
+      </figure>
+      <p>There are two modes:</p>
+      <dl class="kv">
+        <dt>External pool</dt><dd>PHP runs as its own service and <code>serve</code> connects to it. Use this in production (<a href="#zero-downtime">how</a>).</dd>
+        <dt>Spawn mode</dt><dd><code>serve</code> starts and supervises <code>lsphp</code> itself (<a href="#supervisor">limits</a>).</dd>
+      </dl>
+      <div class="chips">
+        <span class="chip"><span class="dot"></span>Native LSAPI · vendored <code>lsapidef.h</code></span>
+        <span class="chip"><span class="dot"></span>Operator-supplied <code>lsphp</code></span>
+        <span class="chip"><span class="dot"></span>Generation-tracked UDS pool</span>
+        <span class="chip"><span class="dot"></span>Candidate-first zero-downtime reload</span>
+        <span class="chip"><span class="dot"></span>Fail-closed jail</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="zero-downtime">Deploy without restarting PHP: the external pool</h2>
+      <p>In spawn mode, every web deploy cold-starts opcache (PHP's compiled-code cache). To avoid that, run <code>httpjet lsphp</code> as its own unit: <code>httpjet-lsphp.service</code>, <code>Type=notify</code>, socket-activated (systemd opens the socket and hands it over).</p>
+      <ol class="steps">
+        <li><b>Run the PHP half as its own service</b><p>Its own unit, its own identity, listening on a Unix socket.</p></li>
+        <li><b>Point <code>serve</code> at that socket</b><p>With <code>--lsphp-external</code> it only dials, never spawns, so you can restart it freely.</p></li>
+        <li><b>Recycle PHP with a reload</b><p>This restarts PHP and opcache without closing the listener.</p></li>
+      </ol>
+      <div class="two">
+        <div><h3>Web tier deploy</h3><ul><li><code>systemctl restart httpjet</code></li><li>systemd holds the :80/:443 listening sockets, so new and queued connections are not reset</li><li>PHP workers and opcache stay warm</li></ul></div>
+        <div><h3>PHP recycle</h3><ul><li><code>systemctl reload httpjet-lsphp</code> → <code>httpjet lsphp-reload</code></li><li>Candidate-first: a new family of workers must answer a real, marker-attributed LSAPI request before it is promoted</li><li>The systemd-owned listener is never closed, so queued connections survive</li></ul></div>
+      </div>
+      <!--diagram:lsphp-reload|<strong>Candidate-first reload.</strong> Promotion follows a marker-attributed response, then the shared 16-byte epoch advances. Web pools drop idle sockets and retire in-flight stale workers after their responses, via pre-pinned pidfds.-->
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">external pool wiring (see <a href="operations.html#php">Operations</a> for the units)</span></div><pre><code><span class="t-c"># the PHP half — its own unit, its own identity</span>
+httpjet --root /abs/root lsphp --php-socket /run/httpjet/php.sock --php-children 256 \
+  --control-socket /run/httpjet/lsphp-control.sock \
+  --generation-file /run/httpjet/lsphp.generation
+
+<span class="t-c"># the serving half — dial, never spawn; restart freely</span>
+httpjet --root /abs/root serve … --lsphp-external /run/httpjet/php.sock \
+  --lsphp-generation-file /run/httpjet/lsphp.generation
+
+<span class="t-c"># opcache/PHP recycle without dropping the listener</span>
+httpjet lsphp-reload --control-socket /run/httpjet/lsphp-control.sock --timeout-secs 90</code></pre></div>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Protect the generation file and the socket</span><p>The 16-byte generation file holds an epoch and the promoted family's marker fingerprint. It identifies your pool.</p><ul><li>If you pass <code>--lsphp-generation-file</code> and the file is missing or malformed, startup aborts.</li><li>Its parent directory must not be group- or other-writable.</li><li>Test pools default these files beside their own socket.</li><li>If a separate socket unit owns the listener, keep that unit running while you reload or replace the supervisor.</li></ul><p>Verify the listener inode, generation file and configured backlog with <code>ss -xln</code>.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="supervisor">Spawn mode: httpjet runs lsphp itself</h2>
+      <p>In spawn mode (<code>serve</code> without <code>--lsphp-external</code>), httpjet starts and supervises the <code>lsphp</code> workers. For production, prefer the <a href="#zero-downtime">external pool</a>.</p>
+      <ul>
+        <li><strong>Worker cap.</strong> <code>--php-children</code> / <code>maxConns</code> alone caps the number of workers. <code>LSAPI_CHILDREN</code> in the config is stripped. Values below 2 become 2.</li>
+        <li><strong>Never root (2026-09-16).</strong> Workers never run as root, even if suEXEC computes uid/gid 0. A setuid <code>lsphp</code> binary is also refused.</li>
+        <li><strong>Request deadline.</strong> <code>--php-max-process-time-ms</code> sets a total deadline per request. A request that exceeds it gets 504. Spawn mode also kills and restarts the worker. External mode has no monitor in the web process, so keep this value conservative there.</li>
+      </ul>
+      <p>How workers are started and tracked is described in <a href="lsapi-internals#spawn-internals">spawn-mode internals</a>.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">You manage PHP itself</span><p>httpjet ships no PHP runtime. You manage the executable, extensions, <code>php.ini</code>, opcache and writable paths. The public <code>packaging/systemd/httpjet-lsphp.service</code> is a starting point. Test the service sandbox with the PHP extensions and opcache configuration you intend to run.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="jail">Isolate PHP per site</h2>
+      <p>You can fence PHP three ways:</p>
+      <dl class="kv">
+        <dt>suEXEC</dt><dd>Run each site's PHP as its own user: <code>&lt;suexec&gt;</code>, with <code>uidMin</code>/<code>gidMin</code> as the lowest allowed ids.</dd>
+        <dt>chroot</dt><dd>Confine PHP to a directory: <code>chrootMode</code> 0–2, with a per-vhost <code>chrootPath</code>.</dd>
+        <dt>Namespaces (optional)</dt><dd><code>mount</code>, <code>net</code>, <code>uts</code> and <code>ipc</code> are supported. <code>pid</code> is accepted but not honored.</dd>
+      </dl>
+      <ul>
+        <li>With suEXEC off, a non-root process, or no per-vhost isolation, PHP uses the all-None default <code>"php"</code> pool. Single-pool behaviour is preserved byte-for-byte.</li>
+        <li>An unsafe configured jail disables PHP for that vhost with 503. Unsafe means: uid 0, a uid below the floor, a bad chroot, an out-of-range mode (2026-09-16), or a chroot without credentials (0.0.5). PHP never runs unjailed and the request never falls back to static.</li>
+      </ul>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Your source code is never served</span><p>An unavailable pool returns 503, always. Falling through to static would serve raw <code>.php</code> source. Vhosts that share a pool share worker credentials, so isolation between sites is your suEXEC decision.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="bodies">Request bodies</h2>
+      <p>Request bodies are covered under <a href="lsapi-internals#pool">the connection pool</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="deeper">Go deeper</h2>
+      <ul>
+        <li><a href="lsapi-internals">How httpjet talks to PHP</a>: the connection pool and its metrics, spawn-mode internals, the LSAPI wire format, and the CGI variables.</li>
+      </ul>
+    </section>

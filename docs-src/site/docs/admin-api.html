@@ -1,0 +1,97 @@
+    <h1>Admin API &amp; reload</h1>
+    <p class="lede">Three ways to look at or change a running httpjet: a read-only status API, SIGHUP to reload settings from disk, and an optional write API that publishes a configuration held only in memory. SIGHUP and the write API share one publication coordinator.</p>
+
+    <div class="tablewrap"><table>
+      <thead><tr><th>Way</th><th>Does</th><th>Limit</th></tr></thead>
+      <tbody>
+        <tr><td><strong>SIGHUP</strong></td><td>Republish on-disk tree</td><td>Needs shell/systemd access</td></tr>
+        <tr><td><strong>Read API</strong></td><td>Status only</td><td>Changes nothing; loopback only</td></tr>
+        <tr><td><strong>Write API</strong></td><td>Publish memory bundle</td><td>Volatile; token required</td></tr>
+      </tbody></table></div>
+
+    <section>
+      <h2 id="sighup">Reload from disk with SIGHUP</h2>
+      <p>Run <code>systemctl reload httpjet</code> (or <code>kill -HUP</code>). httpjet re-parses the files, builds the new configuration and publishes it through <code>config_transaction::Coordinator</code>. Builds precede certificate reload. The reload preserves <code>--no-mtls</code> and <code>--per-ip-rate</code>. The journal records one of these outcomes:</p>
+      <div class="kv">
+        <dt>published</dt><dd>New generation serving; in-flight requests finish on the old one; certificate handles reloaded for the unchanged listener topology.</dd>
+        <dt>requires a restart — keeping current config</dt><dd>The diff touched a boot-owned resource (hot reload covers vhost/rewrite/access/expires/tuning, cache policy gates and TLS material).</dd>
+        <dt>reload would 404 mapped vhost(s)</dt><dd>A per-vhost file failed to load; the old generation is kept rather than serving 404s.</dd>
+        <dt>reload rejected</dt><dd>Parse or build error — nothing changes.</dd>
+        <dt>certificate reload failed</dt><dd>Application state published; certificates whose reload failed are retained.</dd>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="read">Check status with the read-only API</h2>
+      <p>The status API is off by default. Turn it on with <code>serve --admin-addr 127.0.0.1:9091</code>. httpjet rejects a non-loopback address, and a bind failure aborts startup. The API is separate from metrics and changes nothing. It offers no profiling and no purge.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>GET</b> /v1/status · schema_version 1</span></div><pre><code>$ curl -s http://127.0.0.1:9091/v1/status | jq .
+{
+  "schema_version": 1,
+  "generation": 3,                       <span class="t-c"># process-local, starts at 1; rejected candidates stay invisible</span>
+  "config_fingerprint": "9f2c…",      <span class="t-c"># of the normalized model's Debug form — comparable within one binary version only</span>
+  "listeners": [{"name":"https","tls":true,"unix":false}],   <span class="t-c"># configured names + flags, NOT bound addresses</span>
+  "vhosts": ["example.test"],
+  "upstreams": [{"scope":"server","group":"application","peer":0,"healthy":true,"active":2,"selections":1290}],
+  "page_cache": {"entries": 41210, "memory_bytes": 60817408, "hits": 1904411, "misses": 88123},   <span class="t-c"># or null when off</span>
+  "truncated": false
+}</code></pre></div>
+      <div class="callout warn"><div class="ico">!</div><div class="body"><span class="tag">Never proxy it</span><p>Local users are trusted. Never proxy it.</p></div></div>
+      <p>The response contains no values, paths, credentials, headers, keys or URLs. Its limits and request rules:</p>
+      <ul>
+        <li>Names are capped at 256 chars, rows at 256, and the response at 1 MiB (503 beyond).</li>
+        <li>Only GET on the exact path is accepted (405/404 otherwise).</li>
+        <li>Host must be loopback or <code>localhost</code>. The API rejects Origin and request bodies.</li>
+        <li>It sends <code>Cache-Control: no-store</code> and closes connections.</li>
+        <li>Requests are capped at 4 KiB / 32 fields, four tasks and 5 s deadlines.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="write">Publish a configuration with the write API</h2>
+      <p>Writes need their own opt-in, and the read listener never enables them. Set all three of the options below. The write API takes a configuration as JSON and publishes it in memory; the files on disk are untouched.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>serve</b> · enabling writes</span></div><pre><code>httpjet --root /abs/root serve … \
+  --admin-write-addr 127.0.0.1:9092 \
+  --admin-token-file /operator/private/token \       <span class="t-c"># 64 lowercase hex chars (32 random bytes), mode 0400/0600, one hard link, root or service uid</span>
+  --admin-resource-root /operator/content \          <span class="t-c"># repeatable; up to 32 existing directories; "/" is refused</span>
+  --admin-resource-root /operator/certs</code></pre></div>
+      <!--diagram:reload-transaction|<strong>Validate, then publish with an exact precondition.</strong> Every write carries <code>If-Match</code> with the revision it read; a stale revision or an out-of-band publication (SIGHUP included) loses with a conflict rather than silently rebuilding against newer state. Publication is volatile: the on-disk XML is never rewritten and a restart returns to it.-->
+      <h3 id="endpoints">Requests and the rules for writing</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Request</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /v1/revision</code></td><td>The current revision: a random 128-bit process incarnation plus a monotonic generation, so a restart can never revive an earlier process's revision.</td></tr>
+          <tr><td><code>POST /v1/config/validate</code></td><td>Builds the candidate, returns a redacted verdict, publishes and persists nothing.</td></tr>
+          <tr><td><code>PUT /v1/config</code></td><td>Builds, rechecks the exact revision under the publication boundary, publishes, transfers health-check ownership, notifies bridge admission. Returns the next revision and <code>persistence: volatile</code>. An interrupted response after publication does not roll back — re-read the revision to reconcile.</td></tr>
+        </tbody></table></div>
+      <p>Frame each write exactly:</p>
+      <ul>
+        <li><code>Authorization: Bearer &lt;token&gt;</code>: missing/duplicate/malformed → 401, body unread, constant-time compare, token never logged.</li>
+        <li>Exact quoted <code>If-Match</code>. Missing returns 428, stale returns 412, and a change requiring restart returns 409.</li>
+        <li><code>Content-Type: application/json</code>, one <code>Content-Length</code> ≤ 1 MiB, headers ≤ 8 KiB / 32, deadline 5 s.</li>
+        <li>Host: bound loopback, or <code>localhost:&lt;port&gt;</code>. Rejected: encodings, Origin, Expect, Upgrade, Trailer.</li>
+        <li>One request per connection, never pipelined. Max four connections, one build. Lock ≤ 5 s, candidate ≤ 10 s. Late builds never publish.</li>
+      </ul>
+      <p>The body is the whole configuration, held in memory:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>body</b> · the in-memory bundle (exactly three fields)</span></div><pre><code>{
+  "server_xml": "&lt;httpServerConfig&gt;…&lt;/httpServerConfig&gt;",
+  "vhosts": [ {"name": "example.test", "xml": "&lt;virtualHostConfig&gt;…&lt;/virtualHostConfig&gt;"} ],
+  "mime": "text/html = html, htm\n"
+}</code></pre></div>
+      <p><code>hj-config::parse_bundle</code> normalizes bundles. It never reads <code>configFile</code> paths. Limits: 1 MiB, ≤128 vhosts, one root, no DTD, ≤64 nesting. Bad declarations fail. Errors carry no submitted data. The root comes from startup.</p>
+      <h3 id="classification">What a transaction may change</h3>
+      <p>The rule for this page (the mechanics are in <a href="admin-api-internals#reload">how a reload works inside</a>): a reloadable setting publishes live, a boot-owned setting returns <code>restart_required</code>, and nothing is half-applied.</p>
+      <div class="two">
+        <div><h4>Reloadable (application)</h4><ul><li>Listener→vhost mappings on the unchanged listener set</li><li>Rewrites, document roots, contexts, static locations</li><li>Reloadable request settings, cache policy gates, expires</li><li>Proxy and FastCGI processors, and proxy groups (health schedulers restart cleanly)</li><li>GeoIP database and upstream client-cert files — inside a resource root</li></ul></div>
+        <div><h4>Constrained trust (TCP transaction)</h4><ul><li>Listener identity/routing, PROXY-protocol policy, TLS certificate/key/CA/CRL material — through prepared same-socket TCP successors</li><li>An existing <code>--http-uds</code> endpoint is handed off</li><li>An already-enabled QUIC endpoint adopts the new TLS/mTLS policy for future handshakes without rebinding UDP</li><li>UDS ext-processor addresses authorized against resource roots</li></ul></div>
+        <div><h4>restart_required</h4><ul><li>Listener addresses, count, order, secure/plain roles; QUIC enablement; UDS topology</li><li>PHP topology and pools (LSAPI processors)</li><li>Cache-store identity and boot-time cache caps/policy</li><li>User/group, namespace and isolation settings, per-vhost log resources</li><li><code>useIpInProxyHeader</code> and the whole <code>&lt;security&gt;</code> block</li></ul></div>
+      </div>
+      <p><strong>Resource policy.</strong> Keep candidate files inside an <code>--admin-resource-root</code>: docroots, contexts, GeoIP, certs, TLS paths. httpjet rejects traversal, relative paths, missing files and links that escape the root. This is authorization, not a sandbox. Failures return categories only.</p>
+      <p><strong>Cache namespaces.</strong> The first publication creates an epoch, and cache keys use epoch + generation. Old renders cannot overwrite, and old roots cannot replay. See <a href="page-cache.html#generations">Page cache → generations</a>.</p>
+      <p><strong>Shutdown.</strong> The coordinator closes first. Candidates get <code>Closed</code>. The listener drops tasks. Blocking work resists forced stop. The deadline bounds waiting only.</p>
+    </section>
+
+    <section>
+      <h2 id="checks">Reproducible checks</h2>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>tests</b> · isolated loopback listeners and temporary trees</span></div><pre><code>cargo test --locked -p httpjet admin
+cargo test --locked -p httpjet resource_generation</code></pre></div>
+    </section>

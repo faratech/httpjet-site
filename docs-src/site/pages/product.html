@@ -1,0 +1,47 @@
+<!--meta {"slug": "product", "active": "product", "title": "What httpjet does: a Linux web server for PHP sites", "desc": "httpjet is a free Linux web server in Rust. It reads your LiteSpeed setup and .htaccess files, runs PHP over LSAPI, caches pages and serves HTTP/3."}-->
+<section class="phero">
+  <div class="container">
+    <div class="eyebrow">Product</div>
+    <h1 class="title">Your site, <span class="grad">served by httpjet</span></h1>
+    <p class="lede">httpjet is a free Linux web server, written in Rust, that reads the LiteSpeed setup you already have and serves your sites over HTTP/1.1, HTTP/2 and HTTP/3.</p>
+  </div>
+</section>
+
+<section class="proof" aria-label="In production">
+  <div class="container">
+    <span class="lbl">In production on</span>
+    {{sites}}
+    <a href="/showcase/">More →</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:48px">
+  <div class="container">
+    <h2 class="h2big">What it does for you</h2>
+    <div class="grid3" style="margin-top:24px">
+      <a class="card" href="/migrate/"><div class="mono c1">YOUR SETUP</div><h3>Keeps your LiteSpeed configuration</h3><p>httpjet reads LiteSpeed Web Server and OpenLiteSpeed configuration files and the same <code>.htaccess</code> files (per-folder rules). Common rewrite, access, password and header rules work. Test it on spare ports before you switch.</p><div class="go">Migration guide →</div></a>
+      <a class="card" href="/docs/lsapi"><div class="mono c2">PHP</div><h3>Talks to PHP directly</h3><p>httpjet connects to PHP over LSAPI, LiteSpeed's own PHP connection, with no translation layer. You supply the <code>lsphp</code> program. Run PHP as its own service and you can restart the web server while PHP stays warm.</p><div class="go">LSAPI &amp; PHP →</div></a>
+      <a class="card" href="/docs/page-cache"><div class="mono c3">PAGE CACHE</div><h3>Serves saved pages without PHP</h3><p>Turn the page cache on and visitors get a stored copy instead of waiting for PHP. It speaks the LiteSpeed cache headers, so sites tuned for LSCache need no change. In a June 2026 test, one 152 KB forum page went from 480 to 19,215 requests per second, {{facts.stats.cache_x}} more.</p><div class="go">Page cache →</div></a>
+      <a class="card" href="/docs/protocols"><div class="mono c1">PROTOCOLS</div><h3>HTTP/3 built in</h3><p>HTTP/1.1, HTTP/2 and HTTP/3 come in one program. HTTP/3 runs over UDP, which helps on phones and weak networks. Open your HTTPS port for UDP as well as TCP.</p><div class="go">Protocol stacks →</div></a>
+      <a class="card" href="/docs/certificates"><div class="mono c2">TLS</div><h3>Uses the certificates you have</h3><p>Point httpjet at your existing certificate files and reload them without a restart. Automatic issuance and renewal (ACME) is available in an optional build.</p><div class="go">TLS &amp; certificates →</div></a>
+      <a class="card" href="/docs/security"><div class="mono c3">SECURITY</div><h3>Controls who gets in</h3><p>Allow or deny by IP address, country or network, require passwords, and cap requests per IP address. PHP workers never run as root. There is no built-in firewall rule set, but you can connect an outside one.</p><div class="go">Security →</div></a>
+      <a class="card" href="/docs/observability"><div class="mono c1">MONITORING</div><h3>Shows what it is doing</h3><p>Prometheus metrics on a local-only port, access logs in the usual combined format or JSON, and a log of slow PHP requests. OpenTelemetry tracing is an optional build.</p><div class="go">Observability →</div></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container fit">
+    <div class="good"><h2>What you need</h2><ul><li>Linux on amd64 or arm64</li><li>A kernel with io_uring, a Linux feature for fast input and output; some containers and older kernels block it</li><li>Free ports 80 and 443, and root access</li><li>Your own <code>lsphp</code> if you run PHP</li></ul></div>
+    <div class="bad"><h2>What it does not do</h2><ul><li>Run on Windows or macOS</li><li>Run classic CGI scripts or uWSGI; use FastCGI, LSAPI or a proxy instead</li><li>HTTP/2 server push</li><li>Enforce LiteSpeed's anti-abuse settings such as reCAPTCHA; it reads them and warns</li><li>Support every <code>.htaccess</code> directive; a few header forms are ignored</li></ul></div>
+  </div>
+  <div class="container"><p class="legend">The full list of what is supported, optional and left out: <a href="/docs/capabilities">Capabilities &amp; limits</a>.</p></div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container">
+    <h2 class="h2big">Try it on your server</h2>
+    <p class="lede">The installer sets up a signed package for Linux amd64 or arm64 in two commands.</p>
+    <p style="margin-top:20px"><a class="btn-grad" href="/download/">Download httpjet →</a></p>
+  </div>
+</section>

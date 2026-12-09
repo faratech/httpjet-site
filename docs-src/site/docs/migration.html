@@ -1,0 +1,123 @@
+    <h1>Migrating from LiteSpeed</h1>
+    <p class="lede">httpjet reads LiteSpeed-compatible XML and speaks LSAPI, the protocol LiteSpeed uses to talk to PHP. You still must prove compatibility for your own tree before you move traffic.</p>
+
+    <!--diagram:migration-path|<strong>Eight steps, three gates.</strong> Nothing binds the incumbent ports until behavior — not just startup — has been proved on an isolated candidate; caching is introduced only after uncached parity.-->
+
+    <div class="callout note"><div class="ico">i</div><div class="body"><span class="tag">Prerequisites</span><p>Start with a copied configuration root. Keep your <code>lsphp</code> binary available for PHP tests. Run every candidate on alternate ports first.</p></div></div>
+
+    <section>
+      <h2 id="inventory">1 · Inventory before changing traffic</h2>
+      <p>Record what your current server does, so you know what to test. Keep secrets and host-specific paths out of migration reports and example repositories.</p>
+      <h3>Config</h3>
+      <ul>
+        <li>Collect the main XML and the per-vhost (per-site) XML. Include included files and variables.</li>
+        <li>List listener maps and vhost maps. Record document roots and symlink policy.</li>
+        <li>Collect <code>.htaccess</code> files and error documents. Add MIME maps and htpasswd files.</li>
+        <li>Record TLS identities and chains. Note client-CA/CRL policy and who renews certificates.</li>
+      </ul>
+      <h3>Traffic</h3>
+      <ul>
+        <li>List LSAPI processors and the PHP environment. Record child limits and socket owner/mode.</li>
+        <li>Add application health checks. List proxy and WebSocket targets.</li>
+        <li>Record timeout and retry assumptions. List trusted-proxy networks.</li>
+        <li>Record cache opt-in and purge headers. Note public/private variation and stale behavior.</li>
+        <li>List every external cache and CDN layer.</li>
+      </ul>
+      <h3>Ops</h3>
+      <ul>
+        <li>Record the service user and group. List writable paths and resource limits.</li>
+        <li>Note socket activation and firewall rules. Add monitoring probes.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="check">2 · Validate a copied configuration</h2>
+      <p>Gate 1: run the strict check as yourself and as the service account.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>gate 1</b></span></div><pre><code>target/release/httpjet --root /abs/copied-root check --strict
+sudo -u &lt;service-user&gt; target/release/httpjet --root /abs/copied-root check --strict</code></pre></div>
+      <p>Resolve any errors before starting the candidate. These block you:</p>
+      <ul>
+        <li>Shared or missing docroots.</li>
+        <li>Mapped vhosts whose config did not load.</li>
+        <li>Geo rules without their database.</li>
+        <li>A first secure listener without loadable TLS material.</li>
+      </ul>
+      <p>The second run matters because a file readable by root does not prove the service account can read it. Review all warnings before you proceed. See <a href="capabilities.html">Capabilities &amp; limits</a> for ignored directives.</p>
+    </section>
+
+    <section>
+      <h2 id="build">3 · Build the smallest required binary</h2>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>build</b></span></div><pre><code>CARGO_INCREMENTAL=0 cargo build --locked --release -p httpjet</code></pre></div>
+      <p>Add <code>acme</code>, <code>ocsp</code>, <code>otel</code>, <code>profiling</code> or <code>ktls</code> only for a reviewed need. Keep default-off features off during parity testing.</p>
+      <p>A <code>ktls</code> build defaults to <code>--ktls=auto</code>. It stays on rustls without active <code>tls-hw-tx-offload</code> on a physical NIC.</p>
+    </section>
+
+    <section>
+      <h2 id="candidate">4 · Start an isolated candidate</h2>
+      <p>Run a second httpjet beside your current server, with different ports and paths:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>serve</b> · alternate everything</span></div><pre><code>target/release/httpjet --root /abs/copied-root serve \
+  --http-addr 127.0.0.1:18080 --https-addr 127.0.0.1:18443 --workers 1 \
+  --php-socket /tmp/httpjet-migration-test.sock --php-children 4 \
+  --metrics-addr 127.0.0.1:19090</code></pre></div>
+      <ul>
+        <li>Never bind the incumbent ports for the first run. Use loopback or alternate ports.</li>
+        <li>Use a separate LSAPI socket, distinct logs and a separate cache path.</li>
+        <li>Use <code>--no-php</code> only when PHP stays out of scope.</li>
+        <li>Never point two supervisors at one LSAPI socket.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="prove">5 · Prove behavior, not only startup</h2>
+      <p>Run these tests against the candidate.</p>
+      <div class="two">
+        <div><h3>Routing &amp; transport</h3><ul><li>Test exact, default and foreign Host routing. Check HTTP→HTTPS behavior.</li><li>Test SNI, chains and ALPN. Test client certificates and CRL rejection.</li><li>Test h1 keep-alive and chunking. Test h2 multiplexing and h3 over UDP.</li><li>Test large files and ranges. Test conditional requests, compression and HEAD.</li></ul></div>
+        <div><h3>Application</h3><ul><li>Test rewrites and front controllers. Test PATH_INFO and per-directory access.</li><li>Test Basic auth and custom headers. Test error documents.</li><li>Test PHP/FastCGI environment and uploads. Test streaming, timeouts and worker recycling.</li><li>Test source-disclosure failure cases. Test proxy, WebSocket and SSE behavior.</li><li>Test upstream TLS and load distribution. Test all-backends-down and health recovery.</li><li>Check logs, request ids and metrics. Test readiness, shutdown, restart and reload.</li></ul></div>
+      </div>
+      <p>Compare status, headers and body bytes with the incumbent. Normalize only variable fields such as Date and request ids. Keep your comparison commands in the acceptance record. Repeat each failed case after every fix. Do not discard headers to force a pass.</p>
+    </section>
+
+    <section>
+      <h2 id="cache">6 · Introduce caching separately</h2>
+      <p>Leave <code>--page-cache</code> off until you prove uncached parity. Then prove each item below:</p>
+      <ul>
+        <li>Distinct paths, hosts and schemes never replay each other.</li>
+        <li>Distinct queries, cookies and encodings never replay each other.</li>
+        <li>Public responses never store private or authenticated data.</li>
+        <li>Private entries stay bound to their session.</li>
+        <li>Purge tags invalidate every tier.</li>
+        <li>Stale windows, restart scan and eviction fail safe.</li>
+      </ul>
+      <p>Run the executable checks in <a href="page-cache.html#gates">page-cache deploy gates</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="cutover">7 · Stage traffic and retain rollback</h2>
+      <ul>
+        <li>Package the exact tested binary at a stable path.</li>
+        <li>Prefer socket activation with non-root permissions. Validate the <a href="operations.html#systemd">systemd</a> or <a href="operations.html#oci">OCI</a> example for your environment.</li>
+        <li>Canary (send a small share of traffic first) through a load balancer, CDN or dedicated address.</li>
+        <li>Monitor status, latency, cache, connections and memory separately. Monitor file descriptors and PHP/upstream health too.</li>
+      </ul>
+      <p>Write and drill the rollback before cutover. Include the prior binary, config and unit. Include certificate, socket and cache/CDN purge steps. A binary rollback does not remove bad cached objects.</p>
+    </section>
+
+    <section>
+      <h2 id="reload">8 · Reload only what is reloadable</h2>
+      <p>Validate before SIGHUP or an API submission. See <a href="admin-api.html#reload">Admin API &amp; reload</a> and the acceptance record below.</p>
+    </section>
+
+    <section>
+      <h2 id="record">Minimum acceptance record</h2>
+      <p>Reloadable state publishes without dropping in-flight requests. Listener, QUIC, PHP, cache-store and privilege changes need a restart. An API <code>restart_required</code> result blocks the transaction.</p>
+      <p>Record:</p>
+      <ul>
+        <li>The source commit and build features.</li>
+        <li>The sanitized <code>vhost-map-fingerprint</code> and validation output.</li>
+        <li>Service identity, kernel/runtime and resource limits.</li>
+        <li>Exact test commands, clients and pass/fail counts.</li>
+        <li>The canary window and observed deltas.</li>
+        <li>The rollback command and a successful drill.</li>
+      </ul>
+      <p>Do not claim completion from one HTTP 200. Prove the workload, failure modes, operations and rollback.</p>
+    </section>

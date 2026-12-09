@@ -1,0 +1,35 @@
+    <h1>Architecture internals</h1>
+    <p class="lede">The frozen handler contract in <code>hj-core</code> and the code conventions used across the workspace. For the crate layout and the request path, see <a href="architecture">Architecture</a>.</p>
+
+    <section>
+      <h2 id="contract">The frozen contract: <code>hj-core</code></h2>
+      <p>This is the seam that lets handlers compose without knowing the transport. Changing these signatures means updating every dependent, so they are treated as frozen:</p>
+      <div class="codeframe">
+        <div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>hj-core</b> · the seam</span></div>
+        <pre><code><span class="t-k">enum</span> <span class="t-f">Body</span> { Empty, Full(Bytes), Stream(BoxBody), File(FileBody) }
+<span class="t-k">type</span> <span class="t-f">Request</span>  = http::Request&lt;IncomingBody&gt;;
+<span class="t-k">type</span> <span class="t-f">Response</span> = http::Response&lt;Body&gt;;
+
+<span class="t-c">// every terminal handler (StaticFiles, Lsapi, FastCgi, ProxyHandler)</span>
+<span class="t-k">trait</span> <span class="t-f">Handler</span> { <span class="t-k">async fn</span> handle(&amp;<span class="t-k">self</span>, &amp;<span class="t-k">mut</span> ReqCtx, Request) -&gt; Result&lt;Response, HandlerError&gt;; }
+
+<span class="t-c">// every post-handler munger (promote → expires → sub_filter → compress → deny-CDN-cache → Alt-Svc)</span>
+<span class="t-k">trait</span> <span class="t-f">ResponseTransform</span> { <span class="t-k">async fn</span> transform(&amp;<span class="t-k">self</span>, &amp;ReqCtx, &amp;<span class="t-k">mut</span> Response); }</code></pre>
+      </div>
+      <p><code>FileBody</code> can pin an open inode across cache swaps. <code>ReqCtx</code> carries <code>server</code>/<code>vhost</code> and client state. It also carries <code>is_tls</code>, <code>protocol</code> and <code>trusted_proxy</code>. Its <code>env</code> vec holds rewrite <code>[E=]</code> sets and CGI overrides. <code>Router::resolve(listener, key)</code> maps SNI/Host to a vhost.</p>
+      <div class="callout note"><div class="ico">i</div><div class="body"><span class="tag">Extending</span><p>Register new handlers in <code>pipeline/mod.rs::dispatch()</code>. Register new transforms in <code>state.rs::build_transforms</code>. Out-of-tree code uses the <a href="extensions.html">extension registry</a>.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="conventions">Code conventions</h2>
+      <ul>
+        <li><strong>Formatting:</strong> rustfmt-clean (default settings, edition 2024); <code>cargo fmt --all --check</code> is a CI gate.</li>
+        <li><strong>Errors:</strong> <code>thiserror</code> types at system boundaries; internal invariant violations panic with a message rather than pretending to recover.</li>
+        <li><strong>unsafe:</strong> Keep <code>unsafe</code> rare and never in HPACK. Document the safety invariant above each block.</li>
+        <li><strong>Async:</strong> tokio tasks for independent work, <code>FuturesUnordered</code> for multiplexing with coordinated shutdown, no per-stream spawn on hot paths.</li>
+        <li><strong>Hashing:</strong> Use <code>rustc-hash</code> only for trusted or hard-capped keys. The <code>.htaccess</code> memo caps at 16 shards × 512 entries, keys ≤ 1 KiB. Untrusted unbounded maps keep SipHash.</li>
+        <li><strong>Allocator:</strong> Use mimalloc globally with threshold-gated trim (<code>--mimalloc-trim-*</code>). Production sets <code>MIMALLOC_PURGE_DELAY=0</code>, so you pool transient buffers in <code>hj_core::recycle</code>.</li>
+      </ul>
+      <!--diagram:recycle-pools|<strong>Buffer and task recycling.</strong> Under <code>MIMALLOC_PURGE_DELAY=0</code>, unpooled transient allocations in sparse size classes can incur minor page faults when reused. <code>hj_core::recycle</code> pools H2 stream futures, bridge futures, tiered body buffers (frozen into ref-counted <code>Bytes</code> via <code>Bytes::from_owner</code> and returned when the last slice drops), LSAPI read/BEGIN buffers, and per-core 64 KiB TLS record buffers.-->
+    </section>
+

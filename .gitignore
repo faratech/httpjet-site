@@ -8,3 +8,5 @@ CLAUDE.md
 # site_build.py outputs (release bundle and preview bundle)
 .wrangler/site/
 .wrangler/preview/
+docs-src/site/drafts/
+.wrangler/baseline-*/

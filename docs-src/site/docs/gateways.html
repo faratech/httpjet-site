@@ -1,0 +1,110 @@
+    <h1>Proxy &amp; gateways</h1>
+    <p class="lede">Use this page to hand requests to another process: a reverse proxy (httpjet forwards the request to an application server and returns its answer), a WebSocket or SSE relay, or FastCGI. PHP over LSAPI has <a href="lsapi.html">its own page</a>.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: the dispatch stage."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage on"><span class="k">dispatch</span></span><span class="stage"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="overview">How a request reaches a backend</h2>
+      <p>Three routes can select a gateway. They are checked in this order. Script suffixes route to LSAPI or FastCGI instead.</p>
+      <ol>
+        <li>A rewrite <code>[P]</code> target. httpjet defers it until after the page-cache lookup, so the response can still be cached.</li>
+        <li>The WebSocket map (<code>&lt;websocketList&gt;</code>). It applies only when the request carries an upgrade.</li>
+        <li>A proxy <code>&lt;context&gt;</code> whose prefix matches and whose <code>handler</code> names a <code>proxy</code> extProcessor. A handler that is missing, unknown, or not a <code>proxy</code> gives 503, never a fall-through to static files.</li>
+      </ol>
+      <p>The backend address you write decides the protocol:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Target form</th><th>Protocol and limits</th></tr></thead>
+        <tbody>
+          <tr><td><code>host:port</code>, <code>ip:port</code>, <code>uds:///path</code>, <code>http://…</code></td><td>HTTP/1.1 with keep-alive pools. Pool keys are scheme-scoped.</td></tr>
+          <tr><td><code>https://…</code></td><td>HTTP/1.1 over TLS, certificate verified. Optional client cert via <code>clientCertFile</code>/<code>clientKeyFile</code>.</td></tr>
+          <tr><td><code>h2://host:port</code> <span class="badge hj">httpjet</span></td><td>HTTP/2 prior knowledge (cleartext). Multiplexes on one backend connection.</td></tr>
+          <tr><td><code>h2s://host[:443]</code> <span class="badge hj">httpjet</span></td><td>HTTP/2 over TLS. ALPN fail-closed; h2 requests re-absolutized for <code>:scheme</code>/<code>:authority</code>.</td></tr>
+        </tbody></table></div>
+      <p>Proxied responses may not assert <code>X-LiteSpeed-Purge</code>, <code>-Cache-Control</code>, <code>-Tag</code> or <code>-Vary</code>; you strip them. When <a href="observability.html#otel">tracing</a> is on, named upstreams receive a W3C <code>traceparent</code> header.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">[P] targets are screened</span>
+      <ul>
+        <li>Since 2026-09-16, httpjet refuses a <code>[P]</code> URL that resolves to any address that is not public unicast. Loopback, unspecified, link-local, RFC 1918, CGNAT, multicast, and documentation ranges all count. <code>/etc/hosts</code> pins cannot bypass the DNS screening.</li>
+        <li>Only an exact operator-configured extProcessor or WebSocket-map address exempts a screened target. Unix-socket <code>[P]</code> targets are always refused. Concurrent DNS lookups stay bounded.</li>
+        <li>When the request can choose the upstream host through substitution, you withhold client credentials. <code>Authorization</code>, <code>Proxy-Authorization</code>, and <code>Cookie</code> are withheld when the scheme or authority comes from <code>$N</code>/<code>%N</code>/<code>%{…}</code>.</li>
+      </ul></div></div>
+    </section>
+
+    <section>
+      <h2 id="groups">Spread load over several backends</h2>
+      <p>Several <code>&lt;address&gt;</code> children make an upstream group. Without options you get ordered primary/failover with a passive breaker: 3 consecutive dial failures mark a peer bad, and one success clears it. Add a policy, weights and health checks as below. Policies, probes, reloads and metrics are in <a href="gateways-reference#groups-detail">upstream groups in detail</a>.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>httpd_config.xml</b> · a weighted group with active probes</span></div><pre><code>&lt;extProcessor&gt;
+  &lt;name&gt;application&lt;/name&gt;
+  &lt;type&gt;proxy&lt;/type&gt;
+  &lt;address&gt;127.0.0.1:9001&lt;/address&gt;
+  &lt;address&gt;127.0.0.1:9002&lt;/address&gt;
+  &lt;loadBalancePolicy&gt;weighted-round-robin&lt;/loadBalancePolicy&gt;
+  <span class="t-c">&lt;!-- primary-first (default) | weighted-round-robin | weighted-least-active --&gt;</span>
+  &lt;addressWeights&gt;2,1&lt;/addressWeights&gt;        <span class="t-c">&lt;!-- one integer 1..1000 per address --&gt;</span>
+  &lt;healthCheck&gt;
+    &lt;mode&gt;GET&lt;/mode&gt;                    <span class="t-c">&lt;!-- connect | GET | HEAD (default connect) --&gt;</span>
+    &lt;path&gt;/ready&lt;/path&gt;                 &lt;host&gt;application.internal&lt;/host&gt;
+    &lt;interval&gt;10&lt;/interval&gt;             &lt;timeout&gt;2&lt;/timeout&gt;      <span class="t-c">&lt;!-- 1..3600 s; timeout ≤ interval --&gt;</span>
+    &lt;rise&gt;2&lt;/rise&gt;                      &lt;fall&gt;3&lt;/fall&gt;            <span class="t-c">&lt;!-- 1..100 --&gt;</span>
+    &lt;expectedStatus&gt;200&lt;/expectedStatus&gt;       <span class="t-c">&lt;!-- 200..599 --&gt;</span>
+  &lt;/healthCheck&gt;
+&lt;/extProcessor&gt;</code></pre></div>
+      <p>Invalid policies, weights, or health settings fail config loading. A group shares one protocol. Keep credentials, paths, and queries out of group addresses.</p>
+    </section>
+
+    <section>
+      <h2 id="streaming">Streaming, SSE and timeouts</h2>
+      <p>The HTTP proxy streams responses once the upstream response head (status line and headers) arrives. Later processing, such as body filtering or cache admission, can buffer eligible bodies. <code>respBuffer</code> is parsed for compatibility and does not change that policy. SSE (server-sent events) bypasses compression.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Timeout</th><th>Meaning and limits</th></tr></thead>
+        <tbody>
+          <tr><td>Backend connect</td><td><code>initTimeout</code> bounds the connect. See your processor configuration.</td></tr>
+          <tr><td>Response head</td><td>Processor default bounds the head. A context <code>responseTimeout</code> overrides it.</td></tr>
+          <tr><td>Backend timeout</td><td>An exceeded backend deadline answers 504. The HTTP proxy can stream request bodies to h1/h2 upstreams. With an upload, the response-head deadline starts after upload EOF.</td></tr>
+          <tr><td>Request body size</td><td>A context <code>maxReqBodySize</code> is enforced before dispatch. Before any backend work.</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section>
+      <h2 id="websocket">Relay WebSockets</h2>
+      <p>A <code>&lt;websocketList&gt;</code> map (<code>uri</code> → <code>address</code>) or a <code>ws://</code> rewrite <code>[P]</code> makes httpjet perform the HTTP/1 handshake with the backend, then relay raw frames. An upgrade that reaches an ordinary proxy <code>&lt;context&gt;</code> without a map gets 426.</p>
+      <ul>
+        <li>Upstreams are plain TCP HTTP/1 only. No TLS, H2, or Unix-socket targets.</li>
+        <li>Maps carry a stable <code>websocket:&lt;uri&gt;</code> identity, scoped to the vhost, for trace propagation. The client span covers the handshake, not the unbounded relay.</li>
+        <li>TCP keepalive stays on. A vanished peer cannot pin fds and permits forever.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="fastcgi">Run a FastCGI app <span class="badge ok">opt-in</span></h2>
+      <p>Declare <code>&lt;type&gt;fcgi&lt;/type&gt;</code> or <code>fastcgi</code> for <code>ExtKind::FastCgi</code>. httpjet never converts a proxy or LSAPI processor into FastCGI silently. Only an explicit <code>cgi</code> handler that names the processor dispatches to it. httpjet spawns nothing: it connects to your supervised TCP or Unix endpoint.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>vhost XML</b> · FastCGI suffix routing</span></div><pre><code>&lt;extProcessor&gt;
+  &lt;name&gt;my_fcgi&lt;/name&gt;
+  &lt;type&gt;fcgi&lt;/type&gt;
+  &lt;address&gt;uds:///run/my-app/fcgi.sock&lt;/address&gt;
+  &lt;maxConns&gt;32&lt;/maxConns&gt;
+  &lt;initTimeout&gt;5&lt;/initTimeout&gt;
+  &lt;pcKeepAliveTimeout&gt;30&lt;/pcKeepAliveTimeout&gt;
+&lt;/extProcessor&gt;
+
+&lt;scriptHandler&gt;
+  &lt;suffix&gt;fcgi&lt;/suffix&gt;
+  &lt;type&gt;cgi&lt;/type&gt;
+  &lt;handler&gt;my_fcgi&lt;/handler&gt;
+&lt;/scriptHandler&gt;</code></pre></div>
+      <p>Wire limits, the connection pool, CGI variables, bodies and response handling are in <a href="gateways-reference#fastcgi-detail">FastCGI in detail</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="cgi">Conventional CGI and uWSGI <span class="badge no">not routable</span></h2>
+      <p>Generic CGI and uWSGI stay disabled until a demonstrated workload exists; see <a href="capabilities.html">Capabilities</a>. Existing <code>type=cgi</code>, <code>rails</code>, <code>appserver</code>, and unknown types never activate them, and <code>check --strict</code> warns on CGI contexts.</p>
+      <p>The proposed identities are <code>type=cgi-exec</code> and <code>type=uwsgi</code>. Their contracts require fixed non-root identities and strict limits. For CGI they also require direct <code>execve</code> with inode pinning. uWSGI would use modifier-0 packets only, with no multiplexing or reuse.</p>
+    </section>
+
+    <section>
+      <h2 id="checks">Reproducible checks</h2>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>tests</b> · loopback fixtures only</span></div><pre><code>cargo test --locked -p hj-config -p hj-proxy
+cargo test --locked -p hj-proxy --test upstream_groups     <span class="t-c"># h1/h2 weighted distribution, cold start, down/recovery, all-down 503</span>
+cargo test -p hj-fastcgi                                    <span class="t-c"># synthetic loopback responder + clean-connection reuse</span>
+cargo test -p httpjet --bin httpjet</code></pre></div>
+      <p>To return a group to legacy selection, remove <code>loadBalancePolicy</code>, <code>addressWeights</code> and <code>healthCheck</code> and reload. Removing only the health check keeps the configured policy.</p>
+    </section>

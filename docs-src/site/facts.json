@@ -32,7 +32,7 @@
     [
       "product",
       "Product",
-      "/docs/capabilities"
+      "/product/"
     ],
     [
       "performance",
@@ -47,7 +47,7 @@
     [
       "migrate",
       "Migrate",
-      "/docs/migration"
+      "/migrate/"
     ],
     [
       "docs",

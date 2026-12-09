@@ -1,0 +1,21 @@
+    <h1>OpenTelemetry</h1>
+    <p class="lede">Send request traces and metrics from httpjet to an OpenTelemetry collector. Read this when you want per-request timelines in a tracing tool. For the built-in logs and metrics, see <a href="observability">Observability</a>.</p>
+
+    <section>
+      <h2 id="otel">OpenTelemetry <span class="badge opt">--features otel</span></h2>
+      <p>OpenTelemetry sends request traces (a timeline of each request's stages) to a collector. Build with <code>--features otel</code>, then set <code>HTTPJET_OTEL=1</code>. Without it no provider or exporter is created, and requesting it in a binary without the feature fails startup.</p>
+      <p>The official Rust SDK exports OTLP HTTP/protobuf to <code>OTEL_EXPORTER_OTLP_TRACES_ENDPOINT</code> (complete URL). <code>HTTPJET_OTEL_METRICS=1</code> adds a 30-second periodic metrics reader to <code>OTEL_EXPORTER_OTLP_METRICS_ENDPOINT</code>.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">enable</span></div><pre><code>HTTPJET_OTEL=1 HTTPJET_OTEL_METRICS=1 HTTPJET_OTEL_SAMPLE_RATIO=0.05 \
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces \
+OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://127.0.0.1:4318/v1/metrics \
+httpjet --root /abs/root serve …</code></pre></div>
+      <!--diagram:otel-spans|<strong>What gets exported.</strong> One root span per request at the dispatch boundary, backend client spans, internal stage spans on sampled requests, and a loss-accounted batch exporter. Spans carry status and bounded internal attributes only — no headers, bodies, URLs or error text.-->
+      <ul>
+        <li><strong>Sampling and trust.</strong> <code>HTTPJET_OTEL_SAMPLE_RATIO</code> (default 0.01) ratio-samples roots; children follow. Inbound <code>traceparent</code>/<code>tracestate</code>/<code>baggage</code> are discarded by default, so clients cannot dictate parentage or force sampling. <code>HTTPJET_OTEL_TRUSTED_PARENTS</code> lists exact gateway IPs (direct peers on a known non-PROXY listener) allowed to supply a single version-00 traceparent. A listed gateway controls parentage <em>and sampling</em>, so it must strip public trace headers first. Do not list a CDN merely because it forwards client IPs.</li>
+        <li><strong>Propagation.</strong> Named configured proxy targets and WebSocket maps receive the generated traceparent; LSAPI receives it as <code>HTTP_TRACEPARENT</code>; ad-hoc targets get nothing.</li>
+        <li><strong>Completion.</strong> Spans end at local write completion. Peer receipt stays unproven.</li>
+        <li><strong>Bounds.</strong> You queue 2048 spans in 256-span batches. Saturation drops telemetry, never serving.</li>
+        <li><strong>Metrics instruments.</strong> <code>httpjet.pipeline.requests.completed</code> and <code>httpjet.pipeline.response_head.duration</code> (seconds, bounded status labels), plus <code>httpjet.otel.http.exports</code>.</li>
+      </ul>
+    </section>
+

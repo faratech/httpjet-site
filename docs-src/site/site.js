@@ -109,6 +109,31 @@
     const go = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); };
     addEventListener('load', () => { go(); setTimeout(go, 400); }, { once: true });
   }
+  /* [data-rowfilter]: show only the table rows that contain every typed word (raw benchmark table). */
+  document.querySelectorAll('input[data-rowfilter]').forEach(input => {
+    const rows = [...document.querySelectorAll('main tbody > tr')], count = input.parentNode.querySelector('.count');
+    let text = null, timer;
+    const run = () => {
+      text = text || rows.map(r => r.textContent.toLowerCase());
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      rows.forEach((r, i) => { const ok = words.every(w => text[i].includes(w)); r.hidden = !ok; n += ok; });
+      if (count) count.textContent = words.length ? n.toLocaleString() + ' of ' + rows.length.toLocaleString() + ' rows' : rows.length.toLocaleString() + ' rows';
+    };
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+    if (count) count.textContent = rows.length.toLocaleString() + ' rows';
+    /* a long table opens on its first rows; typing or the button shows the rest */
+    if (rows.length > 80) {
+      rows.slice(60).forEach(r => { r.hidden = true; });
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'more-rows';
+      more.textContent = 'Show all ' + rows.length.toLocaleString() + ' rows';
+      rows[0].closest('table').after(more);
+      const all = () => { more.remove(); };
+      more.addEventListener('click', () => { rows.forEach(r => { r.hidden = false; }); all(); });
+      input.addEventListener('input', all, { once: true });
+    }
+  });
   document.addEventListener('click', e => {
     const m = document.querySelector('details.menu[open]');
     if (m && !m.contains(e.target)) m.open = false;

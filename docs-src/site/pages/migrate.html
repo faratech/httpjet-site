@@ -1,0 +1,55 @@
+<!--meta {"slug": "migrate", "active": "migrate", "title": "Move from LiteSpeed or OpenLiteSpeed to httpjet", "desc": "What carries over when you move a site from LiteSpeed or OpenLiteSpeed to httpjet, what does not, and the safe order: test beside, compare, switch."}-->
+<section class="phero">
+  <div class="container">
+    <div class="eyebrow">Migrate</div>
+    <h1 class="title">Move from LiteSpeed to httpjet</h1>
+    <p class="lede">httpjet reads the LiteSpeed or OpenLiteSpeed configuration you already have and runs PHP the way LiteSpeed does. You test it beside your current server, compare the two, and switch once they match.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container fit">
+    <div class="good"><h2>What carries over</h2><ul>
+      <li>Your configuration tree: the main <code>httpd_config.xml</code>, the per-site XML files and <code>mime.properties</code>.</li>
+      <li>Your <code>.htaccess</code> files: the common rewrite, access, password, header, expiry, cache and environment rules.</li>
+      <li>PHP over LSAPI, LiteSpeed's own PHP connection, with the <code>lsphp</code> you already use.</li>
+      <li>The LiteSpeed cache headers that cache plugins send. httpjet's page cache is off until you turn it on.</li>
+    </ul></div>
+    <div class="bad"><h2>What does not</h2><ul>
+      <li>A few <code>.htaccess</code> lines: <code>Header edit</code>, <code>Header setifempty</code>, <code>Header echo</code> and <code>RequestHeader</code> are ignored. A <code>Require</code> other than <code>all granted</code>, <code>valid-user</code> or <code>user</code> denies access. <code>RewriteMap</code> is refused.</li>
+      <li>Some XML settings stop the load, such as rewrite maps and <code>phpIniOverride</code>. LiteSpeed's anti-abuse settings are read but not enforced.</li>
+      <li>Old password hashes (DES, <code>$5$</code>, <code>$6$</code>, plain text) never match. Use bcrypt, <code>$apr1$</code>, <code>$1$</code> or <code>{SHA}</code>.</li>
+      <li>Classic CGI scripts and uWSGI.</li>
+      <li>Servers other than Linux with io_uring, the kernel feature httpjet uses for all network and file work.</li>
+    </ul></div>
+  </div>
+  <div class="container"><p class="legend">The full list is on <a href="/docs/capabilities#unsupported">Capabilities &amp; limits</a>.</p></div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="h2big">The safe order, at a glance</h2>
+    <p class="lede">Nothing takes over your live ports until the copy behaves like your current server.</p>
+    <div class="grid3" style="margin-top:28px">
+      <div class="card"><div class="mono c1">STEP 1 · CHECK</div><h3>Check a copy</h3><p>Copy your configuration to a new folder. Run httpjet's strict check (<code>check --strict</code>) on it, as yourself and as the service account, and fix every error.</p></div>
+      <div class="card"><div class="mono c2">STEP 2 · TEST BESIDE</div><h3>Run it next to your server</h3><p>Start httpjet on other ports, with its own PHP socket, logs and cache folder, while your current server keeps serving visitors.</p></div>
+      <div class="card"><div class="mono c3">STEP 3 · COMPARE</div><h3>Prove it matches</h3><p>Send the same requests to both. Status codes, headers and page bytes should match. Turn on the page cache only after the uncached site matches.</p></div>
+      <div class="card"><div class="mono c1">STEP 4 · SWITCH</div><h3>Switch a little at a time</h3><p>Send a small share of traffic first, through a load balancer, CDN or separate address. Watch errors, speed and memory.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="h2big">How to go back</h2>
+    <p class="lede">Write down the way back and try it once before you switch. Include the previous server program, its configuration and its service unit, plus the certificate, socket and cache purge steps. Going back does not remove pages that were already cached, so purge your page cache and your CDN as part of it.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container">
+    <h2 class="h2big">Ready for the details?</h2>
+    <p class="lede">The migration guide has every command and test, in eight steps with three checkpoints, plus the record to keep for each move.</p>
+    <p style="margin-top:24px"><a class="btn-grad" href="/docs/migration">Read the step-by-step guide →</a></p>
+  </div>
+</section>

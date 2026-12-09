@@ -1,0 +1,46 @@
+<!--meta {"slug": "faq", "title": "httpjet FAQ: questions to ask before you try it", "desc": "Short answers about httpjet: license, supported systems, .htaccess, PHP and WordPress, HTTP/3, speed, installing, going back and reporting bugs."}-->
+<section class="phero">
+  <div class="container">
+    <div class="eyebrow">FAQ</div>
+    <h1 class="title">Questions before you try httpjet</h1>
+    <p class="lede">Short answers, each with a link to the page that has the detail.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container faq-group">
+    <h2 class="h2big">The basics</h2>
+    <details><summary>What is httpjet?</summary><p>A Linux web server written in Rust. It reads the LiteSpeed setup you already have, runs PHP over LSAPI and serves HTTP/1.1, HTTP/2 and HTTP/3. See <a href="/docs/capabilities">Capabilities &amp; limits</a>.</p></details>
+    <details><summary>Is it free, and what is the license?</summary><p>Yes. httpjet is free and its source code is public under the {{facts.license}} license. Get it from <a href="{{facts.repo}}">GitHub</a>.</p></details>
+    <details><summary>Which systems does it run on?</summary><p>{{facts.platforms}}, with io_uring, the kernel feature httpjet uses for all network and file work. Some containers and older kernels block io_uring, and there is no Windows or macOS version. Docker works with the supplied security profile; see <a href="/download/">Download</a>.</p></details>
+    <details><summary>Do I need LiteSpeed?</summary><p>No. You can install httpjet without LiteSpeed and configure it with one short <code>httpjet.toml</code> file instead of LiteSpeed's XML (see the <a href="/docs/quickstart">Quickstart</a>). To run PHP you supply your own <code>lsphp</code>, the PHP program httpjet talks to over LSAPI.</p></details>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container faq-group">
+    <h2 class="h2big">Your sites</h2>
+    <details><summary>Will my .htaccess files work?</summary><p>The common rewrite, access, password, header, expiry, cache and environment rules work. A few lines are ignored or refused, for example <code>RequestHeader</code> and <code>RewriteMap</code>, and a <code>Require</code> other than <code>all granted</code>, <code>valid-user</code> or <code>user</code> denies access. The full table is in <a href="/docs/rewrite#directives">Rewrite engine &amp; .htaccess</a>.</p></details>
+    <details><summary>Does it run WordPress and other PHP sites?</summary><p>Yes, httpjet is a good fit for PHP sites such as WordPress, XenForo and Laravel. It talks to PHP over LSAPI, and FastCGI is available as an option. Classic CGI scripts and uWSGI are not supported. See <a href="/docs/lsapi">LSAPI &amp; PHP</a>.</p></details>
+    <details><summary>Will my LiteSpeed cache plugin keep working?</summary><p>httpjet understands the LiteSpeed cache headers that such plugins send. Its page cache is off by default; turn it on with <code>--page-cache</code> once your site works without it. See <a href="/docs/page-cache">Page cache</a>.</p></details>
+    <details><summary>Does it support HTTP/3?</summary><p>Yes, built in, next to HTTP/1.1 and HTTP/2. Open the same HTTPS port for both TCP and UDP, or visitors get no HTTP/3. See <a href="/docs/protocols#http3">Protocols</a>.</p></details>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container faq-group">
+    <h2 class="h2big">Speed and track record</h2>
+    <details><summary>How fast is it, and where are the measurements?</summary><p>In the dedicated lab, httpjet answered {{facts.stats.h2_empty}} empty-page requests per second over HTTP/2 (10-round median), and in a June 2026 test the page cache served a 152 KB forum page {{facts.stats.cache_x}} faster than PHP could build it. It is not the fastest on every test: on a 1 KiB file test, OpenLiteSpeed served more. Every result, with its method and raw data, is on <a href="/performance/">Performance</a>.</p></details>
+    <details><summary>Is it production-ready? Who runs it?</summary><p>httpjet serves <span class="faq-sites">{{sites}}</span>, where it replaced LiteSpeed. Testing of the current release across the full set of Linux distributions was not completed, and running versions can differ by host. Test your own site on other ports before you switch.</p></details>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container faq-group">
+    <h2 class="h2big">Getting started and getting help</h2>
+    <details><summary>How do I install it?</summary><p>On a Linux server, run the two-line installer from the <a href="/download/">Download</a> page. It picks a signed DEB, RPM or portable package, checks the release and, on a fresh install, starts httpjet. Docker and building from source are there too.</p></details>
+    <details><summary>How do I go back if it does not work out?</summary><p>Before you switch from another server, write down and try the way back: the previous program, its configuration and its service unit. Going back does not remove pages already cached, so purge your page cache and CDN too. See <a href="/migrate/">Migrate</a> and <a href="/docs/operations#deploy">Operations</a>.</p></details>
+    <details><summary>Where do I report a bug?</summary><p>Open an issue on <a href="{{facts.repo}}/issues">GitHub</a>.</p></details>
+    <p style="margin-top:32px"><a class="btn-grad" href="/download/">Download httpjet →</a></p>
+  </div>
+</section>

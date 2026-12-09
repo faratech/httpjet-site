@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 # section and the docs chrome over it and writes .wrangler/site. The gate stops the release if an
 # old URL or deep link would break, a link is dead, or indexing/analytics/CSP are wrong.
 python3 docs-src/site_build.py --production
-python3 docs-src/site/check_site.py .wrangler/site --old .wrangler/dist --production
+# every earlier bundle kept in .wrangler/baseline-* must still resolve too (URLs and deep links)
+OLD="--old .wrangler/dist"
+for b in .wrangler/baseline-*; do [ -d "$b" ] && OLD="$OLD --old $b"; done
+python3 docs-src/site/check_site.py .wrangler/site $OLD --production
 source /web/.env
 CLOUDFLARE_API_KEY="$CLOUDFLARE_GLOBAL_TOKEN" CLOUDFLARE_EMAIL="$CLOUDFLARE_EMAIL" \
   npx wrangler pages deploy .wrangler/site --project-name httpjet-site --branch main --commit-dirty=true

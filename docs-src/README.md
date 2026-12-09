@@ -59,3 +59,21 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
   their parent in the sidebar. `site/docs/<slug>.html` overrides `pages/<slug>.html`.
 - The build prints every page's length and fails when a rewritten page is over its limit
   (900 words for a guide, 1,400 for an operator page).
+
+### What `site_build.py` adds on top of the page sources (since 2026-12-09)
+
+- **Every docs page has a plain-language copy** in `site/docs/<slug>.html`, and nine long pages are
+  split into a guide and a reference child (`site/docs/pages.json`). The copy is what ships.
+  `site/check_rewrite.py` runs in every build and stops it if the page source in `pages/` gained
+  an id, command, number or link the copy lacks: port the change to the copy, then rebuild.
+  To draft a copy elsewhere first: `check_rewrite.py --dir DRAFTS slug+child`.
+- **Marketing pages** are `site/pages/*.html` (home, product, migrate, compare, download, faq,
+  showcase). `/changelog/` is rendered from `site/changelog.json`: add the new release at the top.
+- **`/benchmarks/`** is re-shelled from `benchmarks/index.html` at build time (sections fold, the
+  raw table moves to `/benchmarks/raw/`). If that file's layout changes, the build prints a warning
+  and ships it unchanged.
+- **Inline CSS is trimmed** for docs and performance pages: rules for classes that no such page or
+  script uses are left out. A class that a script builds from pieces must keep its prefix as a
+  quoted string ending in `-` (for example `'era-' + n`).
+- `site/check_site.py OUT --old BUNDLE [--old BUNDLE ...]` checks that every URL and deep link of
+  each earlier bundle still resolves.

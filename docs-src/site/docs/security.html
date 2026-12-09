@@ -1,0 +1,105 @@
+    <h1>Security &amp; access control</h1>
+    <p class="lede">This page covers how httpjet decides <strong>who the client is</strong> and <strong>who may send a request</strong>, and what each control does when it fails. Check each control's trust and failure policy before you rely on it. For example, the opt-in throttle can admit untracked requests under state pressure.</p>
+
+    <div class="rail locator" role="img" aria-label="You are here: resolve and acl."><div class="rail__track"><span class="stage on"><span class="k">resolve</span></span><span class="stage on"><span class="k">acl</span></span><span class="stage"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage"><span class="k">dispatch</span></span><span class="stage"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <div class="inshort"><b>IN SHORT</b><ul>
+      <li>Behind a proxy or CDN, <code>useIpInProxyHeader</code> decides whether httpjet believes the visitor address the proxy reports. The default (2) requires a trusted peer and TLS (and, if the listener requests client certificates, a valid presented certificate).</li>
+      <li>The per-IP throttle is off by default. When on, it admits untracked requests under state pressure (fail-open).</li>
+      <li>The WAF sidecar fails closed by default. An unsafe <a href="security-reference#jail">PHP jail</a> disables PHP rather than running it unjailed.</li>
+      <li>Every <a href="security-reference#control-surfaces">admin, metrics and purge endpoint</a> requires loopback, a token, or both.</li>
+    </ul></div>
+
+    <section>
+      <h2 id="identity">Find the real client address</h2>
+      <p class="plain">When a reverse proxy or CDN (such as Cloudflare) sits in front of httpjet, every connection comes from the proxy. The visitor's own address arrives in a header such as <code>CF-Connecting-IP</code> or X-Forwarded-For. Anyone can forge those headers, so httpjet believes them only under the policy you set.</p>
+      <p>httpjet resolves the client IP for each request, after it selects the vhost and after the plaintext mTLS check. Access policy can evaluate both the socket peer (the machine that opened the connection) and the resolved client. GeoIP, request throttling and application logging use the resolved address.</p>
+      <!--diagram:client-ip|<strong>From socket peer to client identity.</strong> The default setting is mode 2. It reads forwarded client addresses only when peer and TLS requirements are met. The modes below describe other supported policies.-->
+      <div class="tablewrap"><table>
+        <thead><tr><th><code>useIpInProxyHeader</code></th><th>Forwarded headers are believed…</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>never</td></tr>
+          <tr><td>1</td><td>Uses the leftmost untrusted X-Forwarded-For address without a peer trust check. Use only behind a restricted listener.</td></tr>
+          <tr><td>4</td><td>Uses the last valid X-Forwarded-For address without a peer trust check. Use only behind a restricted listener.</td></tr>
+          <tr><td>2 (default)</td><td>Requires a trusted peer and TLS. If the listener requests client certificates, a valid presented certificate is also required. Prefers <code>CF-Connecting-IP</code>, then the rightmost untrusted X-Forwarded-For address.</td></tr>
+          <tr><td>3</td><td>Same address resolution as mode 2.</td></tr>
+        </tbody></table></div>
+      <p>The admin write API marks <code>useIpInProxyHeader</code> and <code>&lt;security&gt;</code> as <strong>restart-required</strong>. Trust never changes while a configuration generation is running.</p>
+    </section>
+
+    <section>
+      <h2 id="network-acls">Allow and deny by network</h2>
+      <p><strong>Summary:</strong> the most specific matching address range (CIDR) decides access, and static files are opened only from beneath the docroot.</p>
+      <ul>
+        <li>httpjet evaluates <code>&lt;accessControl&gt;</code> CIDRs most-specific-wins. A trailing <code>T</code> on an entry marks a trusted proxy.</li>
+        <li>Paths matching <code>&lt;accessDenyDir&gt;</code> globs are never served. A malformed glob is a hard failure.</li>
+        <li>Mode <code>2</code> fails closed to never-follow.</li>
+      </ul>
+      <p>Static files are opened with <code>openat2(RESOLVE_BENEATH)</code>, which stops a path from escaping the docroot. When symlinks are denied, <code>RESOLVE_NO_SYMLINKS</code> is added. Anything that is not a regular file is refused. Without <code>openat2</code>, httpjet walks the path one component at a time with <code>O_NOFOLLOW</code>, beneath the docroot (v0.1.10).</p>
+    </section>
+
+    <section>
+      <h2 id="throttle">Limit requests per client IP</h2>
+      <ol class="steps">
+        <li><b>Set a cap</b><p>Set <code>&lt;tuning&gt;&lt;perIpRate&gt;</code> (or <code>--per-ip-rate</code>) to the number of requests one client IP may make per fixed window.</p></li>
+        <li><b>Set the window</b><p>Use <code>perIpRateWindowSecs</code> (default 1 s).</p></li>
+      </ol>
+      <p>Requests over the cap get 429. Each request counts once. Tracking uses 64 shards with 4096 tracked IPs per shard.</p>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Off by default, and fail-open</span><p>The default is 0 (disabled), because a shared NAT exit (many visitors sharing one public address, as in offices and mobile networks) groups many visitors behind one address. Under pressure the throttle first evicts expired windows, then <em>admits untracked</em> requests. It degrades fairness, never availability. Watch <code>httpjet_throttle_{allowed,rejected}_total</code>.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="geo">Allow and deny by country or network (GeoIP / ASN)</h2>
+      <p>Country and network (ASN, the number that identifies an operator's network) membership comes from <code>hj-geo</code>, which needs no network access at runtime. Point <code>&lt;geoipDBFile&gt;</code> at a file in CidrList format. Ranges are merged into intervals and looked up by binary search. IPv4-mapped IPv6 addresses are judged as IPv4.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>geo source</b> · CidrList format</span></div><pre><code># country &lt;ISO-3166 alpha-2&gt; &lt;CIDR…&gt;
+country US 203.0.113.0/24 198.51.100.0/24
+country DE 2001:db8::/32
+# asn &lt;number&gt; &lt;CIDR…&gt;
+asn 13335 203.0.113.0/24</code></pre></div>
+      <p>The rules <code>geoAllow</code>/<code>geoDeny</code>/<code>asnAllow</code>/<code>asnDeny</code> are resolved when the configuration is built:</p>
+      <ul>
+        <li><strong>Deny is checked first.</strong></li>
+        <li>An allow rule on its own is a <strong>fail-closed whitelist</strong>: everything not listed is refused.</li>
+        <li>An unknown label or a missing database is a hard failure.</li>
+        <li>The <em>resolved</em> IP is judged in both funnels.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="proxy-protocol">Accept PROXY protocol only from your load balancer</h2>
+      <p class="plain">The PROXY protocol is a short header a load balancer sends at the start of each connection to report the visitor's address.</p>
+      <p>A <code>proxyProtocol=1</code> listener requires a PROXY v2/v1 header on every connection. httpjet consumes it before TLS or the h1/h2c sniff. Turning it on <em>is</em> the trust decision: never enable it on a public bind (<code>check</code> warns). The parser refuses loopback or unspecified source claims (2026-09-16). Details: <a href="protocols.html#frontdoors">Protocol stacks</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="waf">Send requests to an external WAF</h2>
+      <p class="plain">A WAF (web application firewall) inspects requests for attacks. httpjet embeds no rules engine of its own; it can ask a separate program (a sidecar) about each request.</p>
+      <ul>
+        <li>Enable <code>--waf-sidecar-addr</code> for a bounded call over a Unix socket or loopback TCP. On a Unix socket, the sidecar's user id is checked via <code>SO_PEERCRED</code> against <code>--waf-sidecar-uid</code>.</li>
+        <li>The check runs before rewrite, cache and dispatch, so cached pages are still inspected.</li>
+        <li>If the sidecar fails, the default is <strong>closed</strong> (503). Failing open needs an explicit <code>--waf-fail-open</code>.</li>
+        <li>A sidecar 403 always blocks.</li>
+      </ul>
+      <p>See <a href="extensions.html#waf">Extending httpjet</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="middleware-waf">Built-in authentication &amp; ModSecurity v3 WAF</h2>
+      <p>Besides LiteSpeed/Apache <code>.htaccess</code> auth and the HTTP WAF sidecar, httpjet ships built-in declarative authentication at the edge and native ModSecurity v3 inspection:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Control</th><th>Configuration</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>JWT / JWKS auth</td><td><code>[[vhosts.jwt_auth]]</code> in <code>httpjet.toml</code></td><td>Verifies RS/ES/EdDSA/HS tokens against <code>jwks_uri</code> (auto-refreshed, bounded <code>jwks_max_stale_secs</code>) or <code>static_keys</code>, enforces <code>issuer</code>/<code>audience</code>/<code>require_exp</code>, and injects verified claims via <code>claim_headers</code>.</td></tr>
+          <tr><td>Forward auth</td><td><code>[[vhosts.forward_auth]]</code></td><td>Issues a bounded-timeout subrequest to an auth service and forwards approved <code>copy_headers</code> while rejecting non-2xx responses before reaching the backend.</td></tr>
+          <tr><td>Basic Auth &amp; CORS</td><td><code>[[vhosts.basic_auth]]</code> · <code>[[vhosts.cors]]</code></td><td>Path-scoped Basic Auth (with <code>exclude_prefixes</code> and <code>htpasswd_file</code>) and preflight-aware CORS policies, plus per-route <code>rate_limit</code>.</td></tr>
+          <tr><td>ModSecurity v3 (native)</td><td><code>--waf-modsecurity-library</code>, <code>--waf-modsecurity-rules</code>, <code>--waf-modsecurity-response</code>, <code>--waf-response-body-max</code></td><td>Dynamically loads <code>libmodsecurity.so</code> on GNU/libc Linux builds and evaluates OWASP CRS rules directly on request (and optional bounded identity response) phases without a separate HTTP sidecar hop.</td></tr>
+          <tr><td>Per-vhost purge isolation</td><td><code>--page-cache-isolate-vhost-purges</code></td><td>Scopes response <code>X-LiteSpeed-Purge</code> tags and <code>*</code> purges strictly to the sending vhost for multi-tenant deployments (and disables the server-wide loopback <code>/__hj_cache_purge</code> endpoint).</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section>
+      <h2 id="deeper">Go deeper</h2>
+      <ul>
+        <li><a href="security-reference">Security reference</a>: TLS and mTLS, request limits, the PHP jail, control endpoints and the audit history.</li>
+      </ul>
+    </section>

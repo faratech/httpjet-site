@@ -1,0 +1,120 @@
+    <h1>Rewrite engine &amp; <code>.htaccess</code></h1>
+    <p class="lede">httpjet has an Apache <strong>mod_rewrite</strong> / <code>.htaccess</code> engine, used for rewrites, redirects, access blocks and password-protected folders, including for front-controller apps such as WordPress and XenForo. This page shows what works, what does not, and how to protect a folder.</p>
+
+    <div class="inshort"><b>IN SHORT</b><ul>
+      <li>The engine is <code>hj-rewrite</code>, an Apache <strong>mod_rewrite</strong> / <code>.htaccess</code> engine. It depends only on <code>hj-compress</code>, so <code>.htaccess</code> and XML expiry share one <code>A/M</code> time grammar.</li>
+      <li>Unsupported <code>Require</code> predicates fail closed to deny (403), and unsupported auth fails closed. <code>RewriteMap</code>, <code>${map:key}</code>, <code>T=</code>/<code>H=</code> fail closed at parse time.</li>
+      <li>Unrecognized directives are ignored, so vendor files stay loadable. Check the <a href="#directives">directives reference</a> before you rely on one.</li>
+    </ul></div>
+
+    <div class="rail locator" role="img" aria-label="You are here: the rewrite stage."><div class="rail__track"><span class="stage"><span class="k">resolve</span></span><span class="stage"><span class="k">acl</span></span><span class="stage on"><span class="k">rewrite</span></span><span class="stage"><span class="k">cache</span></span><span class="stage"><span class="k">dispatch</span></span><span class="stage on"><span class="k">finalize</span></span><span class="stage"><span class="k">store</span></span></div></div>
+
+    <section>
+      <h2 id="overview">What happens to a request</h2>
+      <ol class="steps">
+        <li><b>Load the rules</b><p>The server loads the <code>.htaccess</code> files that apply to the requested path (the access-file chain) and seeds the environment variables.</p></li>
+        <li><b>Check access</b><p>Access rules are checked against the original path.</p></li>
+        <li><b>Rewrite</b><p>Inline XML rules run before per-directory rules. <code>evaluate()</code> returns one outcome per pass: <code>Rewritten</code>, <code>Redirect</code>, <code>Proxy</code>, <code>Forbidden</code>, <code>Gone</code> or <code>Unchanged</code>.</p></li>
+      </ol>
+      <!--diagram:rewrite-eval|<strong>One evaluation pass.</strong> A rewrite that crosses into another directory reloads the destination chain and evaluates again; a terminal flag stops the walk; an exhausted chain returns <code>Unchanged</code> and dispatch falls through to suffix routing.-->
+    </section>
+
+    <section>
+      <h2 id="front-controller">Run WordPress or XenForo (front-controller routing)</h2>
+      <p>XenForo and WordPress rewrite every URL to <code>/index.php</code>, a single "front controller" script that works out which page to show. For that to work:</p>
+      <ul>
+        <li>httpjet keeps the <strong>original <code>REQUEST_URI</code></strong>.</li>
+        <li><code>SCRIPT_FILENAME</code> is pinned via <code>LsapiScript</code>, and <code>SCRIPT_NAME</code>/<code>QUERY_STRING</code> via env.</li>
+      </ul>
+      <p>This is also why the page cache keys on the original URI (see <a href="page-cache.html#keys">page-cache original-URI key</a>).</p>
+    </section>
+
+    <section>
+      <h2 id="setenvif">Tag requests with SetEnvIf</h2>
+      <p><code>SetEnvIf</code>/<code>SetEnvIfNoCase</code> set a variable when a request header matches, for example to mark bots. httpjet uses <strong>lazy header access</strong>: it reads only the headers a rule refers to and compares them case-insensitively. A rule that does not match costs nothing.</p>
+      <p>Since 2026-09-16 you cannot set server-computed CGI names (<code>REMOTE_ADDR</code>, <code>HTTPS</code>, <code>CONTENT_LENGTH</code>, …) this way.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>.htaccess</b> · SetEnvIf</span></div><pre><code>SetEnvIfNoCase User-Agent "bot|crawler" is_bot=1
+SetEnvIf Request_URI "\.(?:png|jpg|css|js)$" is_asset=1
+RewriteCond %{ENV:is_bot} =1
+RewriteRule ^/expensive/ - [E=no-cache:1]      <span class="t-c"># [E=no-cache] also bypasses the page cache</span></code></pre></div>
+    </section>
+
+    <section>
+      <h2 id="access-control">Allow and deny access</h2>
+      <ul>
+        <li><code>&lt;Files&gt;</code>/<code>&lt;FilesMatch&gt;</code>/<code>&lt;Directory&gt;</code>/<code>&lt;DirectoryMatch&gt;</code>/<code>&lt;If&gt;</code> blocks can carry <code>Order</code>/<code>Allow from</code>/<code>Deny from</code>/<code>Require</code>. A request must pass every block that applies (the results are ANDed).</li>
+        <li>A <code>&lt;Directory&gt;</code> deny covers everything beneath it.</li>
+        <li>Directory patterns accept mapped or docroot-relative paths.</li>
+      </ul>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">Only Require all granted grants</span><p>Only <code>Require all granted</code> grants access. Other predicates (<code>ip</code>, <code>host</code>, <code>env</code>, <code>expr</code>, <code>method</code>, …) <strong>fail closed to deny</strong> (403).</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="basic-auth">Password-protect a folder (HTTP Basic auth)</h2>
+      <p>Put these four lines in the folder's <code>.htaccess</code>. <code>Require</code> takes <code>valid-user</code> (anyone in the file) or <code>user …</code> (named users): <code>AuthType Basic</code> + <code>AuthName</code> + <code>AuthUserFile</code> + <code>Require valid-user | user …</code>.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>.htaccess</b> · a protected subtree</span></div><pre><code>AuthType Basic
+AuthName "Staging"
+AuthUserFile /srv/example.test/conf/htpasswd
+Require valid-user</code></pre></div>
+      <h3>Where the password file may live</h3>
+      <ul>
+        <li><code>AuthUserFile</code> must resolve <strong>inside the docroot</strong>, or under <code>--auth-user-file-roots</code>. httpjet checks the opened file's real path and reads at most 1 MiB.</li>
+        <li>An unreadable or out-of-root file returns 500, never a silent 401. <code>check</code> warns about it.</li>
+      </ul>
+      <h3>Which password hashes work</h3>
+      <p>Each hash is verified in constant time.</p>
+      <ul>
+        <li>Accepted: <strong>bcrypt</strong> (<code>$2y$</code>/<code>$2b$</code>/<code>$2a$</code>, <code>htpasswd -B</code>), with cost capped at 14 (a higher cost is refused before hashing); <strong>APR1-MD5</strong> (<code>$apr1$</code>), <strong>MD5-crypt</strong> (<code>$1$</code>) and <code>{SHA}</code>.</li>
+        <li>Never accepted: plaintext, DES, <code>$5$</code> and <code>$6$</code> <code>crypt()</code>. These verify <em>false</em> with a parse-time warning.</li>
+      </ul>
+      <h3>How it behaves</h3>
+      <ul>
+        <li>Requirements resolve in scope order. Metadata-only sections cannot erase inherited requirements; an explicit <code>Require</code> replaces them.</li>
+        <li>Auth is enforced before cache lookup, on original, rewritten, index and script targets. Valid credentials set <code>REMOTE_USER</code>; failures return 401.</li>
+        <li>Unsupported auth fails closed. Exact usernames stay preserved.</li>
+        <li>An unknown user pays dummy bcrypt/MD5 work at the file's recorded cost. Basic-auth attempts are charged per client before hashing. Repeated <code>Authorization</code> headers are refused.</li>
+        <li>Authenticated statics get <code>Cache-Control: private, no-store</code> unless you set an explicit policy (#414).</li>
+      </ul>
+      <p class="mini">Note: the 2026-09-06 review split parsed policy from the effective realm; the rules above carry its outcome.</p>
+    </section>
+
+    <section>
+      <h2 id="directives">Directives reference</h2>
+      <p>Check here whether a directive in your <code>.htaccess</code> works. <span class="badge part">partial</span> and <span class="badge no">ignored</span> rows say what is missing.</p>
+      <div class="filterbar" data-filter="dirtable"><input type="search" placeholder="filter directives…" aria-label="Filter directives"><span class="count"></span></div>
+      <div class="tablewrap"><table id="dirtable" class="flagtable"><colgroup><col class="c-key"><col class="c-mid"><col class="c-txt"></colgroup><thead><tr><th>Directive</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><th>RewriteEngine · RewriteBase</th><td><span class="badge ok">supported</span></td><td class="wrap">Toggle and base-path resolution.</td></tr>
+          <tr><th>RewriteCond · RewriteRule</th><td><span class="badge ok">supported</span></td><td class="wrap"><ul><li>Flags: <code>L END R R=code F G P PT E= N NC QSA QSD NE C S=n B B=chars BNE= BNP BCTLS UnsafeAllow3F</code>; <code>OR</code> on conditions.</li><li>File tests: <code>-f/-F -d -e -l/-L/-h -s -x</code> (<code>-U</code> always matches).</li><li>Variables: <code>REQUEST_URI REQUEST_FILENAME REQUEST_METHOD REQUEST_SCHEME QUERY_STRING THE_REQUEST HTTPS HTTP_HOST HTTP_USER_AGENT HTTP_COOKIE HTTP_REFERER HTTP_ACCEPT REMOTE_ADDR REMOTE_PORT SERVER_ADDR SERVER_NAME SERVER_PORT SERVER_PROTOCOL DOCUMENT_ROOT SCRIPT_FILENAME</code>, <code>%{HTTP:Name}</code>, <code>%{ENV:NAME}</code>, <code>%{LA-U:…}</code>/<code>%{LA-F:…}</code>.</li><li><code>%{TIME*}</code> yields the empty string.</li><li><code>RewriteMap</code>, <code>${map:key}</code>, <code>T=</code>/<code>H=</code> fail closed at parse time. Other flags (e.g. <code>DPI</code>, <code>CO=</code>) are ignored.</li></ul></td></tr>
+          <tr><th>SetEnvIf · SetEnvIfNoCase</th><td><span class="badge ok">supported</span></td><td class="wrap">Lazy header access. Server-computed CGI names stay protected.</td></tr>
+          <tr><th>Order · Allow from · Deny from</th><td><span class="badge ok">supported</span></td><td class="wrap">Apache accumulation per scope. <code>env=</code>, host and CIDR operands make the chain memo-ineligible.</td></tr>
+          <tr><th>Require</th><td><span class="badge part">partial</span></td><td class="wrap"><code>all granted</code>, <code>valid-user</code>, <code>user …</code>. Everything else fails closed to deny.</td></tr>
+          <tr><th>AuthType · AuthName · AuthUserFile</th><td><span class="badge ok">supported</span></td><td class="wrap">Basic only. Bcrypt, APR1 (<code>$apr1$</code>), MD5-crypt (<code>$1$</code>) and <code>{SHA}</code> only.</td></tr>
+          <tr><th>Header set / add / append / merge / unset</th><td><span class="badge ok">supported</span></td><td class="wrap"><ul><li>Guards: <code>always</code>/<code>onsuccess</code>, <code>env=</code>/<code>env=!</code>, <code>%{NAME}e</code>.</li><li>Scopes merge directory, then <code>&lt;Files*&gt;</code>, then <code>&lt;If&gt;</code>. Applied in <code>finalize</code>; CR/LF rejected.</li></ul></td></tr>
+
+          <tr><th>Header echo</th><td><span class="badge part">partial</span></td><td class="wrap">Parses without error. Emits nothing.</td></tr>
+          <tr><th>Header edit / edit* / note / setifempty / echo · RequestHeader *</th><td><span class="badge no">ignored</span></td><td class="wrap">Line ignored. The public <code>hj-rewrite</code> header compatibility tests cover the boundary.</td></tr>
+          <tr><th>Header condition expr= / value expr=</th><td><span class="badge part">partial</span></td><td class="wrap">Only <code>%{REQUEST_URI} =~ / !~</code> conjunctions evaluate. Value expressions are not implemented.</td></tr>
+          <tr><th>ErrorDocument</th><td><span class="badge ok">supported</span></td><td class="wrap">Path, inline and external forms. Never clobbers an app's own JSON error body.</td></tr>
+          <tr><th>DirectoryIndex</th><td><span class="badge ok">supported</span></td><td class="wrap">Including the <code>Disabled</code> form.</td></tr>
+          <tr><th>SetHandler · AddHandler · AddType · ForceType · RemoveHandler · RemoveType</th><td><span class="badge ok">supported</span></td><td class="wrap"><code>application/x-httpd-php</code> forces PHP. Other handlers and <code>Remove*</code> record a non-PHP reset; <code>AddType</code>/<code>ForceType</code> override <code>Content-Type</code>.</td></tr>
+          <tr><th>CacheLookup · CacheEnable · CacheDisable · CacheKeyModify</th><td><span class="badge ok">supported</span></td><td class="wrap">LSCache directives for the <a href="page-cache.html">page cache</a>. <code>CacheKeyModify</code> strips query parameters from the key.</td></tr>
+          <tr><th>php_value · php_admin_value · php_flag · php_admin_flag</th><td><span class="badge ok">supported</span></td><td class="wrap">Per-request PHP ini overrides. LSAPI special-env path only.</td></tr>
+          <tr><th>&lt;Files&gt; &lt;FilesMatch&gt; &lt;Directory&gt; &lt;DirectoryMatch&gt; &lt;If&gt; &lt;IfModule&gt;</th><td><span class="badge part">partial</span></td><td class="wrap">Common scopes honored. <code>&lt;If&gt;</code> only for the modeled REQUEST_URI shape; <code>&lt;IfModule&gt;</code> bodies evaluate.</td></tr>
+          <tr><th>FileETag · H2EarlyHints · esi · AddOutputFilterByType · AllowOverride · Options</th><td><span class="badge no">no-op</span></td><td class="wrap">Recognized and dropped.</td></tr>
+          <tr><th>ExpiresActive · ExpiresDefault · ExpiresByType</th><td><span class="badge ok">supported</span></td><td class="wrap">Scoped across directory, <code>&lt;Files*&gt;</code> and <code>&lt;If&gt;</code>. Shares the <code>A/M</code> grammar; overrides vhost XML <code>&lt;expires&gt;</code> when active.</td></tr>
+        </tbody></table></div>
+      <p class="mini">Unrecognized directives are ignored, so vendor files stay loadable.</p>
+    </section>
+
+    <section>
+      <h2 id="context-overrides">Per-context overrides &amp; sub_filter</h2>
+      <p>Per-context overrides and <code>sub_filter</code> are documented in <a href="configuration.html#contexts">Configuration → Contexts</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="deeper">Go deeper</h2>
+      <ul>
+        <li><a href="rewrite-internals">How the rewrite engine works</a>: how <code>.htaccess</code> files are loaded and revalidated, how rules are matched, the two caches that skip repeat work, and the tests that check them.</li>
+      </ul>
+    </section>

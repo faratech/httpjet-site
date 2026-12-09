@@ -1,0 +1,31 @@
+    <h1>Proxy and FastCGI in detail</h1>
+    <p class="lede">How upstream groups choose and check backends, and the limits the FastCGI gateway enforces. For setup, see <a href="gateways">Proxy &amp; gateways</a>.</p>
+
+    <section>
+      <h2 id="groups-detail">Upstream groups in detail</h2>
+      <p>A peer is one backend address in a group. Selection works in two steps: health decides which peers are eligible, then the policy picks among them.</p>
+      <!--diagram:proxy-selection|<strong>Selection.</strong> Eligibility intersects active health and the passive breaker; policy picks among eligible peers. A failed dial can move to another eligible peer before sending the request. The HTTP/1 proxy can also retry a failed send once for a bodyless idempotent request.-->
+      <!--diagram:upstream-health|<strong>Peer states.</strong> A peer starts cold until <code>rise</code> successes; <code>fall</code> failures take it down; probes restore it. All-ineligible gives 503.-->
+      <ul>
+        <li><strong>Policies:</strong> <code>primary-first</code> (default), <code>weighted-round-robin</code> (smooth WRR), <code>weighted-least-active</code> (active ÷ weight, WRR tie-break). Invalid policies, weights, or health settings fail config loading.</li>
+        <li><strong>Probes:</strong> <code>connect</code> tests transport. <code>GET</code>/<code>HEAD</code> validate TLS, bound the head, compare status exactly, follow no redirects, and consume no body. Probes send no cookies, authorization, or body. 16 concurrent probes run process-wide, and pool permits stay untouched.</li>
+        <li><strong>Groups share one protocol.</strong> Keep credentials, paths, and queries out of group authorities. A <code>Host</code> override never overrides TLS identity.</li>
+        <li><strong>Reloads:</strong> candidates start no probes. Publication starts the new scheduler and retires the old one. Unchanged identities keep their state; changed endpoints, weights, policies, or TLS identities start fresh.</li>
+        <li><strong>Reservations</strong> survive the response head. Streams and WebSocket relays release the active count on completion, error, or drop.</li>
+      </ul>
+      <p>Metrics carry scope, group, and ordinal labels only: <code>httpjet_proxy_peer_{healthy,probes_total,health_transitions_total,active_requests,selections_total,prehead_failures_total}</code>, <code>httpjet_proxy_failover_total</code>, <code>httpjet_phase_upstream_seconds</code>. See the <a href="admin-api.html#read">status API</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="fastcgi-detail">FastCGI in detail</h2>
+      <p>For the configuration, see <a href="gateways#fastcgi">Run a FastCGI app</a>.</p>
+      <!--diagram:fastcgi-flow|<strong>One request through hj-fastcgi.</strong> The gateway takes an already-validated script target and never derives an executable from the URI. Only a clean, exact <code>END_REQUEST</code> makes a connection reusable; multiplexing is disabled.-->
+      <ul>
+        <li><strong>Wire bounds:</strong> FastCGI version 1, nonzero request id, known record types, 65,535-byte records. httpjet rejects PARAMS before allocating once field or aggregate caps are passed.</li>
+        <li><strong>Pool:</strong> all sockets, including idle and dialing ones, are capped under one acquisition deadline. A poisoned or dropped connection releases capacity immediately. Clean idle sockets expire oldest-first.</li>
+        <li><strong>CGI variables</strong> are server-derived; headers become validated <code>HTTP_*</code>. Processor <code>env</code> cannot override <code>SCRIPT_FILENAME</code>, <code>DOCUMENT_ROOT</code>, <code>REMOTE_ADDR</code>, <code>SERVER_NAME</code>, <code>CONTENT_LENGTH</code>, <code>HTTP_AUTHORIZATION</code>, etc. (same deny-list as LSAPI <code>[E=]</code>).</li>
+        <li><strong>Bodies</strong> buffer under the shared budget for an exact STDIN length. Underflow, overflow, framing errors, and cancellation poison the connection.</li>
+        <li><strong>Responses:</strong> strict CRLF head, repeated end-to-end headers kept, one valid <code>Status</code>, CGI <code>Location</code> default, folding rejected. Hop-by-hop and <code>X-LiteSpeed-*</code> headers are stripped. A missing <code>END_REQUEST</code> aborts the response. STDERR is capped and escaped into the error log only.</li>
+      </ul>
+      <p class="mini">Known follow-ups: CGI context-directory routing (today suffix mappings only), a codec fragmentation corpus, and a real-application interoperability fixture.</p>
+    </section>

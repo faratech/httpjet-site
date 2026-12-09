@@ -1,0 +1,281 @@
+{
+ "source": "github.com/faratech/httpjet release tags and commit messages",
+ "generated": "2026-12-09",
+ "releases": [
+  {
+   "version": "0.3.4",
+   "tag": "v0.3.4",
+   "date": "2026-12-09",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.3.3",
+   "tag": "v0.3.3",
+   "date": "2026-12-08",
+   "commits": 4,
+   "rebuilds": [
+    "v0.3.3-2"
+   ],
+   "changes": [
+    "Includes 0.3.2, which was released without its own tag",
+    "Security and release-pipeline hygiene fixes",
+    "PHP front-controller rewrites now run on the same core that handles the request",
+    "HTTP/3 framing and fairness changes, plus internal code restructuring"
+   ]
+  },
+  {
+   "version": "0.3.1",
+   "tag": "v0.3.1-2",
+   "date": "2026-12-02",
+   "commits": 4,
+   "rebuilds": [],
+   "changes": [
+    "Fixes an HTTP/3 regression affecting PHP (LSAPI) responses",
+    "io_uring now uses single-issuer mode",
+    "Buffer handling changes for HTTP/2 and HTTP/3 request bodies",
+    "Zero-copy QPACK header handling for HTTP/3"
+   ]
+  },
+  {
+   "version": "0.3.0",
+   "tag": "v0.3.0",
+   "date": "2026-12-02",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.9",
+   "tag": "v0.2.9",
+   "date": "2026-11-30",
+   "commits": 2,
+   "rebuilds": [],
+   "changes": [
+    "Release builds now use Rust 1.100.1"
+   ]
+  },
+  {
+   "version": "0.2.8",
+   "tag": "v0.2.8",
+   "date": "2026-11-27",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.7",
+   "tag": "v0.2.7",
+   "date": "2026-11-26",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.6",
+   "tag": "v0.2.6-3",
+   "date": "2026-11-23",
+   "commits": 3,
+   "rebuilds": [],
+   "changes": [
+    "Packages are now built for both libc layouts",
+    "Debian packages now keep their source inputs"
+   ]
+  },
+  {
+   "version": "0.2.5",
+   "tag": "v0.2.5",
+   "date": "2026-11-23",
+   "commits": 3,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.4",
+   "tag": "v0.2.4",
+   "date": "2026-11-20",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.3",
+   "tag": "v0.2.3",
+   "date": "2026-11-17",
+   "commits": 2,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.2",
+   "tag": "v0.2.2",
+   "date": "2026-11-12",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.1",
+   "tag": "v0.2.1",
+   "date": "2026-11-12",
+   "commits": 3,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.2.0",
+   "tag": "v0.2.0",
+   "date": "2026-11-11",
+   "commits": 5,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.1.12",
+   "tag": "v0.1.12",
+   "date": "2026-11-08",
+   "commits": 3,
+   "rebuilds": [],
+   "changes": [
+    "Fewer memory allocations and less lock contention on the request hot path"
+   ]
+  },
+  {
+   "version": "0.1.11",
+   "tag": "v0.1.11",
+   "date": "2026-11-07",
+   "commits": 24,
+   "rebuilds": [],
+   "changes": [
+    "Faster page-cache hits for requests without cookies, enabled by default",
+    "Official Docker and WSL 2 container distribution, with a published Compose quickstart",
+    "Clearer signed Linux installation and HTTPS default instructions",
+    "Fixes for the musl release build and an HTTP/3 dispatch stack use problem"
+   ]
+  },
+  {
+   "version": "0.1.10",
+   "tag": "v0.1.10-11",
+   "date": "2026-10-27",
+   "commits": 21,
+   "rebuilds": [],
+   "changes": [
+    "Linux installer and public release workflows added",
+    "Signed package repositories; releases focus on Linux binaries",
+    "Fresh installs can enable HTTPS",
+    "Origin diagnostics and readiness-check fixes"
+   ]
+  },
+  {
+   "version": "0.1.5",
+   "tag": "v0.1.5",
+   "date": "2026-10-24",
+   "commits": 3,
+   "rebuilds": [],
+   "changes": [
+    "Fewer page faults on cache misses, PHP responses and TLS records",
+    "Fixed test builds for OpenTelemetry and kTLS"
+   ]
+  },
+  {
+   "version": "0.1.4",
+   "tag": "v0.1.4",
+   "date": "2026-10-24",
+   "commits": 2,
+   "rebuilds": [],
+   "changes": [
+    "Security, performance and dependency updates (tokio 1.54.1, fancy-regex 0.20)"
+   ]
+  },
+  {
+   "version": "0.1.0",
+   "tag": "v0.1.0",
+   "date": "2026-10-21",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": [
+    "Dependency security updates, including tokio 1.54.0",
+    "Built with Rust 1.99.1"
+   ]
+  },
+  {
+   "version": "0.0.18",
+   "tag": "v0.0.18",
+   "date": "2026-10-19",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": [
+    "Security, correctness and performance fixes",
+    "LiteSpeed-style upload deadlines"
+   ]
+  },
+  {
+   "version": "0.0.7",
+   "tag": "v0.0.7",
+   "date": "2026-10-16",
+   "commits": 2,
+   "rebuilds": [],
+   "changes": [
+    "Fixes for page-cache poisoning",
+    "Invalid .htaccess files now fail closed instead of being partly applied",
+    "HTTP/2 and HTTP/3 hardening"
+   ]
+  },
+  {
+   "version": "0.0.5",
+   "tag": "v0.0.5",
+   "date": "2026-10-12",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": [
+    "Fixes from a whole-codebase audit",
+    "Dependencies updated to latest"
+   ]
+  },
+  {
+   "version": "0.0.4",
+   "tag": "v0.0.4",
+   "date": "2026-10-07",
+   "commits": 2,
+   "rebuilds": [],
+   "changes": [
+    "Security release: HTTP/3 admission control and tighter bounds on per-request work",
+    "Rewrite-path canonicalization fix",
+    "Stricter trust of CGI headers",
+    "Dependencies updated to latest"
+   ]
+  },
+  {
+   "version": "0.0.3",
+   "tag": "v0.0.3",
+   "date": "2026-09-27",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": []
+  },
+  {
+   "version": "0.0.2",
+   "tag": "v0.0.2",
+   "date": "2026-09-23",
+   "commits": 5,
+   "rebuilds": [],
+   "changes": [
+    "Correctness fixes",
+    "Page-cache efficiency improvements and lower per-connection cost",
+    "Rewrite rules may now target operator-configured extProcessor addresses on loopback"
+   ]
+  },
+  {
+   "version": "0.0.1",
+   "tag": "v0.0.1",
+   "date": "2026-09-17",
+   "commits": 0,
+   "rebuilds": [],
+   "changes": [
+    "First tagged release"
+   ]
+  }
+ ],
+ "_comment": "Release list for /changelog/. Dates and tags are the GitHub release tags of faratech/httpjet; 'changes' are plain-language summaries of the commit messages between two tags, and stay empty when those messages describe no change to the server. Add the new release at the top after each release."
+}

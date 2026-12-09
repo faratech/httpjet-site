@@ -1,0 +1,37 @@
+    <h1>How a reload works inside</h1>
+    <p class="lede">Which part of httpjet owns each resource during a reload, what happens to open connections, and the order of a trust change. For day-to-day use, see <a href="admin-api">Admin API &amp; reload</a>.</p>
+
+    <section>
+      <h2 id="reload">How a reload works inside</h2>
+      <p>The live state is one generation: application state plus listener generations. Each listener pins its bind, PROXY, TLS, identity and drain control. Each connection pins its trust when it is accepted (<code>ServingView</code> via <code>CoreHandler</code>). Compatible reloads stay visible live. A reload with incompatible trust retires the group: H2 GOAWAY, H1 close-after-response, H3 bounded drain. Old connections never reach new routes.</p>
+      <details>
+        <summary>Owner table: resource, owner, replacement rule</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Resource</th><th>Owner</th><th>Replacement rule</th></tr></thead>
+        <tbody>
+          <tr><td>TCP addresses, workers, fds</td><td>listener plan + <code>uring</code> groups</td><td>Same-socket successors behind barrier; identities verified.</td></tr>
+          <tr><td>UDS path, permissions</td><td>listener adoption</td><td>Distinct owned path; never unlink inherited sockets.</td></tr>
+          <tr><td>TLS acceptor, mTLS, PROXY</td><td>per-core TLS bridge</td><td>Pinned per connection, per generation.</td></tr>
+          <tr><td>Certificates / SNI map</td><td><code>CertReloadHandle</code></td><td>One validated snapshot per generation; swaps not atomic.</td></tr>
+          <tr><td>QUIC endpoint / UDP fds</td><td><code>QuicResources</code></td><td>Stable UDP; policy handle for future handshakes.</td></tr>
+          <tr><td>kTLS template</td><td>TLS worker</td><td>New handshakes only; keys connection-owned.</td></tr>
+          <tr><td>ACME overlays, OCSP slots</td><td>feature runtimes</td><td>Generation-owned targets; leases retained.</td></tr>
+          <tr><td>PHP supervisor / external worker registry</td><td>startup</td><td>Restart-required.</td></tr>
+          <tr><td>Log writers, budgets, metrics, admission</td><td>process-owned Arcs</td><td>Retained; reservations preserved.</td></tr>
+          <tr><td>User/group, privileges, namespaces</td><td>startup</td><td>Never runtime-acquired; rejected first.</td></tr>
+        </tbody></table></div>
+      </details>
+      <p>The order for a TCP trust change:</p>
+      <ol class="steps">
+        <li><b>Authenticate</b></li>
+        <li><b>Check revision</b></li>
+        <li><b>Diff</b><p>Retain unchanged resources.</p></li>
+        <li><b>Acquire owned candidates</b></li>
+        <li><b>Start behind barrier</b><p>Readiness is not permission.</p></li>
+        <li><b>Validate</b><p>A failure drops all.</p></li>
+        <li><b>Recheck and publish atomically</b></li>
+        <li><b>Activate or stop acceptors</b></li>
+        <li><b>Retire the old ones</b><p>Bounded, and outside the lock.</p></li>
+      </ol>
+    </section>
+

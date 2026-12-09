@@ -2,6 +2,11 @@
 """Compare a rewritten docs page with its current source so nothing technical is lost.
 
   python3 docs-src/site/check_rewrite.py quickstart [page-cache ...]
+  python3 docs-src/site/check_rewrite.py --dir DRAFTS rewrite+rewrite-reference
+
+--dir reads the rewritten pages from another folder (a draft not yet in site/docs/);
+slug+child names the pages a source was split into before they are listed in pages.json.
+Each page's prose-word count is printed (limits: 900 for a guide page, 1400 for a reference page).
 
 For each page it lists anything present in docs-src/pages/<slug>.html but missing from
 docs-src/site/docs/<slug>.html: heading ids (inbound links and search depend on them),
@@ -39,12 +44,19 @@ def facts(src):
     return {'ids': ids, 'code': codes, 'numbers': nums, 'links': links, 'markers': marks}
 
 
+def prose_words(raw):
+    t = re.sub(r'<(pre|table|svg|script|style)\b.*?</\1>', ' ', raw, flags=re.S)
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)
+    return len(html.unescape(re.sub(r'<[^>]+>', ' ', t)).split())
+
+
 def main(slugs):
     pj = os.path.join(NEW, 'pages.json')
     extra = json.load(open(pj, encoding='utf-8')) if os.path.exists(pj) else {}
     bad = 0
     for slug in slugs:
-        parts = [slug] + [k for k, m in extra.items() if m['parent'] == slug]
+        slug, *named = slug.split('+')
+        parts = [slug] + [k for k, m in extra.items() if m['parent'] == slug and 'from' not in m and k not in named] + named
         old = open(os.path.join(OLD, slug + '.html'), encoding='utf-8').read()
         new = '\n'.join(open(os.path.join(NEW, p + '.html'), encoding='utf-8').read() for p in parts)
         a, b = facts(old), facts(new)
@@ -52,6 +64,8 @@ def main(slugs):
         norm = lambda ls: {re.sub(r'^(?:' + '|'.join(parts) + r')(?:\.html)?(?=#)', '', l) for l in ls}
         a['links'], b['links'] = norm(a['links']), norm(b['links'])
         print(f'== {slug}' + (f' (now {", ".join(parts)})' if len(parts) > 1 else ''))
+        for p in parts:
+            print(f'  {p}: {prose_words(open(os.path.join(NEW, p + ".html"), encoding="utf-8").read())} prose words')
         for k in a:
             missing = sorted(a[k] - b[k])
             added = sorted(b[k] - a[k])
@@ -66,6 +80,9 @@ def main(slugs):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--dir']:
+        NEW = os.path.abspath(sys.argv[2])
+        del sys.argv[1:3]
     pj = os.path.join(NEW, 'pages.json')
     children = set(json.load(open(pj, encoding='utf-8'))) if os.path.exists(pj) else set()
     main(sys.argv[1:] or [f[:-5] for f in sorted(os.listdir(NEW)) if f.endswith('.html') and f[:-5] not in children])

@@ -1,0 +1,85 @@
+    <h1>Observability</h1>
+    <p class="lede">How to see what httpjet is doing: <strong>Prometheus metrics</strong> (numbers a monitoring tool collects), the <strong>cache-entries</strong> report, access and error <strong>logs</strong>, per-request <strong>correlation ids</strong>, a telemetry file and PHP slow log, opt-in <strong>OpenTelemetry</strong> traces, and the profiling endpoints. All control surfaces are loopback-only by design, so they are reachable only from the server itself.</p>
+
+    <section>
+      <h2 id="metrics">Prometheus metrics</h2>
+      <p><code>--metrics-addr</code> (default <code>127.0.0.1:9090</code>; empty disables) serves <code>/metrics</code> in Prometheus text format. A metric is a named counter or gauge that your monitoring tool reads on a schedule. You watch the families below first:</p>
+      <div class="tablewrap"><table><thead><tr><th>Family</th><th>Meaning and limits</th></tr></thead><tbody><tr><td><code>httpjet_requests_total</code></td><td>Served requests. Pair with 5xx counters.</td></tr><tr><td><code>httpjet_pagecache_*</code></td><td>Cache activity. Watch hit ratio first.</td></tr><tr><td><code>httpjet_lsapi_*</code></td><td>PHP pool health. Watch TTFB next.</td></tr></tbody></table></div>
+      <p>Every metric, grouped by area and filterable, is on <a href="observability-metrics#metric-reference">the full metrics list</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="cache-entries">The cache-entries report</h2>
+      <p>You fetch <code>GET /cache-entries</code> on the metrics listener. It reports entries, bytes, and health. Diagnostic routes require your Bearer token; missing tokens return 403.</p>
+    </section>
+
+    <section>
+      <h2 id="logs">Logs</h2>
+      <p>Pick the log you need. Each tab covers one.</p>
+      <div class="tabs">
+        <div class="tabs__bar"><button data-tab>Access log</button><button data-tab>Error log</button><button data-tab>Syslog tap</button><button data-tab>Per-vhost logs</button></div>
+        <div class="tabs__panel">
+          <p>The unified access log's path comes from the XML, and its combined format ends with a <code>reqid=</code> token. Behaviour:</p>
+          <ul>
+            <li>It writes from a dedicated non-blocking task with a bounded queue (65,536 lines and 64 MiB per logger). <code>httpjet_log_access_dropped_lines_total</code> counts lines shed when the queue is full.</li>
+            <li>It opens and rotates without following symlinks (<code>O_NOFOLLOW</code>).</li>
+            <li>It rolls asynchronously at 50 MiB and prunes after 30 days (<code>HTTPJET_ACCESS_ROLLING_BYTES</code>, <code>HTTPJET_ACCESS_KEEP_DAYS</code>).</li>
+          </ul>
+          <p><code>HTTPJET_ACCESS_LOG_FORMAT=json</code> emits one object per line with a fixed field order:</p>
+          <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">access · json</span></div><pre><code>{"ts":"17/Sep/2026:11:02:09 +0000","client_ip":"203.0.113.9","remote_user":null,"method":"GET","uri":"/threads/hello.123/","protocol":"HTTP/2.0","status":200,"bytes":41211,"referer":null,"user_agent":"Mozilla/5.0 …","reqid":"3f9c2a7b81d04e55"}</code></pre></div>
+          <p>Unix-socket peers render the literal host <code>unix:</code>. Cache disposition is in the response header (<code>x-litespeed-cache</code>), not the log line; join on <code>reqid</code>.</p>
+        </div>
+        <div class="tabs__panel">
+          <p>The rolling <code>httpjet_error.log</code> (and captured backend stderr) is text by default. <code>HTTPJET_ERROR_LOG_FORMAT=json</code> switches to JSON events with <code>schema_version 1</code>. Each event has:</p>
+          <ul>
+            <li><code>timestamp_unix_ms</code></li>
+            <li><code>level</code></li>
+            <li>a nullable <code>target</code></li>
+            <li><code>message</code></li>
+            <li>a <code>fields</code> object that keeps tracing WARN/ERROR fields named rather than flattened</li>
+          </ul>
+          <p>JSON-only redaction replaces values of authorization/cookie/password/token/secret/key/credential-named fields. It also suppresses whole values that look like credential syntax or URL userinfo. This is a conservative heuristic, not a guarantee. Bounds: 32 fields, 1024-char values, 8192-char messages; inputs over 32 KiB become <code>[OVERSIZED]</code>. The stdout/journald tracing formatter (<code>RUST_LOG</code>) is unaffected.</p>
+        </div>
+        <div class="tabs__panel">
+          <p>Syslog is the standard way to send log lines to another program or machine. <code>HTTPJET_SYSLOG_TARGET</code> mirrors every rendered access line as an RFC 5424 (or 3164) datagram from the writer task. The request path is untouched, file logging is unaffected, and send failures are counted. The MSG part is the rendered line itself, so existing parsers keep working.</p>
+          <p>Targets: <code>udp://host:514</code>, bare <code>host:port</code>, or a unix-dgram path like <code>/run/systemd/journal/syslog</code>. Facility/severity/hostname/app-name knobs are on the <a href="cli.html#env">CLI page</a>.</p>
+        </div>
+        <div class="tabs__panel">
+          <p>A vhost's <code>&lt;logging&gt;</code> block with <code>useServer=0</code> and a <code>fileName</code> gives it its own access and error files. Rolling size and keep-days apply per file. <code>logHeaders</code> 7 means combined format plus the quoted <code>Host</code>. Log paths are boot-owned: they cannot be changed through the write API.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="request-id">Request ids</h2>
+      <p>Every request gets a 64-bit correlation id. It appears in the access, error and PHP-slow logs, so you can follow one request across them. A background stale-while-revalidate refresh inherits its parent's id. The id is a per-process seed mixed into a lock-free counter: no syscall, no RNG on the hot path.</p>
+      <p><code>--request-id-header</code> also echoes it as <code>X-Request-Id</code>, so a client or CDN can join a response to the server-side records. Off by default.</p>
+    </section>
+
+    <section>
+      <h2 id="telemetry">Telemetry TSV and the PHP slow log</h2>
+      <p>Both are tab-separated files (TSV) you can open in a spreadsheet or script.</p>
+      <div class="kv">
+        <dt><code>--telemetry-file logs/telemetry.tsv</code></dt><dd>Appends a cumulative snapshot row of the in-RAM aggregates every <code>--telemetry-flush-secs</code> (30): a time series retained across restarts. Counters reset when the process restarts, so calculate rates only within a single process lifetime. The <code>:9090</code> endpoint works without it.</dd>
+        <dt><code>--php-slow-log logs/php-slow.tsv</code></dt><dd>A TSV line for every LSAPI request whose render TTFB exceeds <code>--php-slow-threshold-ms</code> (50), plus a 1-in-128 sample of <em>all</em> PHP requests as the population baseline. It is a separate per-URL and request-class view of backend timings. Rolls at 64 MiB, gzip archives, 7-day prune.</dd>
+      </div>
+      <p>These files produced the 2026-08-30 sample on <a href="performance.html#attribution">Performance</a>: mean request 9.99 ms, including 8.96 ms of LSAPI time to first byte. That elapsed interval includes backend wait; it is not PHP CPU time.</p>
+    </section>
+
+    <section>
+      <h2 id="traces">Request traces</h2>
+      <p>OpenTelemetry traces and metrics are opt-in and need a build with <code>--features otel</code>. Setup, sampling, trust rules and bounds are on <a href="observability-otel#otel">OpenTelemetry</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="status-api">The read-only status API</h2>
+      <p><code>--admin-addr 127.0.0.1:9091</code> exposes <code>GET /v1/status</code>. It returns the generation, configuration fingerprint, listener names, vhost names, upstream peer health/active/selection counters and page-cache aggregates. It never returns paths, credentials or cached URLs. Full contract on <a href="admin-api.html#read">Admin API &amp; reload</a>.</p>
+    </section>
+
+    <section>
+      <h2 id="debugging">Debugging a request</h2>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">tracing filters</span></div><pre><code>RUST_LOG=debug,hj_rewrite=trace httpjet --root /abs/root serve --http-addr 127.0.0.1:8080 …
+<span class="t-c"># where to look: vhost resolution (hj-core router) → rewrite outcome (hj-rewrite eval) →
+#   cache lookup (httpjet lscache) → terminal (pipeline dispatch) → response (handler)</span></code></pre></div>
+      <p>Production units run <code>RUST_LOG=httpjet=info</code>; anything you must see in the journal should log at WARN or above.</p>
+    </section>

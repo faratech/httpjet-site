@@ -1,0 +1,62 @@
+    <h1>Advanced deployment</h1>
+    <p class="lede">Reference setups for operators who need them: systemd socket activation, a persistent PHP pool, and container deployment. For installation and day-to-day changes, see <a href="operations">Operations &amp; deployment</a>.</p>
+
+    <section>
+      <h2 id="systemd">Advanced systemd socket activation</h2>
+      <p>With socket activation, systemd owns the listening socket and hands it to the service. The public release includes a packaged static service and two source-based example units. They are starting points for a socket-activated deployment that you manage yourself.</p>
+      <!--diagram:systemd-units|<strong>Service options in the public release.</strong> The packaged service and source example serve static files. Attach a separately managed LSAPI pool when the site needs PHP.-->
+      <div class="tablewrap"><table>
+        <thead><tr><th>Public unit</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>packaging/services/systemd/httpjet.service</code></td><td>Portable installation under the <code>httpjet</code> account with a strict pre-start check and startup readiness notification.</td></tr>
+          <tr><td><code>packaging/systemd/httpjet-example.service</code></td><td>Source-build example with a dynamic account, strict validation and loopback HTTP.</td></tr>
+          <tr><td><code>packaging/systemd/httpjet-lsphp.service</code></td><td>Optional persistent PHP service with readiness notification and a root-run reload command.</td></tr>
+        </tbody></table></div>
+      <p>With socket activation that you configure, the socket unit can keep its listener while the web process restarts. Connections already accepted still belong to the old process, and drain under its shutdown policy. Validate listener counts, address families and restart behavior on a staging instance before you rely on this setup.</p>
+    </section>
+
+    <section>
+      <h2 id="php">Run a persistent PHP pool</h2>
+      <p>Static and proxy deployments need no PHP. For PHP over LSAPI (the LiteSpeed PHP protocol), run the pool as its own unit and point the web tier at it. The public example configures:</p>
+      <ul>
+        <li>the listener;</li>
+        <li>a root-only control socket;</li>
+        <li>a 16-byte generation file.</li>
+      </ul>
+      <p>To recycle opcache routinely, run <code>systemctl reload httpjet-lsphp.service</code>. It is synchronous and candidate-first.</p>
+      <p>Use the restart example below only with a socket unit that you manage and that owns the LSAPI listener. Set the path to your deployed socket. With the standalone example, restarting the pool interrupts its listener. Reference: <a href="lsapi.html#zero-downtime">LSAPI &amp; PHP</a>.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">replace the supervisor without closing the listener</span></div><pre><code>before=$(stat -Lc '%d:%i' /run/httpjet/lsphp.sock)
+systemctl daemon-reload
+systemctl restart httpjet-lsphp.service                 <span class="t-c"># the SERVICE only — never the .socket</span>
+test "$(stat -Lc '%d:%i' /run/httpjet/lsphp.sock)" = "$before"
+test "$(stat -Lc %s /run/httpjet/lsphp.generation)" = 16
+ss -xlnH | awk '$5 == "/run/httpjet/lsphp.sock" {print $4}'    <span class="t-c"># Compare Send-Q with the configured socket backlog</span></code></pre></div>
+    </section>
+
+    <section>
+      <h2 id="oci">Run httpjet in a container</h2>
+      <p>For a ready-to-run Docker image on Linux, or on Docker Desktop with WSL 2, follow the <a href="quickstart.html#docker">Docker quickstart</a>. It includes the seccomp profile that io_uring requires, and publishes HTTP on 8080 and HTTPS on 8443. (Seccomp is the kernel filter that limits which system calls a container may make.) Microsoft's separate <a href="quickstart.html#wslc">WSL Containers runtime</a> denied io_uring in the environment tested.</p>
+
+      <h3 id="oci-example">Hardened OCI example</h3>
+      <p><code>packaging/oci/</code> is an example to adapt, not a prescription.</p>
+      <dl class="kv">
+        <dt>The image</dt><dd>Runs as numeric UID/GID <code>10001:10001</code>, binds unprivileged ports and needs no capabilities.</dd>
+        <dt>The compose file</dt><dd>Adds a read-only root filesystem, drops every capability, sets <code>no-new-privileges</code>, and mounts a small <code>noexec,nosuid,nodev</code> <code>/tmp</code>.</dd>
+        <dt>The seccomp profile</dt><dd>Moby's (Docker's) default seccomp allowlist omits io_uring. <code>seccomp-httpjet.json</code> is the pinned Moby default plus only <code>io_uring_setup</code>, <code>io_uring_enter</code> and <code>io_uring_register</code>. ptrace and <code>process_vm_*</code> stay gated on <code>CAP_SYS_PTRACE</code>.</dd>
+      </dl>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Path</th><th>Access</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/run/httpjet-certs</code></td><td>read-only</td><td>TLS certificate + key (no key ships in the image; generate one for <code>example.test</code>).</td></tr>
+          <tr><td><code>/var/lib/httpjet</code></td><td>read-write</td><td>Page-cache files and the integrity key.</td></tr>
+          <tr><td><code>/etc/httpjet/litespeed/logs</code></td><td>read-write</td><td>Access/error logs.</td></tr>
+          <tr><td><code>/etc/httpjet/litespeed/{conf,example}</code></td><td>image read-only</td><td>LiteSpeed XML and static content.</td></tr>
+          <tr><td><code>/tmp</code></td><td>bounded tmpfs</td><td>Temporary runtime files.</td></tr>
+        </tbody></table></div>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label">build, run, smoke</span></div><pre><code>docker compose -f packaging/oci/compose.yaml up --build     <span class="t-c"># publishes 8080/tcp, 8443/tcp AND 8443/udp</span>
+docker run … --security-opt seccomp=/abs/path/seccomp-httpjet.json …   <span class="t-c"># a hand-written run must pass the profile explicitly</span>
+bash scripts/oci-smoke.sh                                    <span class="t-c"># read-only root, UID 10001, caps dropped, real HTTP/3 through the UDP port</span></code></pre></div>
+      <p>A seccomp denial is a startup/test failure. Do not work around it with <code>--privileged</code>, <code>--cap-add</code> or <code>seccomp=unconfined</code>. Narrow the runtime policy or pick a supported host.</p>
+      <p>Rootless engines may add memlock, UDP or io_uring restrictions of their own.</p>
+      <p>The image health check calls <code>/__hj_cache_ready</code>, so readiness means the cache boot scan finished, not that a user URL was warmed.</p>
+    </section>

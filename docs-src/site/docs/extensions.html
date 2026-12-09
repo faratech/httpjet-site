@@ -1,0 +1,92 @@
+    <h1>Extending httpjet</h1>
+    <p class="lede">Extend httpjet with linked Rust crates or connect a WAF sidecar for request inspection.</p>
+    <p>There are two ways to add your own behavior. You can compile Rust hooks into your own build of httpjet. Or you can run a separate inspection program (a "sidecar") that httpjet asks about each request. A WAF (web application firewall) is a rule engine that blocks malicious requests.</p>
+
+    <div class="tablewrap"><table>
+      <thead><tr><th>Need</th><th>Hooks</th><th>Sidecar</th></tr></thead>
+      <tbody>
+        <tr><td>Custom headers/policy</td><td>Yes. Rebuild + restart.</td><td>No. Inspection only.</td></tr>
+        <tr><td>Blocking rules</td><td>Yes, in Rust. In-process.</td><td>Yes. External engine.</td></tr>
+        <tr><td>Independent deploy</td><td>No. Linked build.</td><td>Yes. Call per request.</td></tr>
+        <tr><td>Untrusted code</td><td>No. Trusted only.</td><td>Outside process. Bounded document.</td></tr>
+      </tbody></table></div>
+
+    <p>Rust offers no stable trait-object ABI across shared libraries. Native modules would share allocator, signals and threads anyway. No workload needs untrusted in-process code, and no WASM runtime ships. Route untrusted inspection through the sidecar. A future design for untrusted code must first define capabilities, memory, fuel, deadlines, cancellation, body access, state, network access, versioning and fail semantics.</p>
+
+    <section>
+      <h2 id="registry">Compile-time extensions</h2>
+      <p>Use this when you want custom headers or request policy and can rebuild httpjet. Assemble <code>hj-extension::ExtensionRegistry</code> at <code>crates/httpjet/src/extensions.rs</code>. The shipped binary registers nothing, so the facility stays inert until you build your own. The contract is source-level, over frozen <code>hj-core</code> types. There is no stable native ABI.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>extensions.rs</b> · registration</span></div><pre><code><span class="t-k">pub</span>(<span class="t-k">crate</span>) <span class="t-k">fn</span> compiled_registry() -&gt; hj_extension::ExtensionRegistry {
+    <span class="t-k">let mut</span> registry = hj_extension::ExtensionRegistry::new();
+    registry.register_pre_handler(<span class="t-s">"company.request-policy"</span>, company_policy::hook()).expect(<span class="t-s">"unique"</span>);
+    registry.register_response_transform(<span class="t-s">"company.headers"</span>, company_headers::transform()).expect(<span class="t-s">"unique"</span>);
+    registry
+}</code></pre></div>
+      <p>Registration rules:</p>
+      <ul>
+        <li>Registration order is execution order.</li>
+        <li>Names must be unique, 1–64 bytes, made of lowercase ASCII, digits, <code>.</code>, <code>-</code> and <code>_</code>.</li>
+        <li>Each name is logged once at boot.</li>
+        <li>Changes need a rebuild and a restart. SIGHUP (the reload signal) carries the registry forward.</li>
+        <li>Settings belong to your crate. No XML reinterpretation. No runtime loader.</li>
+      </ul>
+      <!--diagram:extension-hooks|<strong>Where hooks run.</strong> Pre-handlers run after trust and access resolution but before everything that could serve a byte; response transforms run after dispatch (and after page-cache storage) but before httpjet's own transforms, so an extension changes egress, not the canonical cached object, and is re-applied on hits.-->
+      <h3 id="pre">Pre-handler contract</h3>
+      <p>A pre-handler runs before the request is served and can answer it directly. <code>PreHandler</code> gets an immutable <code>ReqCtx</code> plus a <code>RequestView</code>. The view exposes method, URI and headers only. It has no body and no mutable parts. A pre-handler returns one of three results:</p>
+      <dl class="kv">
+        <dt><code>Continue</code></dt><dd>Run the next hook, then dispatch.</dd>
+        <dt><code>Respond(response)</code></dt><dd>Skip dispatch. Transforms, metrics and logging still run.</dd>
+        <dt><code>Err(HandlerError)</code></dt><dd>Fail closed and log the failure.</dd>
+      </dl>
+      <p>A pre-handler never sees reserved routes (ACME, cache endpoints) or earlier rejections.</p>
+      <p><strong>Any pre-handler disables the fast path.</strong> The memo/cache/static fast path cannot run async hooks. Response-only extensions keep it.</p>
+      <h3 id="transform">Response-transform contract</h3>
+      <p>A response transform edits the response on its way out.</p>
+      <ul>
+        <li><code>ResponseTransform</code>s run in order, on full-pipeline and on-core responses.</li>
+        <li>They run before the host transforms: promotion, expires, sub_filter, compression, redirect guard and Alt-Svc. They see the origin form, before compression.</li>
+        <li>They cannot bypass the final header policy.</li>
+        <li>They have no error return, so keep the work bounded. Fail setup at registration instead.</li>
+      </ul>
+      <div class="callout gotcha"><div class="ico">!</div><div class="body"><span class="tag">In-process means full authority</span><p>Extension code runs with httpjet's memory and filesystem authority. A panic, deadlock, unbounded allocation or blocking call affects the server. Only trusted, reviewed crates belong in the registry.</p></div></div>
+    </section>
+
+    <section>
+      <h2 id="waf">WAF sidecar</h2>
+      <p>Use this when you want a rules engine to inspect requests, or need to deploy inspection separately from httpjet. httpjet embeds no rules engine. The ignored <code>lsrecaptcha</code> and <code>censorshipControl</code> stay inactive. Enable <code>--waf-sidecar-addr</code> for loopback inspection instead. Two transports are available:</p>
+      <ul>
+        <li>A Unix socket (<code>unix:/path</code>). httpjet checks the peer UID via <code>SO_PEERCRED</code> against <code>--waf-sidecar-uid</code>.</li>
+        <li>Loopback TCP (<code>ip:port</code>).</li>
+      </ul>
+      <p>This fits Coraza/OWASP CRS adapters. httpjet claims no CRS compatibility. The adapter owns the translation to the engine.</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>serve</b> · sidecar flags</span></div><pre><code>--waf-sidecar-addr unix:/run/waf/inspect.sock   <span class="t-c"># or loopback 127.0.0.1:19090; absent = seam inert</span>
+--waf-sidecar-uid 0                   <span class="t-c"># uid a unix: sidecar must run as (default: root or serving uid)</span>
+--waf-sidecar-path /inspect           <span class="t-c"># absolute, no control characters</span>
+--waf-timeout-ms 100                  <span class="t-c"># total deadline: admission + allowance + connect + write + parse (≤ 30 s)</span>
+--waf-body-max 65536                  <span class="t-c"># bodies at or below this are sent as body_hex (≤ 1 MiB)</span>
+--waf-concurrency 128                 <span class="t-c"># ≤ 4096</span>
+--waf-fail-open                       <span class="t-c"># weaker policy: continue on sidecar failure (every bypass is logged; 403 still blocks)</span></code></pre></div>
+      <!--diagram:waf-sidecar|<strong>Inspection before dispatch.</strong> Inspection runs after URI decoding/normalization and body-limit enforcement but before rewrite, cache lookup and any backend — background cache refreshes go through the same dispatch and are inspected too. A parsed 403 always blocks. A 204 allows the request only when it has valid, bodyless framing.-->
+      <h3>Document</h3>
+      <p>httpjet sends the sidecar a document with <code>version: 1</code>, method, normalized path, query, vhost, client IP, protocol, TLS state and all headers. Headers and body use lowercase hex. Hex stays lossless and injection-safe. Adapters reject unsupported versions.</p>
+      <h3>Bodies</h3>
+      <p>A body of up to <code>--waf-body-max</code> is sent as <code>body_hex</code> and restored byte-identically. A larger body is sent as <code>body_omitted: true</code>, and the sidecar decides explicitly what to do. The global request limit stays authoritative.</p>
+      <h3>Limits</h3>
+      <p>A concurrency cap plus a shared 64 MiB serialization budget apply. Each inspection reserves a byte-weighted allowance before copying. Waiting counts inside the deadline and follows the fail policy. Stalled calls cannot multiply heap use.</p>
+      <h3>Transport</h3>
+      <p>Each inspection uses a fresh HTTP/1.1 connection and accepts a response head of up to 4 KiB. How httpjet reads the sidecar's answer:</p>
+      <ul>
+        <li>A parsed 403 blocks regardless of its body framing.</li>
+        <li>A 204 requires no Transfer-Encoding. It may omit Content-Length or supply one zero value.</li>
+        <li>Invalid allow responses and other statuses follow the configured failure policy.</li>
+      </ul>
+      <p>To check the behavior, run these tests:</p>
+      <div class="codeframe"><div class="codeframe__bar"><span class="codeframe__dot"></span><span class="codeframe__label"><b>tests</b></span></div><pre><code>cargo test -p httpjet --bin httpjet pipeline::e2e::waf_runs_before_static_cache_and_can_block_a_previously_allowed_path
+cargo test -p httpjet --bin httpjet pipeline::e2e::waf_sidecar_failure_policy_is_closed_unless_explicitly_opened
+cargo test -p hj-extension</code></pre></div>
+    </section>
+
+    <section>
+      <h2 id="why">Why there is no dynamic or sandboxed plugin ABI</h2>
+      <p>Linked extensions share the server’s process and authority. Use a separate process for inspection code that needs isolation. <a href="#waf">WAF sidecar</a>.</p>
+    </section>

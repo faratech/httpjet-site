@@ -1,0 +1,39 @@
+<!--meta {"slug": "showcase", "title": "httpjet in production: sites that run it", "desc": "WindowsForum.com, MoonTimeNow.com and ThisDayInHistory.ai run on httpjet. What is public about how they use it, and how to tell us about your site."}-->
+<section class="phero">
+  <div class="container">
+    <div class="eyebrow">Showcase</div>
+    <h1 class="title">Sites that run httpjet</h1>
+    <p class="lede">These three public sites run on httpjet today.</p>
+  </div>
+</section>
+
+<section class="proof" aria-label="In production">
+  <div class="container">
+    <span class="lbl">In production on</span>
+    {{sites}}
+  </div>
+</section>
+
+<section class="section" style="padding-top:48px">
+  <div class="container">
+    <div class="box">
+      <h2>What we can tell you about them</h2>
+      <ul>
+        <li>httpjet replaced LiteSpeed on all three.</li>
+        <li>All three sit behind Cloudflare.</li>
+        <li>WindowsForum.com runs on an x86_64 server. MoonTimeNow.com and ThisDayInHistory.ai run on ARM64. These are the two common kinds of server processor.</li>
+        <li>The page cache is switched on, including its file tier, which keeps saved pages in memory-backed files.</li>
+        <li>PHP runs as its own always-on pool, so the web server can restart without stopping PHP.</li>
+        <li>The version and settings can differ from one site to another.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:96px">
+  <div class="container">
+    <h2 class="h2big">Running httpjet? Tell us</h2>
+    <p class="lede">If httpjet serves a public site of yours, open an issue on GitHub with the address and a line about the site.</p>
+    <p style="margin-top:20px"><a class="btn-grad" href="{{facts.repo}}/issues">Open an issue on GitHub ↗</a></p>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Launch gate for a built bundle: nothing that works on the live site may break.
 
-  python3 docs-src/site/check_site.py .wrangler/site [--old .wrangler/dist] [--production]
+  python3 docs-src/site/check_site.py .wrangler/site [--old BUNDLE ...] [--production]
 
 1. Every URL in the old bundle's sitemap, and every page#heading in its search index, must
    still answer: as a file, through _redirects, or through the moved-section map in site.min.js.
@@ -12,7 +12,7 @@ Exit status 1 on any failure.
 import argparse, html, json, os, re, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument('out'); ap.add_argument('--old'); ap.add_argument('--production', action='store_true')
+ap.add_argument('out'); ap.add_argument('--old', action='append', default=[], help='an earlier bundle whose URLs and deep links must survive; repeatable'); ap.add_argument('--production', action='store_true')
 a = ap.parse_args()
 OUT, SITE, bad = os.path.abspath(a.out), 'https://httpjet.net', []
 rd = {}
@@ -55,8 +55,7 @@ def has_anchor(path, frag):
     return False
 
 
-if a.old:
-    old = os.path.abspath(a.old)
+for old in map(os.path.abspath, a.old):
     for u in re.findall(r'<loc>([^<]+)</loc>', open(os.path.join(old, 'sitemap.xml'), encoding='utf-8').read()):
         if not resolve(u.replace(SITE, '') or '/'):
             bad.append(f'old sitemap URL is gone: {u}')
@@ -66,7 +65,7 @@ if a.old:
                                      os.path.join(old, 'docs', 'assets', 'search-index.min.js')], check=True, capture_output=True, text=True).stdout)
     n = 0
     for pg in idx:
-        path = '/docs/' + ('' if pg['url'] in ('./', 'index') else pg['url'])
+        path = pg['url'] if pg['url'].startswith('/') else '/docs/' + ('' if pg['url'] in ('./', 'index') else pg['url'])
         for h in pg.get('headings', []):
             n += 1
             if not has_anchor(path, h['id']):
