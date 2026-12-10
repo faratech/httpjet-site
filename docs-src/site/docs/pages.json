@@ -41,20 +41,17 @@
  },
  "configuration-reference": {
   "title": "Configuration directives",
-  "desc": "Every supported LiteSpeed XML directive: server, security, listeners, external processors, virtual hosts and contexts.",
+  "desc": "Supported LiteSpeed XML directives at the server level: server, security and listeners.",
   "parent": "configuration",
   "kind": "table",
   "from": "configuration",
   "sections": [
    "server",
    "security",
-   "listeners",
-   "extprocessor",
-   "vhosts",
-   "contexts"
+   "listeners"
   ],
-  "lede": "Every LiteSpeed XML directive httpjet reads, by where it lives in the tree. Type to search all six tables at once; each table shows its first rows until you open it.",
-  "stub": "The full list of directives httpjet reads from the LiteSpeed XML tree, one table per level.",
+  "lede": "The LiteSpeed XML directives httpjet reads at the server level. Type to search all three tables at once; each table shows its first rows until you open it. Virtual host directives are on <a href=\"configuration-vhosts\">their own page</a>.",
+  "stub": "The directives httpjet reads from the LiteSpeed XML tree at the server level, one table per group.",
   "parent_title": "Configuration",
   "filter": "filter directives… (e.g. gzip, vhost, timeout)"
  },
@@ -228,6 +225,200 @@
   "from": "certificates-acme",
   "sections": [
    "ocsp"
+  ],
+  "kind": "reference"
+ },
+ "configuration-vhosts": {
+  "title": "Virtual host directives",
+  "desc": "Supported LiteSpeed XML directives for external processors, virtual hosts and contexts.",
+  "parent": "configuration",
+  "kind": "table",
+  "from": "configuration",
+  "sections": [
+   "extprocessor",
+   "vhosts",
+   "contexts"
+  ],
+  "lede": "The LiteSpeed XML directives httpjet reads for external processors, virtual hosts and contexts. Type to search all three tables at once. Server-level directives are on <a href=\"configuration-reference\">Configuration directives</a>.",
+  "stub": "The directives httpjet reads for external processors, virtual hosts and contexts.",
+  "filter": "filter directives… (e.g. gzip, vhost, timeout)"
+ },
+ "migration-cutover": {
+  "title": "Prove, switch and record",
+  "desc": "Steps 5 to 9 of the move from LiteSpeed: prove parity, turn on caching, cut over, and keep the acceptance record.",
+  "parent": "migration",
+  "from": "migration",
+  "sections": [
+   "prove",
+   "cache",
+   "cutover",
+   "reload",
+   "record"
+  ],
+  "kind": "reference"
+ },
+ "gateways-fastcgi": {
+  "title": "FastCGI and CGI",
+  "desc": "Run applications over FastCGI, and what httpjet does with CGI and uWSGI.",
+  "parent": "gateways",
+  "from": "gateways",
+  "sections": [
+   "fastcgi",
+   "cgi"
+  ],
+  "kind": "reference"
+ },
+ "protocols-frontdoors": {
+  "title": "Load balancers and Unix sockets",
+  "desc": "Run httpjet behind a load balancer with the PROXY protocol, or listen on a Unix socket.",
+  "parent": "protocols",
+  "from": "protocols",
+  "sections": [
+   "frontdoors"
+  ],
+  "kind": "reference"
+ },
+ "conformance-testing": {
+  "title": "Tests, CI and fuzzing",
+  "desc": "The test layers, the continuous-integration runs and the fuzz targets.",
+  "parent": "conformance",
+  "from": "conformance",
+  "sections": [
+   "testing",
+   "ci",
+   "fuzz"
+  ],
+  "kind": "reference"
+ },
+ "capabilities-bounds": {
+  "title": "Build features and limits",
+  "desc": "Optional build features and the fixed operational limits.",
+  "parent": "capabilities",
+  "from": "capabilities",
+  "sections": [
+   "features",
+   "bounds"
+  ],
+  "kind": "reference"
+ },
+ "operations-reload": {
+  "title": "Reloads, monitoring and releases",
+  "desc": "What a reload changes, what to monitor, and how releases are made.",
+  "parent": "operations",
+  "from": "operations",
+  "sections": [
+   "reload",
+   "observability",
+   "release"
+  ],
+  "kind": "reference"
+ },
+ "quickstart-other": {
+  "title": "Docker and httpjet.toml",
+  "desc": "Start httpjet from a short httpjet.toml file, with Docker Compose, or under WSL.",
+  "parent": "quickstart",
+  "from": "quickstart",
+  "sections": [
+   "toml-quickstart",
+   "docker",
+   "wslc"
+  ],
+  "kind": "reference"
+ },
+ "rewrite-memo": {
+  "title": "Rewrite caches",
+  "desc": "The caches that let httpjet skip repeat rewrite work, with an interactive .htaccess inspector.",
+  "parent": "rewrite",
+  "from": "rewrite-internals",
+  "sections": [
+   "memo",
+   "outcome-cache"
+  ],
+  "kind": "reference"
+ },
+ "page-cache-microcache": {
+  "title": "Microcache and capsules",
+  "desc": "Short-lived caching of dynamic responses and how cached responses are packaged.",
+  "parent": "page-cache",
+  "from": "page-cache-internals",
+  "sections": [
+   "microcache",
+   "capsules"
+  ],
+  "kind": "reference"
+ },
+ "docs-status": {
+  "title": "Project status",
+  "desc": "Where the project stands: version, platforms, what is supported, and headline numbers.",
+  "parent": "index",
+  "from": "index",
+  "sections": [
+   "status",
+   "numbers"
+  ],
+  "kind": "reference"
+ },
+ "rewrite-directives": {
+  "title": "Supported .htaccess directives",
+  "desc": "Which .htaccess directives httpjet supports, partly supports or ignores, in one filterable table.",
+  "parent": "rewrite",
+  "from": "rewrite",
+  "sections": [
+   "directives",
+   "context-overrides"
+  ],
+  "kind": "table"
+ },
+ "compression-request": {
+  "title": "Request decompression",
+  "desc": "How httpjet decodes compressed request bodies, and the limits that apply.",
+  "parent": "compression",
+  "from": "compression",
+  "sections": [
+   "request",
+   "decode-safety"
+  ],
+  "kind": "reference"
+ },
+ "protocols-optional": {
+  "title": "Optional protocol features",
+  "desc": "Protocol features added in v0.3.x that are off until you turn them on.",
+  "parent": "protocols",
+  "from": "protocols",
+  "sections": [
+   "modern-protocols"
+  ],
+  "kind": "reference"
+ },
+ "gateways-streaming": {
+  "title": "Streaming and WebSocket",
+  "desc": "Timeouts and streaming for proxied responses, and WebSocket upgrades.",
+  "parent": "gateways",
+  "from": "gateways",
+  "sections": [
+   "streaming",
+   "websocket"
+  ],
+  "kind": "reference"
+ },
+ "build-php": {
+  "title": "PHP and troubleshooting a source build",
+  "desc": "Add PHP to a source build, and fix the common build and start-up problems.",
+  "parent": "quickstart",
+  "from": "build-from-source",
+  "sections": [
+   "php",
+   "source-troubleshooting"
+  ],
+  "kind": "reference"
+ },
+ "configuration-toml": {
+  "title": "httpjet.toml",
+  "desc": "Configure httpjet from a short httpjet.toml file when you are not using a LiteSpeed configuration tree.",
+  "parent": "configuration",
+  "from": "configuration",
+  "sections": [
+   "toml"
   ],
   "kind": "reference"
  }

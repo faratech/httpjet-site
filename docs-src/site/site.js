@@ -51,16 +51,19 @@
     b.addEventListener('click', () => { pre.classList.remove('clip'); b.remove(); });
     (pre.closest('.codeframe') || pre).after(b);
   });
-  /* Tall diagrams start clipped too: on most pages they were more than half the page's length. */
-  document.querySelectorAll('body.docs .content figure.diagram').forEach(fig => {
+  /* Tall diagrams and charts start clipped too. Charts are drawn by a later script, so measure after load. */
+  const clipTall = () => document.querySelectorAll('body.docs .content figure.diagram:not(.clip), body.docs .content .chart:not(.clip)').forEach(fig => {
     const hash = location.hash.slice(1);
-    if (fig.offsetHeight < 480 || (hash && (fig.id === hash || fig.querySelector('#' + CSS.escape(hash))))) return;
+    if (fig.dataset.seen || fig.offsetHeight < (fig.matches('.chart') ? 640 : 480) || (hash && (fig.id === hash || fig.querySelector('#' + CSS.escape(hash))))) return;
+    fig.dataset.seen = '1';
     fig.classList.add('clip');
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'showrows'; b.textContent = 'Show full diagram';
+    b.type = 'button'; b.className = 'showrows'; b.textContent = fig.matches('.chart') ? 'Show full chart' : 'Show full diagram';
     b.addEventListener('click', () => { fig.classList.remove('clip'); b.remove(); });
     fig.after(b);
   });
+  clipTall();
+  addEventListener('load', () => setTimeout(clipTall, 60), { once: true });
   /* A long page opens on its first two sections; the rest show their heading until asked for.
      Deep links, in-page links, the browser's find-in-page and the filter boxes open what they need.
      A page that is one section (a release's results) folds at its h3 headings instead. */
@@ -81,7 +84,34 @@
         return [g, h];
       });
     }
-    if (content && units.length >= 2 && content.offsetHeight > 3600) {
+    if (content && byH3 && content.offsetHeight > 2700) {
+      /* a release's results: one group of tables and charts at a time, picked from a row of buttons */
+      const bar = document.createElement('div');
+      bar.className = 'grptabs';
+      const show = i => units.forEach(([g], k) => {
+        if (k === i) { g.removeAttribute('hidden'); clipTall(); } else g.setAttribute('hidden', 'until-found');
+        bar.children[k].setAttribute('aria-pressed', k === i ? 'true' : 'false');
+      });
+      units.forEach(([g, h], i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = h.textContent.split(' (')[0].trim().slice(0, 56);
+        b.addEventListener('click', () => show(i));
+        bar.appendChild(b);
+        g.addEventListener('beforematch', () => show(i));
+      });
+      units[0][0].before(bar);
+      const at = id => { const el = id && document.getElementById(id); return el ? units.findIndex(([g]) => g.contains(el)) : -1; };
+      const first = at(decodeURIComponent(location.hash.slice(1)));
+      show(first < 0 ? 0 : first);
+      const jump = id => { const i = at(id); if (i >= 0) show(i); return i >= 0; };
+      addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (jump(id)) document.getElementById(id).scrollIntoView(); });
+      document.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('a[href*="#"]');
+        if (a && a.pathname === location.pathname) jump(decodeURIComponent(a.hash.slice(1)));
+      }, true);
+      addEventListener('beforeprint', () => units.forEach(([g]) => g.removeAttribute('hidden')));
+    } else if (content && units.length >= 2 && content.offsetHeight > 3600) {
       const shut = [];
       let all = null;
       const open = s => {
@@ -91,6 +121,7 @@
         s.classList.remove('shut');
         s.querySelector(':scope > .secbody').removeAttribute('hidden');
         s.querySelector(':scope > .sec-toggle').setAttribute('aria-expanded', 'true');
+        clipTall();
         if (!shut.length && all) all.remove();
       };
       const openFor = id => { const el = id && document.getElementById(id); const s = el && el.closest('.shut'); if (s) open(s); return el; };
@@ -228,6 +259,12 @@
       input.addEventListener('input', all, { once: true });
     }
   });
+  /* a link to a folded section (#s3 on the original benchmark report) opens it */
+  {
+    const openTarget = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.matches('details')) { d.open = true; d.scrollIntoView(); } };
+    openTarget();
+    addEventListener('hashchange', openTarget);
+  }
   document.addEventListener('click', e => {
     const m = document.querySelector('details.menu[open]');
     if (m && !m.contains(e.target)) m.open = false;

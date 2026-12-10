@@ -384,12 +384,17 @@ def build_benchmarks(ctx, out):
     npath = os.path.join(SRC, 'bench_notes.json')
     notes = json.loads(read(npath)) if os.path.exists(npath) else {'sections': {}}
 
+    originals = []          # (anchor, title, html): the suite's own text, shown whole on /benchmarks/original/
+
     def block(title, inner, is_open):
         n = next((v for k, v in notes.get('sections', {}).items() if title.startswith(k)), None)
+        anchor = 's' + str(len(originals) + 1)
+        originals.append((anchor, title, inner))
         if not n:
-            return f'<details class="bm-sec"{" open" if is_open else ""}><summary><h3>{title}</h3></summary><div>{inner}</div></details>'
+            return f'<a class="card bm-raw" href="/benchmarks/original/#{anchor}"><h3>{title}</h3><div class="go">Read this section →</div></a>'
         return (f'<div class="bm-sum"><h3>{E(n["title"])}</h3><p>{E(n["summary"])}</p>'
-                f'<details{" open" if is_open else ""}><summary>Original report section: {title}</summary><div>{inner}</div></details></div>')
+                f'<p class="bm-orig"><a href="/benchmarks/original/#{anchor}">Original report section: {title} →</a></p></div>')
+
     for h, p in secs:
         title, inner = h.group(1), fix(p[h.end():])
         if title.startswith('Raw data'):
@@ -413,13 +418,13 @@ def build_benchmarks(ctx, out):
             f'<details class="bm-sec" open><summary><h3>Files from the newest run ({nice(newest)})</h3></summary><div><ul class="bm-files">{li(latest)}</ul></div></details>',
             f'<details class="bm-sec"><summary><h3>All {len(files)} CSV files, newest first</h3></summary><div><ul class="bm-files">{li(files)}</ul></div></details>',
             '\n'.join(cur),
-            ('<div class="bm-sum"><h3>' + E(notes['method']['title']) + '</h3><p>' + E(notes['method']['summary']) + '</p><details><summary>Original method note</summary><div>' + fix(parts[0]) + '</div></details></div>')
+            ('<div class="bm-sum"><h3>' + E(notes['method']['title']) + '</h3><p>' + E(notes['method']['summary']) + '</p><p class="bm-orig"><a href="/benchmarks/original/#method">Original method note →</a></p></div>')
             if notes.get('method') else '<details class="bm-sec"><summary><h3>How these runs are made</h3></summary><div>' + fix(parts[0]) + '</div></details>']
     if hist:
         body += ['<h2 class="h2big bm-h">Write-ups from early development</h2>',
                  '<p class="bm-old">These sections were written in mid-2026, while httpjet was being built, and are kept for the record. '
                  'Their numbers describe builds from that time, not the current release. Current results: <a href="/performance/">Performance</a>.</p>',
-                 '\n'.join(hist)]
+                 '<div class="bm-2col">' + '\n'.join(hist) + '</div>']
     p = ctx.partials('performance')
 
     def page(path, title, desc, main):
@@ -436,8 +441,16 @@ def build_benchmarks(ctx, out):
                'Type to narrow the rows, for example <code>h2 64k</code> or <code>nginx</code>.</p>'
                '<div class="filterbar bm-filter"><input type="search" data-rowfilter placeholder="filter rows… (e.g. httpjet h3)" aria-label="Filter rows"><span class="count"></span></div>'
                '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">' + raw + '</div></section>')
+    orig = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Original report</div>'
+            '<h1 class="title">The benchmark report as written</h1><p class="lede">The benchmark suite\'s own text, charts and tables, unchanged. '
+            'Most of it was written in mid-2026 and describes builds from that time. For a short summary of each section, see <a href="/benchmarks/">Benchmarks</a>; for current results, <a href="/performance/">Performance</a>.</p>'
+            '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">'
+            + '<details class="bm-sec" id="method"><summary><h2>Method</h2></summary><div>' + fix(parts[0]) + '</div></details>'
+            + ''.join(f'<details class="bm-sec" id="{a}"><summary><h2>{t}</h2></summary><div>{h}</div></details>' for a, t, h in originals)
+            + '</div></section>')
+    page('/benchmarks/original/', 'httpjet benchmarks: the original report', 'The httpjet benchmark suite report as written: method, charts, CPU profiles and findings from mid-2026 builds.', orig)
     page('/benchmarks/raw/', 'httpjet benchmarks: every measured cell', 'Every measured cell of the httpjet loopback benchmark suite in one filterable table.', rawpage)
-    return ['/benchmarks/raw/']
+    return ['/benchmarks/raw/', '/benchmarks/original/']
 
 
 # ---------- /changelog/ (site/changelog.json: GitHub release tags + summaries of the commit messages) ----------
@@ -457,7 +470,7 @@ def changelog_body(out_perf):
     return ('<section class="phero">\n  <div class="container">\n    <div class="eyebrow">Changelog</div>\n    <h1 class="title">Every httpjet release</h1>\n'
             '    <p class="lede">Each published release, newest first, with what its commit messages say changed. Speed changes are measured separately: see <a href="/performance/releases/">results by release</a>.</p>\n'
             '  </div>\n</section>\n<section class="section" style="padding-top:24px;padding-bottom:96px">\n  <div class="container cl">\n' + '\n'.join(items[:8])
-            + (f'\n<details class="cl-more"><summary>Earlier releases ({len(items) - 8})</summary>\n' + '\n'.join(items[8:]) + '\n</details>' if len(items) > 8 else '')
+            + (f'\n<details class="cl-more"><summary>Earlier releases ({len(items) - 8})</summary>\n<div class="cl-grid">\n' + '\n'.join(items[8:]) + '\n</div>\n</details>' if len(items) > 8 else '')
             + '\n    <p class="legend">Dates are release dates. Each entry covers its rebuilds (tags such as v0.3.3-2) as well.</p>\n  </div>\n</section>')
 
 
@@ -959,7 +972,7 @@ def main():
         for page in {fam} | set(ids.values()):
             moved = {i: '/docs/' + s for i, s in ids.items() if s != page}
             if moved:
-                client_map['/docs/' + page] = moved
+                client_map['/docs/' + ('' if page == 'index' else page)] = moved
 
     idx_js = read(os.path.join(a.out, 'docs', 'assets', 'search-index.min.js'))
     site_js = (f'window.__hjIndexVer="{vers(idx_js)}";window.__hjAnchors=' + json.dumps(client_map, separators=(',', ':')) + ';\n' + js + '\n')

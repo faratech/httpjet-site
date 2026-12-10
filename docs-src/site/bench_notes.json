@@ -2,7 +2,7 @@
  "_comment": "Plain-language summaries shown above each section of /benchmarks/. Keys are the start of the section's <h2> text in benchmarks/index.html; a section with no key gets no summary. Every statement must come from that section's own text.",
  "method": {
   "title": "How these runs are made",
-  "summary": "All traffic is loopback-only (127.0.0.1), so no Cloudflare and no internet traffic is involved. The ab tool drives HTTP/1.1 and h2load drives HTTP/2. The \"light\" test site has almost no rewrite rules, the \"heavy\" one runs the production ~130-rule .htaccess front controller, and PHP goes through httpjet's native LSAPI to an isolated lsphp pool."
+  "summary": "All traffic is loopback-only (127.0.0.1), with no Cloudflare and no egress. The ab tool drives HTTP/1.1 and h2load drives HTTP/2. The \"light\" test site has almost no rewrite rules, the \"heavy\" one runs the production ~130-rule .htaccess front controller, and PHP goes through httpjet's native LSAPI to an isolated lsphp pool."
  },
  "sections": {
   "Origin full-page cache": {
@@ -11,7 +11,7 @@
   },
   "Codegen tier": {
    "title": "Compiler settings and a faster build",
-   "summary": "This section covers build settings: native CPU targeting, the mimalloc memory allocator, and PGO (a way of compiling that uses a recorded run to optimise the program). In a same-session A/B test on loopback, the heavy .htaccess site gained +11.8% (about 75k to 84k RPS) and the light site +5.2%."
+   "summary": "This section covers build settings: native CPU targeting, the mimalloc memory allocator, and PGO (a way of compiling that uses a recorded run to optimise the program). In a same-session A/B test on loopback with production live, the heavy .htaccess site gained +11.8% (about 75k to 84k RPS) and the light site +5.2%."
   },
   "Concurrency fix": {
    "title": "Fix for slow concurrent requests (2026-06-07)",
@@ -27,11 +27,11 @@
   },
   "Key findings": {
    "title": "Main results in brief",
-   "summary": "The page cache is the headline: a cacheable guest pageview goes from a full PHP render to a memory serve, p50 2 ms. Build settings gave heavy .htaccess +11.8% and light +5.2%. In the then-current build httpjet led LiteSpeed on most raw-serving tests, except the heavy .htaccess HTTP/2 rewrite (about 161k vs 207k)."
+   "summary": "The page cache is the headline: a cacheable guest pageview goes from a full PHP render to a memory serve, p50 2 ms. Build settings gave heavy .htaccess +11.8% and light +5.2%. The 06-07 build led a 06-01 LiteSpeed run on most raw-serving tests, except the heavy .htaccess HTTP/2 rewrite (about 161k vs 207k)."
   },
   "Recent optimizations": {
    "title": "Six speed changes shipped on 2026-06-07",
-   "summary": "Six changes were deployed to both production nodes at the time, the main one being the concurrent-request fix above. Others include spreading one busy HTTP/2 connection across cores (52.5k to 116k RPS on one connection with 64 streams) and a 1 s memo for static file lookups (+11% heavy-rewrite, +12% static serving throughput)."
+   "summary": "Six changes were deployed to both production nodes at the time, the main one being the concurrent-request fix above. Others include spreading one busy HTTP/2 connection across cores (52.5k to 116k RPS on one connection with 64 streams of heavy rewrite) and a 1 s memo for static file lookups (+11% heavy-rewrite, +12% static serving throughput)."
   },
   "Optimization opportunities": {
    "title": "What the profiling says to work on next",
