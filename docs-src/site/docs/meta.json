@@ -1,0 +1,23 @@
+{
+ "_comment": "Search-result descriptions for docs pages (50-160 characters). They replace the short menu blurbs from build.py NAV in the page's meta description, search index and .md copy.",
+ "index": "httpjet documentation: what the server is, how to install it, and where to find each guide and reference page.",
+ "quickstart": "Install httpjet on a Linux server with two commands, see its welcome page, and put your own site in place.",
+ "migration": "Move an existing LiteSpeed or OpenLiteSpeed site to httpjet step by step, testing beside your current server first.",
+ "capabilities": "What httpjet supports, what is optional or partial, and what it deliberately leaves out, feature by feature.",
+ "certificates": "Set up TLS certificates in httpjet: certificate files, client verification and session resumption.",
+ "security": "Control who can reach your sites: how httpjet identifies the client and applies IP allow and deny rules.",
+ "operations": "Install, change configuration safely, deploy a new binary and roll back, for a production httpjet server.",
+ "observability": "See what httpjet is doing: Prometheus metrics, access and error logs, request ids and the status API.",
+ "admin-api": "Check a running httpjet server's status and reload its configuration safely with SIGHUP or the local API.",
+ "architecture": "How httpjet is put together: the crates in the workspace, how they depend on each other, and where code lives.",
+ "protocols": "How httpjet chooses between HTTP/1.1, HTTP/2 and HTTP/3 for a connection, and what HTTP/3 needs to work.",
+ "rewrite": "How httpjet reads .htaccess files and rewrite rules: the order of steps, front controllers and SetEnvIf.",
+ "page-cache": "Turn on httpjet's page cache so visitors get stored pages without waiting for PHP, and clear it when content changes.",
+ "page-cache-internals": "How the page cache decides what to serve: how pages opt in, and how cache generations work.",
+ "lsapi": "How httpjet runs PHP through lsphp over LSAPI: the two ways to run the PHP pool, limits and the jail.",
+ "gateways": "Send requests from httpjet to other servers: reverse proxy and upstream groups, with checks to run.",
+ "compression": "How httpjet compresses responses with gzip, brotli and zstd, serves precompressed files, and works with the cache.",
+ "extensions": "Add trusted code to httpjet at build time: the extension registry, pre-handlers and response transforms.",
+ "configuration": "How httpjet is configured: the LiteSpeed XML tree it reads, checking a configuration, and where each setting lives.",
+ "cli": "The httpjet command line: its commands and what each one is for, with links to every flag and environment variable."
+}

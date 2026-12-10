@@ -301,3 +301,5 @@ body.docs .chart+.showrows{margin-top:8px;display:block}
 .bm-sec{scroll-margin-top:90px}
 .cl-item ul{line-height:1.55}
 @media (min-width:1000px){.bm-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}}
+.bm-2col>*{align-self:start;min-width:0}
+body.docs .content #metrictable td,body.docs .content #metrictable2 td,body.docs .content #metrictable th,body.docs .content #metrictable2 th{padding:6px 10px;font-size:13px;line-height:1.4}

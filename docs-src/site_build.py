@@ -44,13 +44,16 @@ NEW_DOCS = os.path.join(SRC, 'docs')
 # pages listed in site/docs/pages.json: pages split out of a long one, shown under their parent.
 _pj = os.path.join(NEW_DOCS, 'pages.json')
 EXTRA = json.load(open(_pj, encoding='utf-8')) if os.path.exists(_pj) else {}
+# site/docs/meta.json: fuller descriptions than the menu blurbs in build.py NAV
+_mj = os.path.join(NEW_DOCS, 'meta.json')
+DOC_DESC = {k: v for k, v in (json.load(open(_mj, encoding='utf-8')) if os.path.exists(_mj) else {}).items() if not k.startswith('_')}
 DOCS_NAV = []
 for _g, _es in NAV:
     _out = []
     for _e in _es:
         if _e[0] == 'performance':
             continue
-        _out.append(tuple(_e) + (None,))
+        _out.append((_e[0], _e[1], _e[2], html.escape(DOC_DESC.get(_e[0], html.unescape(_e[3]))), None))
         _out += [(k, html.escape(m['title']), m['title'], m['desc'], _e[0]) for k, m in EXTRA.items() if m['parent'] == _e[0]]
     DOCS_NAV.append((_g, _out))
 DOCS_ORDER = [e for _, es in DOCS_NAV for e in es]          # (slug, nav title, suffix, desc, parent)
@@ -432,25 +435,37 @@ def build_benchmarks(ctx, out):
                + '<main id="main" class="page mk">\n' + main + '\n</main>\n' + p['footer'] + p['player'] + ctx.scripts('landing'))
         write(os.path.join(out, path.strip('/'), 'index.html'), finish(doc, path.strip('/').replace('/', '-')))
 
-    intro = render(BENCH_INTRO, ctx.facts, {}).replace('@@GEN@@', (E(gen.group(0)) + '.') if gen else '')
-    page('/benchmarks/', 'httpjet raw benchmark archive: charts, profiles and CSV data',
-         'Machine-written output of the httpjet loopback benchmark suite: charts, CPU flamegraphs and downloadable CSV data for every run.',
-         intro.replace('@@BODY@@', '\n'.join(body)))
     rawpage = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Raw data</div>'
                '<h1 class="title">Every measured cell</h1><p class="lede">One row per measurement. rps is requests per second (higher is better); p50 to max are response times. '
                'Type to narrow the rows, for example <code>h2 64k</code> or <code>nginx</code>.</p>'
                '<div class="filterbar bm-filter"><input type="search" data-rowfilter placeholder="filter rows… (e.g. httpjet h3)" aria-label="Filter rows"><span class="count"></span></div>'
                '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">' + raw + '</div></section>')
-    orig = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Original report</div>'
-            '<h1 class="title">The benchmark report as written</h1><p class="lede">The benchmark suite\'s own text, charts and tables, unchanged. '
-            'Most of it was written in mid-2026 and describes builds from that time. For a short summary of each section, see <a href="/benchmarks/">Benchmarks</a>; for current results, <a href="/performance/">Performance</a>.</p>'
-            '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">'
-            + '<details class="bm-sec" id="method"><summary><h2>Method</h2></summary><div>' + fix(parts[0]) + '</div></details>'
-            + ''.join(f'<details class="bm-sec" id="{a}"><summary><h2>{t}</h2></summary><div>{h}</div></details>' for a, t, h in originals)
-            + '</div></section>')
-    page('/benchmarks/original/', 'httpjet benchmarks: the original report', 'The httpjet benchmark suite report as written: method, charts, CPU profiles and findings from mid-2026 builds.', orig)
+    # the suite's own text, in two parts so that neither is a wall of charts
+    half = (len(originals) + 1) // 2
+    parts2 = [originals[:half], originals[half:]]
+    where = {a: ('/benchmarks/original/' if n == 0 else '/benchmarks/original/2/') for n, grp in enumerate(parts2) for a, _, _ in grp}
+    for n, grp in enumerate(parts2):
+        if not grp:
+            continue
+        other = (f'<a href="/benchmarks/original/2/">Part 2 →</a>' if n == 0 else '<a href="/benchmarks/original/">← Part 1</a>') if parts2[1] else ''
+        orig = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Original report' + (f' / Part {n + 1}' if parts2[1] else '') + '</div>'
+                '<h1 class="title">The benchmark report as written</h1><p class="lede">The benchmark suite\'s own text, charts and tables, unchanged. '
+                'Most of it was written in mid-2026 and describes builds from that time. For a short summary of each section, see <a href="/benchmarks/">Benchmarks</a>; for current results, <a href="/performance/">Performance</a>.</p>'
+                '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">'
+                + ('<details class="bm-sec" id="method"><summary><h2>Method</h2></summary><div>' + fix(parts[0]) + '</div></details>' if n == 0 else '')
+                + ''.join(f'<details class="bm-sec" id="{a}"><summary><h2>{t}</h2></summary><div>{h}</div></details>' for a, t, h in grp)
+                + f'<p class="bm-orig">{other}</p></div></section>')
+        page('/benchmarks/original/' + ('2/' if n else ''), 'httpjet benchmarks: the original report' + (', part 2' if n else ''),
+             'The httpjet benchmark suite report as written: method, charts, CPU profiles and findings from mid-2026 builds.' + (' Part 2.' if n else ''), orig)
+    main_body = '\n'.join(body)
+    for a, url in where.items():
+        main_body = main_body.replace(f'href="/benchmarks/original/#{a}"', f'href="{url}#{a}"')
+    intro = render(BENCH_INTRO, ctx.facts, {}).replace('@@GEN@@', (E(gen.group(0)) + '.') if gen else '')
+    page('/benchmarks/', 'httpjet raw benchmark archive: charts, profiles and CSV data',
+         'Machine-written output of the httpjet loopback benchmark suite: charts, CPU flamegraphs and downloadable CSV data for every run.',
+         intro.replace('@@BODY@@', main_body))
     page('/benchmarks/raw/', 'httpjet benchmarks: every measured cell', 'Every measured cell of the httpjet loopback benchmark suite in one filterable table.', rawpage)
-    return ['/benchmarks/raw/', '/benchmarks/original/']
+    return ['/benchmarks/raw/', '/benchmarks/original/'] + (['/benchmarks/original/2/'] if parts2[1] else [])
 
 
 # ---------- /changelog/ (site/changelog.json: GitHub release tags + summaries of the commit messages) ----------

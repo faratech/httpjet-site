@@ -85,7 +85,7 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
 - **Splitting a long plain-language page further** needs no rewriting: add a `pages.json` entry with
   `"from": "<page it is cut from>"` and `"sections": [h2 ids]`. The sections move to the new page at
   build time, the page they came from gets a short pointer, and old `#anchor` links are forwarded.
-  Twenty-eight pages are cut this way (for example `security-filtering`, `admin-api-write`,
+  Thirty-six pages are cut this way (for example `security-filtering`, `admin-api-write`,
   `lsapi-deploys`, `migration-cutover`); as loaded or with every section opened, no docs page is over
   5 screens at 1440x900.
 - **`site/bench_notes.json`** holds the plain title and summary shown above each section of
@@ -95,3 +95,6 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
   built in `site.js` from the page's `h3` headings); tall charts and diagrams are clipped until opened.
 - **`/benchmarks/original/`** carries the benchmark suite's own text; `/benchmarks/` shows the summaries
   from `bench_notes.json` and links to the matching section there.
+- **`site/docs/meta.json`** holds the search-result description of each top-level docs page (50-160
+  characters); it replaces the short menu blurb from `build.py` `NAV` in the meta description,
+  the search index and the `.md` copy. Update it when a page's sections move.

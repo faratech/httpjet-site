@@ -1,8 +1,8 @@
     <h1>Metrics list</h1>
-    <p class="lede">Every Prometheus metric httpjet serves on <code>/metrics</code>, grouped by area. Type the name or a word from its meaning in the filter box to narrow the list. For how to enable the endpoint and which families to watch first, see <a href="observability">Observability</a>.</p>
+    <p class="lede">Every Prometheus metric httpjet serves on <code>/metrics</code>, grouped by area, in two tables. Type the name or a word from its meaning in the filter box to narrow the list. For how to enable the endpoint and which families to watch first, see <a href="observability">Observability</a>.</p>
 
     <section>
-      <h2 id="metric-reference">All metrics</h2>
+      <h2 id="metric-reference">Requests, fast path and page cache metrics</h2>
       <div class="filterbar" data-filter="metrictable"><input type="search" placeholder="filter metrics…" aria-label="Filter metrics"><span class="count"></span></div>
       <div class="tablewrap"><table id="metrictable" class="flagtable"><colgroup><col class="c-key"><col class="c-mid"><col class="c-txt"></colgroup><thead><tr><th>Metric</th><th>Type</th><th>Meaning</th></tr></thead>
         <tbody>
@@ -32,6 +32,13 @@
           <tr data-group="cache"><th>httpjet_pagecache_shared_path_{public_routes,canary_skipped}_total · _shared_paths_{matchers,canary_percent}</th><td>counter / gauge</td><td class="wrap">Shared-paths routing.</td></tr>
           <tr data-group="cache"><th>httpjet_xf_capsule_{hits,misses,stale_hits,dedicated_stores,canary_filtered}_total · _hits_by_class_total · _shell_age_secs</th><td>counter / summary</td><td class="wrap">XenForo capsule tier.</td></tr>
           <tr data-group="cache"><th>httpjet_process_rss_bytes · httpjet_process_rss_anon_bytes · httpjet_pagecache_unaccounted_rss_anon_bytes</th><td>gauge</td><td class="wrap">Process RSS and the part the cache accounting cannot explain.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section>
+      <h2 id="metric-reference-backends">PHP, proxy and logging metrics</h2>
+      <div class="filterbar" data-filter="metrictable2"><input type="search" placeholder="filter metrics…" aria-label="Filter metrics"><span class="count"></span></div>
+      <div class="tablewrap"><table id="metrictable2" class="flagtable"><colgroup><col class="c-key"><col class="c-mid"><col class="c-txt"></colgroup><thead><tr><th>Metric</th><th>Type</th><th>Meaning</th></tr></thead>
+        <tbody>
           <tr class="grouphead" data-group="php"><td colspan="3">LSAPI / PHP</td></tr>
           <tr data-group="php"><th>httpjet_lsapi_{acquire,dispatch,ttfb}_seconds</th><td>histogram</td><td class="wrap">Pool contention · backend call · request-committed-to-first-byte.</td></tr>
           <tr data-group="php"><th>httpjet_lsapi_generation_advances_total · _stale_{idle,checked_out}_drops_total · _stale_worker_retire_{signals,failures}_total · _worker_attribution_failures_total · _eagain_{retries,terminal_exhaustions}_total · _reset_replays_total · _reset_replay_exhaustions_total</th><td>counter</td><td class="wrap">External-pool generation lifecycle, backlog pressure, and fresh-dial replays of requests a retiring worker reset before any response byte.</td></tr>

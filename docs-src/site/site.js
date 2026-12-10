@@ -178,7 +178,7 @@
   /* Long grouped flag tables (serve flags): groups start closed; searching or picking a group chip opens everything. */
   document.querySelectorAll('body.docs table.flagtable').forEach(t => {
     const heads = [...t.querySelectorAll('tr.grouphead')];
-    if (heads.length < 3 || t.querySelectorAll('tbody tr').length < 30) return;
+    if (heads.length < 2 || t.querySelectorAll('tbody tr').length < 12) return;
     const bar = document.querySelector('[data-filter="' + t.id + '"]');
     const rowsOf = g => [...t.querySelectorAll('tbody tr[data-group="' + g + '"]:not(.grouphead)')];
     t.classList.add('foldable', 'folded');
@@ -259,6 +259,19 @@
       input.addEventListener('input', all, { once: true });
     }
   });
+  /* a link to something inside an unselected tab selects that tab first (the tabs are bound by the docs script, so wait for load) */
+  {
+    const pick = () => {
+      const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const panel = el && el.closest('.tabs__panel:not(.on)');
+      if (!panel) return;
+      const tabs = panel.closest('.tabs'), i = [...tabs.querySelectorAll('.tabs__panel')].indexOf(panel);
+      const btn = tabs.querySelectorAll('.tabs__bar button')[i];
+      if (btn) { btn.click(); el.scrollIntoView(); }
+    };
+    addEventListener('load', () => setTimeout(pick, 80), { once: true });
+    addEventListener('hashchange', pick);
+  }
   /* a link to a folded section (#s3 on the original benchmark report) opens it */
   {
     const openTarget = () => { const d = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.matches('details')) { d.open = true; d.scrollIntoView(); } };

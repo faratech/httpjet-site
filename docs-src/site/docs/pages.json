@@ -69,7 +69,7 @@
  },
  "observability-metrics": {
   "title": "Metrics list",
-  "desc": "Every Prometheus metric on /metrics, grouped by area, with a filter box.",
+  "desc": "Prometheus metrics on /metrics for requests, the fast path and the page cache, with a filter box.",
   "parent": "observability",
   "kind": "table"
  },
@@ -120,8 +120,8 @@
   "kind": "reference"
  },
  "page-cache-keys": {
-  "title": "Cache keys and storing",
-  "desc": "How a cached page is keyed and what happens when a response is stored.",
+  "title": "Cache keys",
+  "desc": "How a cached page is keyed: what goes into the key and what varies it.",
   "parent": "page-cache",
   "from": "page-cache-internals",
   "sections": [
@@ -421,5 +421,88 @@
    "toml"
   ],
   "kind": "reference"
+ },
+ "capabilities-unsupported": {
+  "title": "Unsupported features and checks",
+  "desc": "What httpjet deliberately leaves out or defers, and commands that reproduce the capability checks.",
+  "parent": "capabilities",
+  "from": "capabilities",
+  "sections": [
+   "unsupported",
+   "checks"
+  ],
+  "kind": "reference"
+ },
+ "page-cache-lookup": {
+  "title": "How a cached page is found",
+  "desc": "The order in which the page cache looks for a stored copy of a request.",
+  "parent": "page-cache",
+  "from": "page-cache-internals",
+  "sections": [
+   "lookup"
+  ],
+  "kind": "reference"
+ },
+ "security-audits": {
+  "title": "Control endpoints and audits",
+  "desc": "How the admin, metrics and purge endpoints are guarded, and the security audit history.",
+  "parent": "security",
+  "from": "security-reference",
+  "sections": [
+   "control-surfaces",
+   "audit"
+  ],
+  "kind": "reference"
+ },
+ "architecture-generations": {
+  "title": "Configuration generations",
+  "desc": "How a reload builds a new configuration generation while open connections finish on the old one.",
+  "parent": "architecture",
+  "from": "architecture-requests",
+  "sections": [
+   "generations"
+  ],
+  "kind": "reference"
+ },
+ "protocols-sendfile": {
+  "title": "File downloads: sendfile and kTLS",
+  "desc": "How httpjet sends files from the kernel with sendfile, and when kernel TLS is used.",
+  "parent": "protocols",
+  "from": "protocols-internals",
+  "sections": [
+   "sendfile"
+  ],
+  "kind": "reference"
+ },
+ "page-cache-store": {
+  "title": "Storing a response",
+  "desc": "What happens when the page cache stores a response.",
+  "parent": "page-cache",
+  "from": "page-cache-keys",
+  "sections": [
+   "store"
+  ],
+  "kind": "reference"
+ },
+ "security-throttle": {
+  "title": "Request throttling",
+  "desc": "Per-client request and connection limits, and what happens under pressure.",
+  "parent": "security",
+  "from": "security",
+  "sections": [
+   "throttle"
+  ],
+  "kind": "reference"
+ },
+ "observability-metrics-backends": {
+  "title": "Metrics: PHP, proxy and logging",
+  "desc": "Prometheus metrics for PHP (LSAPI), the proxy, logging, OpenTelemetry and debugging.",
+  "parent": "observability",
+  "from": "observability-metrics",
+  "sections": [
+   "metric-reference-backends"
+  ],
+  "kind": "table",
+  "lede": "The Prometheus metrics httpjet serves on <code>/metrics</code> for PHP, the proxy, logging, OpenTelemetry and debugging. Requests, fast-path and page-cache metrics are on <a href=\"observability-metrics\">Metrics list</a>."
  }
 }
