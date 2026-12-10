@@ -351,7 +351,7 @@ BENCH_INTRO = """<section class="phero">
     <div class="eyebrow">Benchmarks</div>
     <h1 class="title">Raw benchmark archive</h1>
     <p class="lede">Machine-written output of the loopback benchmark suite: charts, CPU profiles and every measured cell, with the CSV files behind them. For results explained in plain language, start at <a href="/performance/">Performance</a>.</p>
-    <p class="legend">@@GEN@@ Sections are dated and some describe early builds; the newest release is on <a href="{{facts.release_anchor}}">its own page</a>.</p>
+    <p class="legend">@@GEN@@ The newest release has <a href="{{facts.release_anchor}}">its own results page</a>.</p>
   </div>
 </section>
 <section class="section" style="padding-bottom:96px">
@@ -376,15 +376,39 @@ def build_benchmarks(ctx, out):
     fix = lambda h: re.sub(r'\b(href|src)="(?![a-z]+:|/|#)', r'\1="/benchmarks/', h).replace(
         'class="card note"', 'class="bm-box bm-note"').replace('class="card"', 'class="bm-box"').replace(
         "class='grid'", 'class="bm-grid"').replace('class="grid"', 'class="bm-grid"').replace('<img ', '<img loading="lazy" ')
-    body, raw = [fix(parts[0])], ''
+    # the report mixes current data with write-ups from early development; say which is which
+    OLD_WRITEUPS = ('Origin full-page cache', 'Codegen tier', 'Concurrency fix', 'CPU profiles', 'Key findings',
+                    'Recent optimizations', 'Optimization opportunities', 'LiteSpeed comparison')
+    cur, hist, raw, nrows, files = [], [], '', 0, []
     for h, p in secs:
         title, inner = h.group(1), fix(p[h.end():])
         if title.startswith('Raw data'):
-            raw = inner
-            n = inner.count('<tr>') - 1
-            body.append(f'<a class="card bm-raw" href="/benchmarks/raw/"><h3>{title}</h3><p>{n:,} rows: every target, protocol, size and concurrency that was measured, with a filter box.</p><div class="go">Open the table →</div></a>')
+            raw, nrows = inner, inner.count('<tr>') - 1
+        elif title.startswith('Download'):
+            files = re.findall(r'<a href="(/benchmarks/data/([^"]+))">', inner)
+        elif title.startswith(OLD_WRITEUPS) or re.search(r'2026-0[1-8]-\d\d', title):
+            hist.append(f'<details class="bm-sec"><summary><h3>{title}</h3></summary><div>{inner}</div></details>')
         else:
-            body.append(f'<details class="bm-sec"><summary><h2>{title}</h2></summary><div>{inner}</div></details>')
+            cur.append(f'<details class="bm-sec" open><summary><h3>{title}</h3></summary><div>{inner}</div></details>')
+    day = lambda name: (re.findall(r'(20\d{6})', name) or ['0'])[-1]
+    files.sort(key=lambda f: (day(f[1]), f[1]), reverse=True)
+    newest = day(files[0][1]) if files else '0'
+    nice = lambda d: datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime('%B %-d, %Y') if len(d) == 8 else 'undated'
+    li = lambda fs: ''.join(f'<li><a href="{u}">{E(n)}</a></li>' for u, n in fs)
+    latest = [f for f in files if day(f[1]) == newest]
+    tiles = (f'<div class="bm-tiles"><div><b>{nice(newest)}</b><span>newest run in this archive</span></div>'
+             f'<div><b>{nrows:,}</b><span>measured rows</span></div><div><b>{len(files)}</b><span>CSV files to download</span></div></div>')
+    body = [tiles, '<h2 class="h2big bm-h">Current data</h2>',
+            f'<a class="card bm-raw" href="/benchmarks/raw/"><h3>Every measured cell</h3><p>{nrows:,} rows: every server, protocol, file size and concurrency that was measured, in one table with a filter box.</p><div class="go">Open the table →</div></a>',
+            f'<details class="bm-sec" open><summary><h3>Files from the newest run ({nice(newest)})</h3></summary><div><ul class="bm-files">{li(latest)}</ul></div></details>',
+            f'<details class="bm-sec"><summary><h3>All {len(files)} CSV files, newest first</h3></summary><div><ul class="bm-files">{li(files)}</ul></div></details>',
+            '\n'.join(cur),
+            '<details class="bm-sec"><summary><h3>How these runs are made</h3></summary><div>' + fix(parts[0]) + '</div></details>']
+    if hist:
+        body += ['<h2 class="h2big bm-h">Write-ups from early development</h2>',
+                 '<p class="bm-old">These sections were written in mid-2026, while httpjet was being built, and are kept for the record. '
+                 'Their numbers describe builds from that time, not the current release. Current results: <a href="/performance/">Performance</a>.</p>',
+                 '\n'.join(hist)]
     p = ctx.partials('performance')
 
     def page(path, title, desc, main):

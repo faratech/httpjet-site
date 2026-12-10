@@ -95,8 +95,8 @@
       };
       const openFor = id => { const el = id && document.getElementById(id); const s = el && el.closest('.shut'); if (s) open(s); return el; };
       const hash = decodeURIComponent(location.hash.slice(1));
-      units.slice(units.length >= 4 && !byH3 ? 2 : 1).forEach(([s, h]) => {
-        if (s.matches('.solo') || s.querySelector('.widget, .tabs, [role=tablist]') || (hash && (h.id === hash || s.querySelector('#' + CSS.escape(hash))))) return;
+      const fold = ([s, h]) => {
+        if (s.matches('.solo') || s.querySelector('.tabs, [role=tablist]') || (hash && (h.id === hash || s.querySelector('#' + CSS.escape(hash))))) return;
         const body = document.createElement('div');
         body.className = 'secbody';
         while (h.nextSibling) body.appendChild(h.nextSibling);
@@ -109,12 +109,15 @@
         h.addEventListener('click', flip);
         h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
         shut.push(s);
-      });
+      };
+      units.slice(units.length >= 4 && !byH3 ? 2 : 1).forEach(fold);
+      /* still long (a first section full of diagrams)? fold the second one as well */
+      if (units.length >= 4 && !byH3 && content.offsetHeight > 3500 && !shut.includes(units[1][0])) fold(units[1]);
       if (shut.length) {
         all = document.createElement('button');
         all.type = 'button'; all.className = 'showrows openall'; all.textContent = 'Open all ' + units.length + ' sections';
         all.addEventListener('click', () => [...shut].forEach(open));
-        shut[0].before(all);
+        units.map(u => u[0]).find(u => shut.includes(u)).before(all);
         addEventListener('hashchange', () => { const el = openFor(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); });
         document.addEventListener('click', e => {
           const a = e.target.closest && e.target.closest('a[href*="#"]');
@@ -196,7 +199,9 @@
      /performance/#release-0-3-4 can land in the wrong place. Re-align once they have drawn. */
   if (location.hash.length > 1) {
     const go = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); };
-    addEventListener('load', () => { go(); setTimeout(go, 400); }, { once: true });
+    let touched = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { once: true, passive: true }));
+    addEventListener('load', () => { go(); setTimeout(go, 400); setTimeout(() => { if (!touched) go(); }, 1300); }, { once: true });
   }
   /* [data-rowfilter]: show only the table rows that contain every typed word (raw benchmark table). */
   document.querySelectorAll('input[data-rowfilter]').forEach(input => {

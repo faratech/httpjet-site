@@ -109,7 +109,10 @@
    "date": "2026-11-23",
    "commits": 3,
    "rebuilds": [],
-   "changes": []
+   "changes": [
+    "Release tooling only: the reviewed installer and publishing tools were applied to the 0.2.5 source",
+    "No change to the server is described for this release"
+   ]
   },
   {
    "version": "0.2.4",
