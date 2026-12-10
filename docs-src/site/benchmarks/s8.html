@@ -1,0 +1,6 @@
+<div class="card"><ul>
+<li><p><b>Rewrite prefilter set-search</b> was the top remaining cost on the rewrite path. The once-per-request <code>regex::RegexSet</code> keeps a small leftover <code>Pool::get_slow</code>. This is internal to the set search in <code>regex_automata</code>, even with an explicit cache. Removing it needs a lower-level dfa/hybrid engine with full cache control.</p></li>
+<li><p><b>PHP allocation churn.</b> Profiling showed that httpjet's CPU on the PHP path was dominated by memory allocation. The causes were the CGI env build and the per-request LSAPI encode buffer. Reusing the encode buffer and interning constant values were the next small wins (not yet done). HTTP/2 PHP trailed only because PHP was bound by <code>lsphp</code>. Multiplexing cannot help a workload limited by the render.</p></li>
+<li><p><b>64&nbsp;KB POST</b> ran at about 0.9k RPS on both servers. This was an LSAPI body-framing ceiling, not specific to httpjet.</p></li>
+<li><p><b>TLS.</b> A stateless session ticketer was listed as a way to resume more cold connections. The stateful 32&nbsp;Ki session cache was already enabled.</p></li>
+</ul></div>

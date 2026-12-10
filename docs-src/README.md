@@ -98,3 +98,9 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
 - **`site/docs/meta.json`** holds the search-result description of each top-level docs page (50-160
   characters); it replaces the short menu blurb from `build.py` `NAV` in the meta description,
   the search index and the `.md` copy. Update it when a page's sections move.
+- **`site/benchmarks/*.html`** are plain-language copies of the benchmark report's sections, shown on
+  `/benchmarks/original/`. `manifest.json` records the sha1 of the suite text each was written from.
+  When the suite text changes, or a copy lacks a table, figure, link, code token or number of it, the
+  build prints a warning and ships the suite's own text for that section.
+- The raw benchmark table is paged 50 rows at a time (the filter searches all rows); the flag
+  tables open one group at a time.

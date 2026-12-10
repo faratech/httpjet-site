@@ -388,26 +388,53 @@ def build_benchmarks(ctx, out):
     notes = json.loads(read(npath)) if os.path.exists(npath) else {'sections': {}}
 
     originals = []          # (anchor, title, html): the suite's own text, shown whole on /benchmarks/original/
+    # site/benchmarks/<anchor>.html: the same section with its prose in plain language. It is used only
+    # while the suite's text is unchanged (manifest.json sha1) and no table, figure, link, code token
+    # or number of that text is missing from it; otherwise the suite's own text ships, with a warning.
+    bdir = os.path.join(SRC, 'benchmarks')
+    manifest = json.loads(read(os.path.join(bdir, 'manifest.json'))) if os.path.exists(os.path.join(bdir, 'manifest.json')) else {}
+    plain_used = []
 
-    def block(title, inner, is_open):
+    def plain(anchor, raw_html):
+        f2 = os.path.join(bdir, anchor + '.html')
+        if not os.path.exists(f2):
+            return raw_html
+        if manifest.get(anchor, {}).get('sha1') != hashlib.sha1(raw_html.encode()).hexdigest():
+            print(f'WARNING: benchmarks section {anchor} changed in the suite output; its plain-language copy is not used')
+            return raw_html
+        new = read(f2).strip()
+        text = lambda h: html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<table.*?</table>', ' ', h, flags=re.S)))
+        need = (re.findall(r'<table.*?</table>|<figure.*?</figure>|<img [^>]*>|<code>.*?</code>', raw_html, flags=re.S)
+                + re.findall(r'(?:href|src)="[^"]*"', raw_html))
+        nums = {n.rstrip('.,') for n in re.findall(r'\d[\d.,]*', text(raw_html))}
+        have = {n.rstrip('.,') for n in re.findall(r'\d[\d.,]*', text(new))}
+        lost = [x[:60] for x in need if x not in new] + sorted(nums - have)
+        if lost:
+            print(f'WARNING: plain-language copy of benchmarks section {anchor} lacks {lost[:5]}; the suite text is used')
+            return raw_html
+        plain_used.append(anchor)
+        return new
+
+    def block(title, raw_html, is_open):
         n = next((v for k, v in notes.get('sections', {}).items() if title.startswith(k)), None)
         anchor = 's' + str(len(originals) + 1)
-        originals.append((anchor, title, inner))
+        originals.append((anchor, title, fix(plain(anchor, raw_html))))
         if not n:
             return f'<a class="card bm-raw" href="/benchmarks/original/#{anchor}"><h3>{title}</h3><div class="go">Read this section →</div></a>'
         return (f'<div class="bm-sum"><h3>{E(n["title"])}</h3><p>{E(n["summary"])}</p>'
-                f'<p class="bm-orig"><a href="/benchmarks/original/#{anchor}">Original report section: {title} →</a></p></div>')
+                f'<p class="bm-orig"><a href="/benchmarks/original/#{anchor}">Full section: {title} →</a></p></div>')
 
     for h, p in secs:
-        title, inner = h.group(1), fix(p[h.end():])
+        title, raw_sec = h.group(1), p[h.end():].strip()
+        inner = fix(raw_sec)
         if title.startswith('Raw data'):
             raw, nrows = inner, inner.count('<tr>') - 1
         elif title.startswith('Download'):
             files = re.findall(r'<a href="(/benchmarks/data/([^"]+))">', inner)
         elif title.startswith(OLD_WRITEUPS) or re.search(r'2026-0[1-8]-\d\d', title):
-            hist.append(block(title, inner, False))
+            hist.append(block(title, raw_sec, False))
         else:
-            cur.append(block(title, inner, False))
+            cur.append(block(title, raw_sec, False))
     day = lambda name: (re.findall(r'(20\d{6})', name) or ['0'])[-1]
     files.sort(key=lambda f: (day(f[1]), f[1]), reverse=True)
     newest = day(files[0][1]) if files else '0'
@@ -421,7 +448,7 @@ def build_benchmarks(ctx, out):
             f'<details class="bm-sec" open><summary><h3>Files from the newest run ({nice(newest)})</h3></summary><div><ul class="bm-files">{li(latest)}</ul></div></details>',
             f'<details class="bm-sec"><summary><h3>All {len(files)} CSV files, newest first</h3></summary><div><ul class="bm-files">{li(files)}</ul></div></details>',
             '\n'.join(cur),
-            ('<div class="bm-sum"><h3>' + E(notes['method']['title']) + '</h3><p>' + E(notes['method']['summary']) + '</p><p class="bm-orig"><a href="/benchmarks/original/#method">Original method note →</a></p></div>')
+            ('<div class="bm-sum"><h3>' + E(notes['method']['title']) + '</h3><p>' + E(notes['method']['summary']) + '</p><p class="bm-orig"><a href="/benchmarks/original/#method">Full method note →</a></p></div>')
             if notes.get('method') else '<details class="bm-sec"><summary><h3>How these runs are made</h3></summary><div>' + fix(parts[0]) + '</div></details>']
     if hist:
         body += ['<h2 class="h2big bm-h">Write-ups from early development</h2>',
@@ -448,15 +475,15 @@ def build_benchmarks(ctx, out):
         if not grp:
             continue
         other = (f'<a href="/benchmarks/original/2/">Part 2 →</a>' if n == 0 else '<a href="/benchmarks/original/">← Part 1</a>') if parts2[1] else ''
-        orig = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Original report' + (f' / Part {n + 1}' if parts2[1] else '') + '</div>'
-                '<h1 class="title">The benchmark report as written</h1><p class="lede">The benchmark suite\'s own text, charts and tables, unchanged. '
+        orig = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Full report' + (f' / Part {n + 1}' if parts2[1] else '') + '</div>'
+                '<h1 class="title">The benchmark report in full</h1><p class="lede">Every section of the benchmark suite\'s report. The wording is in plain language; the tables, charts and numbers are the suite\'s own, unchanged. '
                 'Most of it was written in mid-2026 and describes builds from that time. For a short summary of each section, see <a href="/benchmarks/">Benchmarks</a>; for current results, <a href="/performance/">Performance</a>.</p>'
                 '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">'
-                + ('<details class="bm-sec" id="method"><summary><h2>Method</h2></summary><div>' + fix(parts[0]) + '</div></details>' if n == 0 else '')
+                + ('<details class="bm-sec" id="method"><summary><h2>Method</h2></summary><div>' + fix(plain('method', parts[0].strip())) + '</div></details>' if n == 0 else '')
                 + ''.join(f'<details class="bm-sec" id="{a}"><summary><h2>{t}</h2></summary><div>{h}</div></details>' for a, t, h in grp)
                 + f'<p class="bm-orig">{other}</p></div></section>')
-        page('/benchmarks/original/' + ('2/' if n else ''), 'httpjet benchmarks: the original report' + (', part 2' if n else ''),
-             'The httpjet benchmark suite report as written: method, charts, CPU profiles and findings from mid-2026 builds.' + (' Part 2.' if n else ''), orig)
+        page('/benchmarks/original/' + ('2/' if n else ''), 'httpjet benchmarks: the report in full' + (', part 2' if n else ''),
+             'The httpjet benchmark suite report in full: method, charts, CPU profiles and findings from mid-2026 builds.' + (' Part 2.' if n else ''), orig)
     main_body = '\n'.join(body)
     for a, url in where.items():
         main_body = main_body.replace(f'href="/benchmarks/original/#{a}"', f'href="{url}#{a}"')

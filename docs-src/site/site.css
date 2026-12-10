@@ -303,3 +303,7 @@ body.docs .chart+.showrows{margin-top:8px;display:block}
 @media (min-width:1000px){.bm-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}}
 .bm-2col>*{align-self:start;min-width:0}
 body.docs .content #metrictable td,body.docs .content #metrictable2 td,body.docs .content #metrictable th,body.docs .content #metrictable2 th{padding:6px 10px;font-size:13px;line-height:1.4}
+.pager-rows{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.pager-rows button{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.pager-rows button:disabled{opacity:.4;cursor:default}
+body.docs .content .flagtable.foldable td,body.docs .content .flagtable.foldable th{padding:5px 10px;font-size:13px;line-height:1.38}

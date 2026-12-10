@@ -1,0 +1,16 @@
+<div class="card"><ul>
+<li><p><b>The origin page cache was the main result.</b> A cacheable guest pageview went from a full PHP render to a serve from memory (see the cache section above, p50 2&nbsp;ms). That turned a database-bound page into a nearly static one. This was the dominant forum workload, and it matches the LSCache model that httpjet replaced.</p></li>
+<li><p><b>The build-settings tier</b> (target-cpu, mimalloc and PGO) gave the first gain above noise in raw serving. The heavy <code>.htaccess</code> vhost gained +11.8% and the light vhost +5.2%. That brought the heavy vhost to about the LiteSpeed baseline.</p></li>
+<li><p><b>httpjet led on most raw-serving tests.</b> The comparison was the current fixed PGO build against LiteSpeed's 06-01 A/B.</p>
+<ul>
+<li><b>HTTP/2 static:</b> 1&nbsp;KB at c=50 was <b>about 251k vs 220k</b>. An empty HTTP/2 response was <b>about 267k vs 244k</b>.</li>
+<li><b>HTTP/1.1 static:</b> about 95k vs 82k.</li>
+<li><b>Rewrite vhosts:</b> both led on HTTP/1.1 (light about 96k, heavy about 87k). The light vhost also led on HTTP/2 (about 230k vs 194k).</li>
+<li><b>PHP GET:</b> about 45k vs 39k on HTTP/1.1.</li>
+</ul>
+<p>The one test that LiteSpeed still led was the heavy <code>.htaccess</code> <b>HTTP/2</b> rewrite, at <b>about 161k vs 207k</b>, roughly 0.8x. That rate was now an <em>achievable</em> one. Under real concurrency it used to collapse (see the single-flight section above). For cacheable guest traffic, the page cache makes the gap moot anyway.</p></li>
+<li><p><b>The heavy <code>.htaccess</code> pipeline was the main remaining raw-serving cost.</b> On the build of that time it took about 16% of cumulative CPU (<code>run_rewrite</code>). Within that, <code>hj_rewrite::evaluate</code> took about 11% and the DFA prefilter (<code>find_overlapping_fwd</code>) about 4%. The rest of httpjet's own CPU went to memory allocation (about 20%) and the hyper HTTP/1.1 transport. See the heavy-rewrite flamegraph below.</p></li>
+<li><p><b>PHP through LSAPI did well on small requests.</b> It reached about 45k RPS on HTTP/1.1 at a concurrency matched to the pool, with p50 near 1 ms and 0 failures. HTTP/2 PHP still trailed LiteSpeed, and the LSAPI path was the next target. A <b>64 KB POST fell to about 0.9k RPS on BOTH servers</b>. So request-body and LSAPI framing is a bottleneck for the whole ecosystem, not only for httpjet.</p></li>
+<li><p><b>HTTP/2 multiplexing</b> beat HTTP/1.1 keep-alive at small file sizes on both servers. At large sizes the two converged, because loopback bandwidth was the limit.</p></li>
+<li><p><b>Cold connections</b> cost far more than reused ones. This argues for connection reuse and TLS session resumption on the real Cloudflare-to-origin path.</p></li>
+</ul></div>

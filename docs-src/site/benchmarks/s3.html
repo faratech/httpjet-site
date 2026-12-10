@@ -1,0 +1,13 @@
+<div class="card">
+<p>The biggest real-world gain in this round came from removing a <b>latent concurrency collapse</b>, not from a higher peak throughput.</p>
+<p>The origin page cache collapses concurrent cache <em>misses</em> for one key into a single backend render. This is called "single-flight": concurrent requests for the same page wait for one render. It stops a hot page's expiry (TTL, its time to live) from flooding PHP with renders at once.</p>
+<p>A lost-wakeup bug sat in the follower path. A follower is a request that waits for the render in progress. Some responses are a <b>cache candidate but uncacheable</b>. One example is <code>/robots.txt</code>, which the app never marks cacheable. For these, concurrent requests for the same URL were handled one at a time, and each could block for up to the 10&nbsp;s single-flight timeout.</p>
+<p>The real Cloudflare-to-origin traffic had few connections and many concurrent requests for the same URL. On that shape, the heavy vhost fell off a cliff above about 10 concurrent requests.</p>
+<table><thead><tr><th>heavy <code>.htaccess</code> vhost &mdash; <code>/robots.txt</code> @ c=50 (live prod loopback)</th><th>before</th><th>after</th></tr></thead><tbody>
+<tr><td>HTTP/1.1</td><td>298 RPS &middot; p100 10,002&nbsp;ms</td><td><b>72,371 RPS &middot; p99 1&nbsp;ms</b></td></tr>
+<tr><td>HTTP/2</td><td>2,939 RPS &middot; p100 10.01&nbsp;s</td><td><b>165,939 RPS &middot; mean 2.2&nbsp;ms</b></td></tr>
+</tbody></table>
+<p>The fix is as follows. The follower now registers for the leader's notification <em>before</em> it runs its slow pre-wait cache lookup. That lookup loads <code>.htaccess</code>. As a result, the leader's wake-up releases <em>every</em> waiting follower, not just one. The single-key static and PHP paths and the cacheable hit path did not change.</p>
+<p>This was a <b>CPU-invisible</b> fix. It was a blocking bug, and the stuck threads used almost no CPU. For that reason it does not show in the flamegraphs below. All of its effect is in throughput and tail latency.</p>
+<p>It also replaced an earlier diagnosis, the "heavy-vhost ~3k RPS gap vs LiteSpeed". That collapse was this bug. It was not caused by <code>.htaccess</code> CPU or by memory pressure.</p>
+</div>

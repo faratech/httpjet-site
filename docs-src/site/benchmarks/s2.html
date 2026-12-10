@@ -1,0 +1,7 @@
+<div class="card">
+<p>This section covers build settings. The first was <code>-C target-cpu=native</code>, which compiles for the exact processor (AVX-512 on x86_64, Neoverse-N1 on aarch64). The second was the <b>mimalloc</b> global allocator, a replacement memory allocator. The third was <b>profile-guided optimization</b> (PGO).</p>
+<p>Together these were the first gain in raw serving that rose above measurement noise.</p>
+<p>The test was a same-session A/B (loopback <code>ab -k</code>, with production live). The heavy <code>.htaccess</code> vhost gained <b>+11.8%</b>, from about 75k to 84k RPS. The light vhost gained <b>+5.2%</b>.</p>
+<p>The PGO profile was later <b>retrained to cover HTTP/2 and page-cache hits</b>. These were the main production workload, and the first profile had missed them. The retrained profile nearly doubled HTTP/2 static throughput.</p>
+<p>The <b>httpjet</b> columns in the tables and charts below come from this <b>PGO build (2026-06-07, after the optimizations)</b>. The <b>LiteSpeed</b> columns come from the <b>2026-06-01</b> A/B. LiteSpeed no longer ran on this server, because production was httpjet, so it was not measured again.</p>
+</div>

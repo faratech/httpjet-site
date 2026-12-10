@@ -64,6 +64,15 @@
   });
   clipTall();
   addEventListener('load', () => setTimeout(clipTall, 60), { once: true });
+  /* an in-page jump to something inside a clipped block or a folded table row opens that block */
+  addEventListener('hashchange', () => {
+    const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    const c = el.closest('.clip'), r = el.closest('tr.xrow');
+    if (c) { c.classList.remove('clip'); c.dataset.seen = '1'; const b = (c.closest('.codeframe') || c).nextElementSibling; if (b && b.matches('.showrows')) b.remove(); }
+    if (r) { const tb = r.closest('table'); tb.querySelectorAll('tr.xrow').forEach(x => x.classList.remove('xrow')); const b = (tb.closest('.tablewrap') || tb).nextElementSibling; if (b && b.matches('.showrows')) b.remove(); }
+    if (c || r) el.scrollIntoView();
+  });
   /* A long page opens on its first two sections; the rest show their heading until asked for.
      Deep links, in-page links, the browser's find-in-page and the filter boxes open what they need.
      A page that is one section (a release's results) folds at its h3 headings instead. */
@@ -186,7 +195,9 @@
       const rows = rowsOf(h.dataset.group), n = document.createElement('span');
       n.className = 'n'; n.textContent = rows.length; h.firstElementChild.append(n);
       h.tabIndex = 0; h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', 'false');
-      const toggle = () => { const on = !h.classList.contains('open'); [h, ...rows].forEach(r => r.classList.toggle('open', on)); h.setAttribute('aria-expanded', on); };
+      /* one group open at a time, so the table never runs to a dozen screens */
+      const set = (hd, on) => { [hd, ...rowsOf(hd.dataset.group)].forEach(r => r.classList.toggle('open', on)); hd.setAttribute('aria-expanded', on); };
+      const toggle = () => { const on = !h.classList.contains('open'); if (on) heads.forEach(o => { if (o !== h && o.classList.contains('open')) set(o, false); }); set(h, on); };
       h.addEventListener('click', toggle);
       h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
     });
@@ -234,30 +245,33 @@
     ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { touched = true; }, { once: true, passive: true }));
     addEventListener('load', () => { go(); setTimeout(go, 400); setTimeout(() => { if (!touched) go(); }, 1300); }, { once: true });
   }
-  /* [data-rowfilter]: show only the table rows that contain every typed word (raw benchmark table). */
+  /* [data-rowfilter]: the raw benchmark table. Rows that contain every typed word, 50 to a page. */
   document.querySelectorAll('input[data-rowfilter]').forEach(input => {
-    const rows = [...document.querySelectorAll('main tbody > tr')], count = input.parentNode.querySelector('.count');
-    let text = null, timer;
+    const rows = [...document.querySelectorAll('main tbody > tr')], count = input.parentNode.querySelector('.count'), PER = 50;
+    if (!rows.length) return;
+    let text = null, timer, hits = rows.map((_, i) => i), page = 0;
+    const pager = document.createElement('div');
+    pager.className = 'pager-rows';
+    pager.innerHTML = '<button type="button" data-d="-1">← Previous</button><span></span><button type="button" data-d="1">Next →</button>';
+    rows[0].closest('table').after(pager);
+    const draw = () => {
+      const pages = Math.max(1, Math.ceil(hits.length / PER));
+      page = Math.min(Math.max(page, 0), pages - 1);
+      const show = new Set(hits.slice(page * PER, page * PER + PER));
+      rows.forEach((r, i) => { r.hidden = !show.has(i); });
+      pager.children[1].textContent = hits.length ? 'Rows ' + (page * PER + 1).toLocaleString() + ' to ' + Math.min(hits.length, page * PER + PER).toLocaleString() + ' of ' + hits.length.toLocaleString() : 'No rows match';
+      pager.children[0].disabled = page === 0; pager.children[2].disabled = page >= pages - 1;
+      if (count) count.textContent = hits.length === rows.length ? rows.length.toLocaleString() + ' rows' : hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + ' rows';
+    };
     const run = () => {
       text = text || rows.map(r => r.textContent.toLowerCase());
       const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-      let n = 0;
-      rows.forEach((r, i) => { const ok = words.every(w => text[i].includes(w)); r.hidden = !ok; n += ok; });
-      if (count) count.textContent = words.length ? n.toLocaleString() + ' of ' + rows.length.toLocaleString() + ' rows' : rows.length.toLocaleString() + ' rows';
+      hits = []; rows.forEach((_, i) => { if (words.every(w => text[i].includes(w))) hits.push(i); });
+      page = 0; draw();
     };
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
-    if (count) count.textContent = rows.length.toLocaleString() + ' rows';
-    /* a long table opens on its first rows; typing or the button shows the rest */
-    if (rows.length > 80) {
-      rows.slice(60).forEach(r => { r.hidden = true; });
-      const more = document.createElement('button');
-      more.type = 'button'; more.className = 'more-rows';
-      more.textContent = 'Show all ' + rows.length.toLocaleString() + ' rows';
-      rows[0].closest('table').after(more);
-      const all = () => { more.remove(); };
-      more.addEventListener('click', () => { rows.forEach(r => { r.hidden = false; }); all(); });
-      input.addEventListener('input', all, { once: true });
-    }
+    pager.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { page += +b.dataset.d; draw(); rows[0].closest('table').scrollIntoView(); } });
+    draw();
   });
   /* a link to something inside an unselected tab selects that tab first (the tabs are bound by the docs script, so wait for load) */
   {

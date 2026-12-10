@@ -1,0 +1,7 @@
+<div class="card note">
+<p><b>How the tests were run.</b> All traffic stayed on the same machine. It used the loopback address (127.0.0.1), so there was no Cloudflare and no traffic leaving the server.</p>
+<p>HTTP/1.1 requests came from <code>ab</code>, using an IP address plus a Host header. HTTP/2 requests came from <code>h2load</code>.</p>
+<p>Two test sites were used. The "light" vhost (a site entry in the server config) had almost no rewrite rules. The "heavy" vhost ran the production <code>.htaccess</code> front controller, which has about 130 rules.</p>
+<p>PHP was served through httpjet's native LSAPI to an isolated <code>lsphp</code> pool. The static file-size test files were random blobs.</p>
+<p>RPS means requests per second, and higher is better. Latency is given in milliseconds (ms).</p>
+</div>

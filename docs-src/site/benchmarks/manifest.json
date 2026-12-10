@@ -1,0 +1,52 @@
+{
+ "method": {
+  "title": "Method",
+  "sha1": "4a297570253086881ddfd62881b25ab456840023",
+  "bytes": 537
+ },
+ "s1": {
+  "title": "Origin full-page cache (LSCache equivalent) — headline result",
+  "sha1": "62ff14529308e0cba91b199e50115e8949a32163",
+  "bytes": 2882
+ },
+ "s2": {
+  "title": "Codegen tier (target-cpu + mimalloc + PGO)",
+  "sha1": "9840c57117483cdcf2a233381d6af4c0bf752eba",
+  "bytes": 857
+ },
+ "s3": {
+  "title": "Concurrency fix — the page-cache single-flight collapse (headline, 2026-06-07)",
+  "sha1": "aadbdd8385f20aa25f5abd93a3c7ec0bfbd4e3b4",
+  "bytes": 1898
+ },
+ "s4": {
+  "title": "Static throughput",
+  "sha1": "dc5a912c87ea689c9c8ebe62bdd035abae073b74",
+  "bytes": 1325
+ },
+ "s5": {
+  "title": "CPU profiles (flamegraphs)",
+  "sha1": "03abbd7663c71902174671be035eb484bb658aeb",
+  "bytes": 1290
+ },
+ "s6": {
+  "title": "Key findings",
+  "sha1": "a9177e10563436aa501ffd97b7c92c015707a8fa",
+  "bytes": 2260
+ },
+ "s7": {
+  "title": "Recent optimizations (2026-06-07)",
+  "sha1": "ba8833a9e3fa971fb6714838cec09208e2bb7920",
+  "bytes": 3445
+ },
+ "s8": {
+  "title": "Optimization opportunities (profiled)",
+  "sha1": "541b77ab1c40c57b8b5367cf3bed7a4d140c4522",
+  "bytes": 996
+ },
+ "s9": {
+  "title": "LiteSpeed comparison (head-to-head A/B)",
+  "sha1": "676083c23c45bbd5093ac3f96c8c5cb8fdcecb0c",
+  "bytes": 2230
+ }
+}
