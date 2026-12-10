@@ -199,3 +199,66 @@ def validate_benchmarks(assets, charts):
         expected = {version for version, workload in samples_by_run if workload in workloads.values()}
         if seen != expected:
             raise ValueError(f"{name}: unexpected releases {seen - expected}, missing {expected - seen}")
+
+
+# Row of a three-way receipt (protocol, vhost, file) behind each bar of a
+# `vXYZ-loopback-servers` chart. docs-src/update_threeway.py writes the chart from these.
+THREEWAY_ROWS = {
+    "Heavy .htaccess H2 (c=100)": ("h2", "windowsforum.com", "robots.txt"),
+    "Static 1 KiB H2 (c=50)": ("h2", "mcp.windowsforum.com", "1k.bin"),
+    "Static 1 KiB H1 (c=50)": ("h1", "mcp.windowsforum.com", "1k.bin"),
+    "Static 64 KiB H2 (c=50)": ("h2", "mcp.windowsforum.com", "64k.bin"),
+    "Static 64 KiB H1 (c=50)": ("h1", "mcp.windowsforum.com", "64k.bin"),
+}
+THREEWAY_SERVERS = ("httpjet", "nginx", "openlitespeed")
+
+
+def validate_threeway(assets, charts):
+    """A three-server chart must equal a receipt: the sprint medians of a
+    threeway-v<version>-*.json written by scripts/bench-official.sh in the server
+    repository. A chart for a version with no receipt predates them and is skipped."""
+    import json
+
+    for name, chart in charts.items():
+        match = re.fullmatch(r"v(\d)(\d)(\d+)-loopback-servers", name)
+        if not match:
+            continue
+        version = ".".join(match.groups())
+        receipts = sorted(assets.glob(f"threeway-v{version}-*.json"))
+        if not receipts:
+            continue
+        _, _, unit, series, rows, _ = chart
+        if unit != "k req/s" or len(series) != len(THREEWAY_SERVERS):
+            raise ValueError(f"{name}: expected httpjet, nginx and OpenLiteSpeed in k req/s")
+        problems = []
+        for receipt in receipts:
+            summary = json.loads(receipt.read_text())
+            medians = {}
+            for row in summary["rows"]:
+                if row["shape"] != "sprint" or row["keepalive"] == "0":
+                    continue
+                key = (row["protocol"], row["vhost"], row["path"].rsplit("/", 1)[-1])
+                medians[key] = {
+                    server: measured.get("rps_median") for server, measured in row["servers"].items()
+                }
+            problem = None
+            for label, values in rows:
+                expected = medians.get(THREEWAY_ROWS.get(label))
+                if expected is None:
+                    problem = f"{label}: no such row in {receipt.name}"
+                    break
+                for server, value in zip(THREEWAY_SERVERS, values, strict=True):
+                    want = expected.get(server)
+                    if (value is None) != (want is None) or (
+                        value is not None and abs(want / 1000 - value) > 0.0501
+                    ):
+                        problem = f"{label} / {server} = {value}; {receipt.name} has {want}"
+                        break
+                if problem:
+                    break
+            if problem is None:
+                break
+            problems.append(problem)
+        else:
+            raise ValueError(f"{name} matches no receipt: " + "; ".join(problems))
+

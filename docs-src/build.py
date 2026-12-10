@@ -8,7 +8,7 @@ Markers inside a body:  <!--diagram:NAME|caption html-->
 import html, json, os, re, subprocess, sys
 from pathlib import Path
 
-from validate_sources import validate_benchmarks, validate_cli, validate_pages
+from validate_sources import validate_benchmarks, validate_cli, validate_pages, validate_threeway
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES = os.path.join(HERE, 'pages')
@@ -683,6 +683,7 @@ def main():
     validate_pages(Path(HERE), [entry[0] for entry in ORDER], CHARTS)
     validate_cli(Path(HERE))
     validate_benchmarks(Path(ASSETS), CHARTS)
+    validate_threeway(Path(ASSETS), CHARTS)
     load_state()
     # minify docs.css first so we can inline docs.min.css into every page <head>
     subprocess.run([ESBUILD, os.path.join(ASSETS, 'docs.css'), '--minify', '--log-level=warning', '--outfile=' + os.path.join(ASSETS, 'docs.min.css')], check=True)
@@ -815,7 +816,7 @@ def main():
     for af in ('docs.min.css', 'docs.min.js', 'search-index.min.js', 'favicon.svg'):
         shutil.copy2(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))
     for af in os.listdir(ASSETS):  # benchmark result files the pages link to
-        if af.endswith('.tsv'):
+        if af.endswith('.tsv') or (af.startswith('threeway-') and af.endswith('.json')):
             shutil.copy2(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))
         elif os.path.isdir(os.path.join(ASSETS, af)):  # raw-log trees (release sweeps)
             shutil.copytree(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))
