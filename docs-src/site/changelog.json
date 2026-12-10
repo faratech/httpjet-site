@@ -1,18 +1,22 @@
 {
  "source": "github.com/faratech/httpjet release tags and commit messages",
- "generated": "2026-12-09",
+ "generated": "2026-12-10",
  "releases": [
   {
    "version": "0.3.4",
-   "tag": "v0.3.4",
+   "tag": "v0.3.4-2",
    "date": "2026-12-08",
-   "commits": 1,
-   "rebuilds": [],
+   "commits": 2,
+   "rebuilds": [
+    "v0.3.4-2"
+   ],
    "changes": [
     "64 KiB files over HTTP/3 are now spread across every CPU core: 18,746 to 32,191 requests per second in the dedicated lab",
     "PHP requests from signed-in members now take a faster path",
     "PHP POST requests that answer with a redirect or client error are now finished on the same core",
-    "103 Early Hints responses are now replayed inline"
+    "103 Early Hints responses are now replayed inline",
+    "Rebuild v0.3.4-2 (December 10): connections that arrive in a large burst are no longer closed before they are served; a new counter, httpjet_accept_queue_drops_total, reports any that still are",
+    "Rebuild v0.3.4-2: rewrite-rule preparation now finishes before the server starts accepting connections"
    ]
   },
   {
