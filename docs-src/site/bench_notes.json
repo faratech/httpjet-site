@@ -1,0 +1,45 @@
+{
+ "_comment": "Plain-language summaries shown above each section of /benchmarks/. Keys are the start of the section's <h2> text in benchmarks/index.html; a section with no key gets no summary. Every statement must come from that section's own text.",
+ "method": {
+  "title": "How these runs are made",
+  "summary": "All traffic is loopback-only (127.0.0.1), so no Cloudflare and no internet traffic is involved. The ab tool drives HTTP/1.1 and h2load drives HTTP/2. The \"light\" test site has almost no rewrite rules, the \"heavy\" one runs the production ~130-rule .htaccess front controller, and PHP goes through httpjet's native LSAPI to an isolated lsphp pool."
+ },
+ "sections": {
+  "Origin full-page cache": {
+   "title": "Page cache: cached page against full PHP",
+   "summary": "httpjet's page cache (a clean-room equivalent of LSCache) serves a cacheable guest pageview from memory instead of rendering it through PHP and MySQL. The report gives about 40x the throughput for a cache hit versus a full PHP render, with p50 latency of 2 ms against ~34 ms, on loopback HTTPS with an isolated 8-worker instance."
+  },
+  "Codegen tier": {
+   "title": "Compiler settings and a faster build",
+   "summary": "This section covers build settings: native CPU targeting, the mimalloc memory allocator, and PGO (a way of compiling that uses a recorded run to optimise the program). In a same-session A/B test on loopback, the heavy .htaccess site gained +11.8% (about 75k to 84k RPS) and the light site +5.2%."
+  },
+  "Concurrency fix": {
+   "title": "Fix for slow concurrent requests (2026-06-07)",
+   "summary": "A bug made concurrent requests for the same uncacheable URL, such as /robots.txt, queue up one at a time and wait up to 10 s. On the heavy .htaccess site at c=50 (live production loopback), HTTP/1.1 went from 298 RPS to 72,371 RPS, and HTTP/2 from 2,939 RPS to 165,939 RPS."
+  },
+  "Static throughput": {
+   "title": "Static file speed by size and load",
+   "summary": "These charts show static file throughput by file size for HTTP/1.1 and HTTP/2, and by concurrency for a 1 KB file. They also cover the cost of the light versus heavy rewrite site, PHP/LSAPI throughput, latency for a 64 KB file, and keep-alive versus cold connections. The section itself gives no written results."
+  },
+  "CPU profiles": {
+   "title": "Where the CPU time goes",
+   "summary": "This section shows five flamegraphs, which are charts of where a program spends its CPU time. They are labelled h2-confined (with and without the fix), php-get, rewrite-heavy and static-h2-1k, and each opens as an interactive SVG. The section gives no written findings."
+  },
+  "Key findings": {
+   "title": "Main results in brief",
+   "summary": "The page cache is the headline: a cacheable guest pageview goes from a full PHP render to a memory serve, p50 2 ms. Build settings gave heavy .htaccess +11.8% and light +5.2%. In the then-current build httpjet led LiteSpeed on most raw-serving tests, except the heavy .htaccess HTTP/2 rewrite (about 161k vs 207k)."
+  },
+  "Recent optimizations": {
+   "title": "Six speed changes shipped on 2026-06-07",
+   "summary": "Six changes were deployed to both production nodes at the time, the main one being the concurrent-request fix above. Others include spreading one busy HTTP/2 connection across cores (52.5k to 116k RPS on one connection with 64 streams) and a 1 s memo for static file lookups (+11% heavy-rewrite, +12% static serving throughput)."
+  },
+  "Optimization opportunities": {
+   "title": "What the profiling says to work on next",
+   "summary": "Profiling listed remaining targets: the once-per-request rewrite prefilter search, memory allocation in the PHP path, and a stateless TLS session ticketer for faster resumed connections. It also says the 64 KB POST limit (about 0.9k RPS on both servers) is an LSAPI body-framing ceiling, not specific to httpjet."
+  },
+  "LiteSpeed comparison": {
+   "title": "Comparison with LiteSpeed (2026-06 data)",
+   "summary": "httpjet's 2026-06-07 build was compared with a LiteSpeed A/B from 2026-06-01, which was not re-run, so it is not a simultaneous test. httpjet led on nearly every axis, for example HTTP/2 static 1 KB c=50 at about 251k vs 220k RPS. LiteSpeed still led heavy .htaccess HTTP/2 (about 207k vs 161k) and HTTP/2 PHP (about 53k vs 40k)."
+  }
+ }
+}

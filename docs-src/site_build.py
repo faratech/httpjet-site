@@ -380,6 +380,16 @@ def build_benchmarks(ctx, out):
     OLD_WRITEUPS = ('Origin full-page cache', 'Codegen tier', 'Concurrency fix', 'CPU profiles', 'Key findings',
                     'Recent optimizations', 'Optimization opportunities', 'LiteSpeed comparison')
     cur, hist, raw, nrows, files = [], [], '', 0, []
+    # site/bench_notes.json: a plain title and a two-line summary per section, shown above the suite's own output
+    npath = os.path.join(SRC, 'bench_notes.json')
+    notes = json.loads(read(npath)) if os.path.exists(npath) else {'sections': {}}
+
+    def block(title, inner, is_open):
+        n = next((v for k, v in notes.get('sections', {}).items() if title.startswith(k)), None)
+        if not n:
+            return f'<details class="bm-sec"{" open" if is_open else ""}><summary><h3>{title}</h3></summary><div>{inner}</div></details>'
+        return (f'<div class="bm-sum"><h3>{E(n["title"])}</h3><p>{E(n["summary"])}</p>'
+                f'<details{" open" if is_open else ""}><summary>Original report section: {title}</summary><div>{inner}</div></details></div>')
     for h, p in secs:
         title, inner = h.group(1), fix(p[h.end():])
         if title.startswith('Raw data'):
@@ -387,9 +397,9 @@ def build_benchmarks(ctx, out):
         elif title.startswith('Download'):
             files = re.findall(r'<a href="(/benchmarks/data/([^"]+))">', inner)
         elif title.startswith(OLD_WRITEUPS) or re.search(r'2026-0[1-8]-\d\d', title):
-            hist.append(f'<details class="bm-sec"><summary><h3>{title}</h3></summary><div>{inner}</div></details>')
+            hist.append(block(title, inner, False))
         else:
-            cur.append(f'<details class="bm-sec" open><summary><h3>{title}</h3></summary><div>{inner}</div></details>')
+            cur.append(block(title, inner, False))
     day = lambda name: (re.findall(r'(20\d{6})', name) or ['0'])[-1]
     files.sort(key=lambda f: (day(f[1]), f[1]), reverse=True)
     newest = day(files[0][1]) if files else '0'
@@ -403,7 +413,8 @@ def build_benchmarks(ctx, out):
             f'<details class="bm-sec" open><summary><h3>Files from the newest run ({nice(newest)})</h3></summary><div><ul class="bm-files">{li(latest)}</ul></div></details>',
             f'<details class="bm-sec"><summary><h3>All {len(files)} CSV files, newest first</h3></summary><div><ul class="bm-files">{li(files)}</ul></div></details>',
             '\n'.join(cur),
-            '<details class="bm-sec"><summary><h3>How these runs are made</h3></summary><div>' + fix(parts[0]) + '</div></details>']
+            ('<div class="bm-sum"><h3>' + E(notes['method']['title']) + '</h3><p>' + E(notes['method']['summary']) + '</p><details><summary>Original method note</summary><div>' + fix(parts[0]) + '</div></details></div>')
+            if notes.get('method') else '<details class="bm-sec"><summary><h3>How these runs are made</h3></summary><div>' + fix(parts[0]) + '</div></details>']
     if hist:
         body += ['<h2 class="h2big bm-h">Write-ups from early development</h2>',
                  '<p class="bm-old">These sections were written in mid-2026, while httpjet was being built, and are kept for the record. '
@@ -668,7 +679,7 @@ def build_perf(ctx, out, meta, tpl, raw):
         inner = (f'<p class="crumbs"><a href="/performance/">Performance</a><span>/</span><a href="/performance/releases/">Releases</a><span>/</span>v{vs}</p>\n'
                  f'<h1>v{vs} benchmarks</h1>\n<p class="lede">{(date + ". ") if date else ""}{summary}Tables, charts and raw files follow.</p>\n'
                  + body + f'\n<nav class="pager" aria-label="Releases">{newer}{older}</nav>')
-        emit(f'/performance/v{vs}/', f'v{vs} benchmarks — httpjet performance', f'Measured results for httpjet v{vs}{", " + date if date else ""}.', inner)
+        emit(f'/performance/v{vs}/', f'v{vs} benchmarks — httpjet performance', f'Measured results for httpjet v{vs}{", " + date if date else ""}: throughput and latency tables, charts and the raw data files.', inner)
         rows.append(f'<tr><th scope="row"><a href="/performance/v{vs}/">v{vs}</a></th><td>{E(date) or "—"}</td><td>{E(heading)}</td>'
                     f'<td>{"; ".join(E(l) + " " + t for l, t in ch[:1]) or "—"}</td></tr>')
         chips.append(f'<a class="chip" href="/performance/v{vs}/"><b>v{vs}</b>{" · " + E(date) if date else ""}</a>')
@@ -944,9 +955,11 @@ def main():
     # old deep links (/performance/#release-0-3-4, /docs/page-cache#tiers) -> the page that holds the section now
     client_map = {'/performance/': {i: p for i, p in perf_anchors.items() if p != '/performance/'}}
     for fam, ids in doc_anch.items():
-        moved = {i: '/docs/' + s for i, s in ids.items() if s != fam}
-        if moved:
-            client_map['/docs/' + fam] = moved
+        # every page of the family, not only its first: a section can move out of a child page too
+        for page in {fam} | set(ids.values()):
+            moved = {i: '/docs/' + s for i, s in ids.items() if s != page}
+            if moved:
+                client_map['/docs/' + page] = moved
 
     idx_js = read(os.path.join(a.out, 'docs', 'assets', 'search-index.min.js'))
     site_js = (f'window.__hjIndexVer="{vers(idx_js)}";window.__hjAnchors=' + json.dumps(client_map, separators=(',', ':')) + ';\n' + js + '\n')

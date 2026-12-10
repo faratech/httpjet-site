@@ -82,3 +82,10 @@ site's chrome from `docs-src/site/`, on top of the bundle `build.py` produces.
   headings), tall diagrams and code blocks are clipped, and long tables show their first rows. A
   deep link, an in-page link, find-in-page, a filter box or printing opens what it needs. Without
   JavaScript everything is open. A section that holds a widget or tabs is never folded.
+- **Splitting a long plain-language page further** needs no rewriting: add a `pages.json` entry with
+  `"from": "<page it is cut from>"` and `"sections": [h2 ids]`. The sections move to the new page at
+  build time, the page they came from gets a short pointer, and old `#anchor` links are forwarded.
+  Ten pages are cut this way (for example `security-filtering`, `admin-api-write`, `lsapi-deploys`).
+- **`site/bench_notes.json`** holds the plain title and summary shown above each section of
+  `/benchmarks/`, keyed by the start of the section's heading in `benchmarks/index.html`. A new
+  section in that file shows without a summary until a key is added.

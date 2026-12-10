@@ -117,9 +117,118 @@
   "kind": "reference"
  },
  "certificates-acme": {
-  "title": "ACME and OCSP",
-  "desc": "Automatic certificate issuance and renewal with ACME, and OCSP stapling: setup, rules and limits.",
+  "title": "ACME certificates",
+  "desc": "Automatic certificate issuance and renewal with ACME: setup, rules and limits.",
   "parent": "certificates",
+  "kind": "reference"
+ },
+ "page-cache-keys": {
+  "title": "Cache keys and storing",
+  "desc": "How a cached page is keyed and what happens when a response is stored.",
+  "parent": "page-cache",
+  "from": "page-cache-internals",
+  "sections": [
+   "keys",
+   "store"
+  ],
+  "kind": "reference"
+ },
+ "architecture-requests": {
+  "title": "How a request is handled",
+  "desc": "Transport paths, the request pipeline and configuration generations.",
+  "parent": "architecture",
+  "from": "architecture",
+  "sections": [
+   "transport-paths",
+   "pipeline",
+   "generations"
+  ],
+  "kind": "reference"
+ },
+ "rewrite-access": {
+  "title": "Access control and passwords",
+  "desc": "Allow and deny rules and Basic authentication in .htaccess files.",
+  "parent": "rewrite",
+  "from": "rewrite",
+  "sections": [
+   "access-control",
+   "basic-auth"
+  ],
+  "kind": "reference"
+ },
+ "security-filtering": {
+  "title": "GeoIP, PROXY protocol and WAF",
+  "desc": "Country and network rules, the PROXY protocol, and the web application firewall options.",
+  "parent": "security",
+  "from": "security",
+  "sections": [
+   "geo",
+   "proxy-protocol",
+   "waf",
+   "middleware-waf"
+  ],
+  "kind": "reference"
+ },
+ "page-cache-storage": {
+  "title": "Page cache storage",
+  "desc": "The storage tiers of the page cache and how variants of a page are kept.",
+  "parent": "page-cache",
+  "from": "page-cache-operations",
+  "sections": [
+   "tiers",
+   "variants"
+  ],
+  "kind": "reference"
+ },
+ "protocols-http2": {
+  "title": "HTTP/2 in detail",
+  "desc": "The native HTTP/2 implementation, its limits and header compression.",
+  "parent": "protocols",
+  "from": "protocols-internals",
+  "sections": [
+   "http2",
+   "hpack"
+  ],
+  "kind": "reference"
+ },
+ "admin-api-write": {
+  "title": "Write API",
+  "desc": "The local write API for changing configuration: requests, tokens, limits and results.",
+  "parent": "admin-api",
+  "from": "admin-api",
+  "sections": [
+   "write"
+  ],
+  "kind": "reference"
+ },
+ "extensions-waf": {
+  "title": "WAF sidecar",
+  "desc": "Connect an outside web application firewall process to httpjet.",
+  "parent": "extensions",
+  "from": "extensions",
+  "sections": [
+   "waf"
+  ],
+  "kind": "reference"
+ },
+ "lsapi-deploys": {
+  "title": "Zero-downtime PHP deploys",
+  "desc": "Run PHP as its own service so the web server and PHP can each restart without dropping requests.",
+  "parent": "lsapi",
+  "from": "lsapi",
+  "sections": [
+   "zero-downtime"
+  ],
+  "kind": "reference"
+ },
+ "certificates-ocsp": {
+  "title": "OCSP stapling",
+  "desc": "Attach a fresh certificate revocation status to the TLS handshake: setup, rules and limits.",
+  "parent": "certificates",
+  "from": "certificates-acme",
+  "sections": [
+   "ocsp"
+  ],
   "kind": "reference"
  }
 }
