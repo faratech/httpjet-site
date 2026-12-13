@@ -1,11 +1,11 @@
 {
   "_comment": "Single source of truth for numbers and links on the marketing pages. Every value must trace to docs-src/pages/*.html or the httpjet source repository docs; the 'source' keys say where.",
-  "version": "0.3.4",
-  "commit": "a3462fb",
-  "release_date": "December 8, 2026",
-  "release_anchor": "/performance/v0.3.4/",
-  "headline": "Logged-in PHP pages 60–67% faster, large HTTP/3 downloads +72%",
-  "headline_source": "docs-src/pages/performance.html #release-0-3-4 (on-core member PHP +60–67% req/s; H3 64 KiB +71.7%)",
+  "version": "0.3.5",
+  "commit": "f4f9ab8",
+  "release_date": "December 13, 2026",
+  "release_anchor": "/performance/v0.3.5/",
+  "headline": "Throughput within 2% of v0.3.4 across 17 lab tests",
+  "headline_source": "Measured v0.3.5 against v0.3.4 on December 13, 2026. See docs-src/pages/performance.html #release-0-3-5.",
   "platforms": "Linux · amd64 and arm64",
   "license": "GPL-3.0",
   "rust_min": "1.100",
@@ -16,12 +16,12 @@
   "docker_cmd": "curl -fsSLo compose.yaml https://raw.githubusercontent.com/faratech/httpjet/main/packaging/docker/compose.yaml\ncurl -fsSLo seccomp-httpjet.json https://raw.githubusercontent.com/faratech/httpjet/main/packaging/oci/seccomp-httpjet.json\ndocker compose up -d",
   "source_cmd": "git clone https://github.com/faratech/httpjet.git\ncd httpjet\ncargo build --locked --release -p httpjet",
   "stats": {
-    "h2_empty": "1.51M",
-    "h2_empty_source": "0.3.4 dedicated lab, 1,509,725 empty H2 req/s, 10-round median (docs-src/pages/performance.html #release-0-3-4)",
-    "h3_empty": "200K",
+    "h2_empty": "2.20M",
+    "h2_empty_source": "v0.3.5, 2,197,697 empty H2 responses per second, median of 10 rounds. See #release-0-3-5.",
+    "h3_empty": "594.8k",
     "cache_x": "40×",
     "cache_x_source": "docs/performance: 152 KB page, 19,215 req/s from cache vs 480 req/s through PHP",
-    "h3_empty_source": "0.3.4 dedicated lab, 200,501 empty H3 req/s"
+    "h3_empty_source": "v0.3.5, 594,773 empty H3 responses per second, median of 10 rounds. See #release-0-3-5."
   },
   "sites": [
     "WindowsForum.com",
@@ -59,5 +59,6 @@
       "Download",
       "/download/"
     ]
-  ]
+  ],
+  "benchmark_run": "v0.3.5-20261213"
 }

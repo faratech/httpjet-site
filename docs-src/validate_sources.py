@@ -1,6 +1,7 @@
 """Check documentation inputs before rendering the public site."""
 import csv
 import html
+import math
 from pathlib import Path
 import re
 from statistics import median
@@ -71,6 +72,43 @@ WORKLOADS = {
     "H3 PHP/LSAPI": "php-h3",
     "H3 static 64 KiB": "big-h3",
 }
+
+
+def release_samples(assets, protocol, stamp, versions):
+    """Require complete, successful rounds and recompute the published medians."""
+    def read(name):
+        with (assets / name).open(newline="") as handle:
+            return list(csv.DictReader(handle, delimiter="\t"))
+
+    rounds = read(f"release-matched-{protocol}-rounds-{stamp}.tsv")
+    summary = read(f"release-matched-{protocol}-{stamp}.tsv")
+    suffixes = ("-h1", "-h2") if protocol == "h12" else ("-h3",)
+    expected = {(version, case) for version in versions for case in WORKLOADS.values()
+                if case.endswith(suffixes) and case != "wrk-h1"}
+    entries = {(r["version"], r["workload"]): r for r in summary}
+    if set(entries) != expected or len(summary) != len(expected):
+        raise ValueError(f"{stamp} {protocol} has missing or duplicate summaries")
+    samples = {key: {} for key in entries}
+    for row in rounds:
+        key = row["version"], row["workload"]
+        turn = int(row["round"])
+        if key not in samples or turn in samples[key] or not 1 <= turn <= 10:
+            raise ValueError(f"{stamp} unexpected trial {key} in round {turn}")
+        if int(row["failed"]) or int(row["successful_requests"]) != int(entries[key]["requests_per_round"]):
+            raise ValueError(f"{stamp} incomplete trial {key} in round {turn}")
+        values = [float(row[m]) for m in ("rps", "p50_ms", "p99_ms")]
+        if not all(math.isfinite(v) and v > 0 for v in values) or values[1] > values[2]:
+            raise ValueError(f"{stamp} invalid timings for {key}")
+        samples[key][turn] = values
+    for key, trials in samples.items():
+        entry = entries[key]
+        if len(trials) != int(entry["rounds"]) or len(trials) != 10 or int(entry["requests_per_round"]) <= 0:
+            raise ValueError(f"{stamp} missing rounds for {key}")
+        for i, metric in enumerate(("median_rps", "median_p50_ms", "median_p99_ms")):
+            observed = median(values[i] for values in trials.values())
+            if not math.isclose(observed, float(entry[metric]), rel_tol=0, abs_tol=0.000001):
+                raise ValueError(f"{stamp} {key} disagrees with the rounds for {metric}")
+    return samples
 
 
 def validate_benchmarks(assets, charts):
@@ -186,6 +224,11 @@ def validate_benchmarks(assets, charts):
         for row in csv.DictReader(f, delimiter="\t"):
             if row["version"] == "0.3.4":
                 samples_by_run[("v0.3.4", row["workload"])] = [float(row["median_rps"]) / 1000] * 3
+    for protocol in ("h12", "h3"):
+        series = release_samples(assets, protocol, "2026-12-13-v0.3.5", ("0.3.4", "0.3.5"))
+        for (version, workload), rounds in series.items():
+            if version == "0.3.5":
+                samples_by_run[("v" + version, workload)] = [v[0] / 1000 for v in rounds.values()]
     script = (assets / "docs.js").read_text()
     start = script.index("var CURVES = [")
     end = script.index("var curCurve =", start)
@@ -202,7 +245,7 @@ def validate_benchmarks(assets, charts):
             for key, workload in workloads.items():
                 value = float(re.search(rf'"?{key}"?\s*:\s*([\d.]+)', point)[1])
                 samples = samples_by_run.get((version, workload), [])
-                if len(samples) != 3 or abs(median(samples) - value) > 0.0501:
+                if len(samples) != (10 if version == "v0.3.5" else 3) or abs(median(samples) - value) > 0.0501:
                     raise ValueError(f"{name}: {version} / {workload} = {value}; receipts: {samples}")
         expected = {version for version, workload in samples_by_run if workload in workloads.values()}
         if seen != expected:

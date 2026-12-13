@@ -9,5 +9,7 @@ SRC=${1:-/web/public_html/admin/httpjet/benchmarks}
 DST=$(cd "$(dirname "$0")/.." && pwd)/benchmarks
 [ -f "$SRC/index.html" ] || { echo "no benchmark page at $SRC" >&2; exit 1; }
 mkdir -p "$DST"
-rsync -a --delete "$SRC/" "$DST/"
+# Site-owned per-round CSVs come from the matched release and three-server runs.
+# Keep them across refreshes of the separate generated suite.
+rsync -a --delete --exclude='/data/release-v*-*.csv' "$SRC/" "$DST/"
 echo "synced $SRC -> $DST ($(du -sh "$DST" | cut -f1))"

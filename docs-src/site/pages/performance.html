@@ -3,7 +3,7 @@
   <div class="container">
     <div class="eyebrow">Performance</div>
     <h1 class="title">How fast is httpjet, <span class="grad">in plain terms?</span></h1>
-    <p class="lede">Benchmarks only help if you know what they measure. Here are the headline results and what they mean for your visitors. Every release has its own page of detailed results.</p>
+    <p class="lede">Compare request rate, latency and CPU time in v0.3.5.</p>
   </div>
 </section>
 
@@ -12,13 +12,13 @@
 <!--threeway-card:start-->
     <div class="pf-card">
       <h2>Same small file, three servers</h2>
-      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. httpjet and OpenLiteSpeed are close: httpjet serves about 8% more and their runs overlap. httpjet serves about 2.5 times as many as nginx.</p>
+      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. httpjet and OpenLiteSpeed were close. httpjet served about 5% more and the ranges overlapped. httpjet served about 2.2 times as many as nginx.</p>
       <div class="bars">
-        <div class="bar-row"><div class="lbl"><b>httpjet 0.3.4</b><span class="num">449,100 / s</span></div><div class="bar-track"><div class="fill us" style="width:100%"></div></div></div>
-        <div class="bar-row"><div class="lbl"><span>OpenLiteSpeed</span><span class="num">415,100 / s</span></div><div class="bar-track"><div class="fill" style="width:92%"></div></div></div>
-        <div class="bar-row"><div class="lbl"><span>nginx 1.30.4</span><span class="num">178,300 / s</span></div><div class="bar-track"><div class="fill" style="width:40%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><b>httpjet 0.3.5</b><span class="num">412,700 / s</span></div><div class="bar-track"><div class="fill us" style="width:100%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>OpenLiteSpeed</span><span class="num">392,800 / s</span></div><div class="bar-track"><div class="fill" style="width:95%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>nginx 1.30.4</span><span class="num">186,600 / s</span></div><div class="bar-track"><div class="fill" style="width:45%"></div></div></div>
       </div>
-      <p class="pf-note">Middle result of 9 runs of 20,000 requests, servers taking turns. Run for ten seconds instead: httpjet 613,500, OpenLiteSpeed 463,200, nginx 274,300. With heavy <code>.htaccess</code> rules httpjet serves 302,100; OpenLiteSpeed (285,400) and nginx (176,300) skip those rules here, and OpenLiteSpeed serves 182,600 with them on. v0.3.4, production host, December 10, 2026, no real network. <a href="#release-0-3-4">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>
+      <p class="pf-note">Middle result of 9 runs of 20,000 requests, servers taking turns. Over ten seconds, httpjet served 596,000 requests/s, OpenLiteSpeed 445,200, nginx 260,300. With heavy <code>.htaccess</code> rules httpjet served 305,900 requests/s. OpenLiteSpeed (307,000) and nginx (156,500) skipped those rules here, and OpenLiteSpeed served 182,300 with them on. Shared host, loopback, December 13, 2026. <a href="#release-0-3-5-servers">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>
     </div>
 <!--threeway-card:end-->
     <div class="pf-card">
@@ -36,14 +36,15 @@
 <section class="section">
   <div class="container">
     <h2 class="h2big">What v{{facts.version}} changed</h2>
-    <p class="lede">Each release is measured against the one before it, back to back on the same lab machine.</p>
+    <p class="lede">Throughput stayed within 2% of v0.3.4 across all 17 dedicated lab tests.</p>
     <div class="wins">
-      <div><div class="big grad">+72%</div><div class="what">Large files over HTTP/3</div><p>64 KiB files over HTTP/3: 18,746 → 32,191 per second, now spread across every CPU core.</p></div>
-      <div><div class="big grad">+61%</div><div class="what">Pages for signed-in members</div><p>PHP pages for logged-in visitors over HTTP/2: 34,961 → 56,178 per second, and the slowest responses take about half as long. This is a test of logged-in visitors only; PHP speed for everyone else was unchanged.</p></div>
-      <div><div class="big grad">−28%</div><div class="what">Slowest PHP responses on HTTP/3</div><p>The slowest 1 in 100 PHP requests over HTTP/3 went from 15.6 ms to 11.2 ms.</p></div>
+      <div><div class="big grad">2.20M</div><div class="what">HTTP/2 requests per second</div><p>An empty response isolates protocol work. The rate rose 1.72%, less than the typical variation between two runs of the same build.</p></div>
+      <div><div class="big grad">−8.93%</div><div class="what">Median time for a 64 KiB file over HTTP/2</div><p>The median fell from 0.92 to 0.84 ms. Throughput for the same file rose 1.48%.</p></div>
+      <div><div class="big grad">−5.08%</div><div class="what">Median time for a 64 KiB file over HTTP/3</div><p>The median fell from 6.63 to 6.30 ms, while p99 rose.</p></div>
     </div>
-    <p class="pf-note"><strong>What got slower.</strong> Three small-response tests over HTTP/3 dropped in the same run: empty responses −7% (215,895 → 200,501 per second), heavy <code>.htaccess</code> −9% and cached pages −6.5%. In the general lab tests (static files, cached pages, ordinary PHP), HTTP/1.1 and HTTP/2 stayed within about 3% of the previous release.</p>
-    <p class="pf-note">Dedicated lab, December 8, 2026, 0 errors. <a href="/performance/v0.3.4/">Full v{{facts.version}} results</a> · <a href="#timeline">Speed across every release</a></p>
+    <p class="pf-note"><strong>What got slower.</strong> HTTP/3 p99 rose 38.84% for 64 KiB files in the short run and 5.11% in a longer repeat. PHP p99 rose 7.59% over HTTP/3. The largest rate drop was 1.63% for 1 KiB over HTTP/2.</p>
+    <p class="pf-note">A separate <a href="/performance/v0.3.5/#release-0-3-5-native">x86-64 and ARM64 test</a> with file-backed caching measured 30.59% higher throughput and 35.07% less CPU per request.</p>
+    <p class="pf-note">December 13, 2026 · 53.2 million requests across 17 workloads · zero errors. <a href="{{facts.release_anchor}}">All v{{facts.version}} results and controls</a> · <a href="#timeline">Speed across releases</a></p>
   </div>
 </section>
 
@@ -51,7 +52,7 @@
 <section class="section">
   <div class="container">
     <h2 class="h2big">Results by release</h2>
-    <p class="lede">Each release has a short page of its own: what changed, the tables, the charts and the raw files.</p>
+    <p class="lede">Explore the tables, charts and measurements for each release.</p>
     <div class="chips rel-chips">{{perf_release_chips}}<a class="chip" href="/performance/releases/"><b>All releases →</b></a></div>
   </div>
 </section>

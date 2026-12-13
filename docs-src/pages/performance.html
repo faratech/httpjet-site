@@ -2,10 +2,10 @@
     <p class="lede">httpjet is fast — and these docs are strict about <em>where</em> the time goes. Every figure names its regime, because a <strong>loopback benchmark</strong> (synthetic, on-box, PGO build) is not the same thing as <strong>production telemetry</strong> (real CDN-fronted traffic). The historical production samples describe one site and traffic mix; they are not a prediction for every deployment.</p>
 
     <div class="stats">
-      <div class="stat accent"><div class="v">1,592.6<span class="u">k rps</span></div><div class="l">0.3.3 H2 empty body, dedicated lab, 10-round matched (p99 0.273 ms)</div></div>
-      <div class="stat accent"><div class="v">220.0<span class="u">k rps</span></div><div class="l">0.3.3 HTTP/3 empty body, dedicated lab, 10-round matched (+6.6%, p99 &minus;30.2%)</div></div>
-      <div class="stat accent"><div class="v">1,144.0<span class="u">k rps</span></div><div class="l">0.3.3 H2 cookied guest page-cache hit (+45.2%, p50 0.354 ms, p99 &minus;33.6%)</div></div>
-      <div class="stat"><div class="v">70.8<span class="u">k rps</span></div><div class="l">0.3.3 PHP/LSAPI over H1 (+17.6%, sub-ms p99 0.933 ms; H2 PHP 67.2k +19.6%)</div></div>
+      <div class="stat accent"><div class="v">2.20M<span class="u"> req/s</span></div><div class="l">0.3.5 HTTP/2 empty response, p99 0.226 ms</div></div>
+      <div class="stat accent"><div class="v">594.8k<span class="u"> req/s</span></div><div class="l">0.3.5 HTTP/3 empty response, p99 0.841 ms</div></div>
+      <div class="stat accent"><div class="v">1.61M<span class="u"> req/s</span></div><div class="l">0.3.5 HTTP/2 cached page with a guest cookie, p99 0.589 ms</div></div>
+      <div class="stat"><div class="v">82.7k<span class="u"> req/s</span></div><div class="l">0.3.5 HTTP/1.1 PHP over LSAPI, p99 0.797 ms</div></div>
       <div class="stat accent"><div class="v">40<span class="u">×</span></div><div class="l">cache hit vs the same page through PHP</div></div>
       <div class="stat"><div class="v">0.2<span class="u">%</span></div><div class="l">httpjet's request phases, June 2026 production telemetry</div></div>
       <div class="stat"><div class="v">1.55<span class="u">IPC</span></div><div class="l">h2 hit path at saturation, June 2026 (hardware counters)</div></div>
@@ -24,9 +24,9 @@
 
     <section>
       <h2 id="timeline">Performance across builds — interactive presentation</h2>
-      <p>The <strong>Release Speed Curve</strong> shows the November 21 sweep and the separate 0.2.5 through 0.3.4 runs on November 22–December 9. Dashed segments mark the boundary between runs.</p>
-      <p>Each run used a dedicated <code>c4-highmem-8</code> VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Explore the charts, build slides, or comparison view.</p>
-      <div class="bexp" id="all-builds-curve" aria-label="Release speed curve through 0.3.4 with separately measured runs">
+      <p>The <strong>Release Speed Curve</strong> shows the November 21 sweep and the separate 0.2.5 through 0.3.5 runs on November 22–December 13. Dashed segments mark the boundary between runs.</p>
+      <p>Each run used a dedicated <code>c4-highmem-8</code> VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Raw medians come from each dated run. The normalized view chains changes measured on the same VM. Select a point to open its build in the explorer.</p>
+      <div class="bexp" id="all-builds-curve" aria-label="Release speed curve through 0.3.5 with separately measured runs">
         <div class="bexp__curve"></div>
       </div>
 
@@ -111,6 +111,96 @@
         </table>
       </div>
       <p class="mini">Instructions show less native cache-hit work here. They count user-mode PMU over warmup plus measurement. They show no whole-machine CPU saving. Throughput and tails mixed under compiler load. The shipped claim therefore rests on the x86 ABBA. Source: <code>docs/pagecache-response-memo-experiment.md</code> in the source tree.</p>
+    </section>
+
+    <section>
+<h2 id="release-0-3-5">0.3.5 (<code>f4f9ab8</code>) · HTTP/1.1, HTTP/2 and HTTP/3 (December 13, 2026)</h2>
+<p>For 64 KiB HTTP/3 responses, p50 fell 5.08% while p99 rose 38.84%. A longer repeat narrowed the p99 increase to 5.11%. The file-backed tests below show how the workload mix affects throughput.</p>
+<p>We trained <a href="https://github.com/faratech/httpjet/tree/v0.3.4">v0.3.4</a> and <a href="https://github.com/faratech/httpjet/tree/v0.3.5">v0.3.5</a> separately with 84,000 requests each on one <code>c4-highmem-8</code> Spot VM. Four vCPUs ran the server and four ran the clients over loopback TLS. The <a href="https://github.com/faratech/httpjet/releases/tag/v0.3.5">portable packages</a> use different compiler settings.</p>
+<p>We alternated the order of the builds in ten pairs per workload. The 17 workloads completed <strong>53,200,000 requests without errors</strong>. Medians exclude the four same-build control pairs (21,280,000 requests).</p>
+<p>Rates are medians across rounds. Arrows show v0.3.4 → v0.3.5. Lower latency and CPU time are better. p50 is the median. At p99, 99% of requests have finished. CPU excludes PHP and the client.</p>
+<h3 id="release-0-3-5-h12">HTTP/1.1 and HTTP/2 on the Spot VM</h3>
+<p>HTTP/2 served 2.20 million empty responses per second, up 1.72%. With a 1 KiB file, HTTP/2 throughput fell 1.63% and p99 fell 4.89%. For a 64 KiB file the median HTTP/2 p99 fell 13.48%, but only five of ten pairs improved. The same-build controls varied by a similar amount.</p>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>0.3.4 req/s</th><th>0.3.5 req/s</th><th>Change</th><th>p50 (ms)</th><th>p99 (ms)</th><th>CPU (µs/req)</th></tr></thead><tbody>
+<tr><th scope="row">H2 empty body</th><td>2,160,597</td><td>2,197,697</td><td>+1.72%</td><td>0.069 → 0.069</td><td>0.230 → 0.226</td><td>0.90 → 0.89</td></tr>
+<tr><th scope="row">H2 static 1 KiB</th><td>1,860,375</td><td>1,830,095</td><td>−1.63%</td><td>0.082 → 0.082</td><td>0.245 → 0.234</td><td>1.15 → 1.12</td></tr>
+<tr><th scope="row">H2 static 64 KiB</th><td>175,603</td><td>178,195</td><td>+1.48%</td><td>0.918 → 0.837</td><td>1.855 → 1.605</td><td>16.37 → 16.22</td></tr>
+<tr><th scope="row">H2 rewrite rules</th><td>1,394,434</td><td>1,402,312</td><td>+0.56%</td><td>0.111 → 0.111</td><td>0.196 → 0.192</td><td>0.93 → 0.92</td></tr>
+<tr><th scope="row">H2 cached page</th><td>1,599,937</td><td>1,618,036</td><td>+1.13%</td><td>0.265 → 0.267</td><td>0.584 → 0.594</td><td>0.67 → 0.66</td></tr>
+<tr><th scope="row">H2 cached page with cookie</th><td>1,595,490</td><td>1,612,145</td><td>+1.04%</td><td>0.267 → 0.268</td><td>0.583 → 0.589</td><td>0.66 → 0.66</td></tr>
+<tr><th scope="row">H1 static 1 KiB</th><td>491,724</td><td>489,204</td><td>−0.51%</td><td>0.188 → 0.189</td><td>0.361 → 0.379</td><td>5.93 → 5.94</td></tr>
+<tr><th scope="row">H1 rewrite rules</th><td>449,495</td><td>452,351</td><td>+0.64%</td><td>0.205 → 0.205</td><td>0.369 → 0.348</td><td>6.11 → 6.05</td></tr>
+<tr><th scope="row">H1 PHP</th><td>82,312</td><td>82,733</td><td>+0.51%</td><td>0.449 → 0.455</td><td>0.828 → 0.797</td><td>19.49 → 19.59</td></tr>
+<tr><th scope="row">H2 PHP</th><td>79,876</td><td>80,664</td><td>+0.99%</td><td>1.565 → 1.550</td><td>1.905 → 1.900</td><td>18.95 → 18.94</td></tr>
+</tbody></table></div>
+<p>We used <code>h2load</code> on fresh connections and checked status counts and byte totals. Separate probes verified bodies and cache hits. The 37 KB cached page was public, including requests with a guest cookie.</p>
+<p><a href="assets/release-matched-h12-2026-12-13-v0.3.5.tsv">Medians (TSV)</a> · <a href="assets/release-matched-h12-rounds-2026-12-13-v0.3.5.tsv">All ten pairs (TSV)</a></p>
+<!--chart:v035-h12-throughput-->
+<!--chart:v035-h12-p99-->
+<h3 id="release-0-3-5-h3">HTTP/3 on the Spot VM</h3>
+<p>The p99 for 64 KiB files rose in eight of ten pairs. PHP p99 rose in all ten. The 1 KiB test changed little.</p>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>0.3.4 req/s</th><th>0.3.5 req/s</th><th>Change</th><th>p50 (ms)</th><th>p99 (ms)</th><th>CPU (µs/req)</th></tr></thead><tbody>
+<tr><th scope="row">H3 empty body</th><td>591,111</td><td>594,773</td><td>+0.62%</td><td>0.625 → 0.626</td><td>0.837 → 0.841</td><td>4.10 → 4.11</td></tr>
+<tr><th scope="row">H3 static 1 KiB</th><td>429,676</td><td>428,279</td><td>−0.33%</td><td>0.863 → 0.864</td><td>1.135 → 1.124</td><td>6.57 → 6.59</td></tr>
+<tr><th scope="row">H3 rewrite rules</th><td>218,634</td><td>218,859</td><td>+0.10%</td><td>1.722 → 1.725</td><td>2.115 → 2.117</td><td>7.18 → 7.21</td></tr>
+<tr><th scope="row">H3 cached page</th><td>198,989</td><td>198,217</td><td>−0.39%</td><td>1.886 → 1.892</td><td>2.309 → 2.332</td><td>7.66 → 7.69</td></tr>
+<tr><th scope="row">H3 cached page with cookie</th><td>196,551</td><td>195,095</td><td>−0.74%</td><td>1.920 → 1.921</td><td>2.375 → 2.381</td><td>7.68 → 7.68</td></tr>
+<tr><th scope="row">H3 PHP</th><td>50,927</td><td>50,451</td><td>−0.93%</td><td>7.486 → 7.598</td><td>8.565 → 9.214</td><td>47.22 → 47.00</td></tr>
+<tr><th scope="row">H3 static 64 KiB</th><td>51,024</td><td>51,413</td><td>+0.76%</td><td>6.633 → 6.296</td><td>11.453 → 15.901</td><td>75.56 → 76.12</td></tr>
+</tbody></table></div>
+<p>Both tags used the same rebuilt Quinn and Hyperium h3 client. The timer started after one warm-up on each of 96 connections with four streams apiece. We verified every response body. CPU includes warm-up and connection handling.</p>
+<p><strong>Longer 64 KiB test.</strong> Increasing the measured requests per build per round from 8,000 to 80,000 reduced the p99 difference from +38.84% to +5.11% (10.195 → 10.716 ms). Eight of ten pairs still had a higher p99. The median absolute difference between identical builds was 7.12%. <a href="assets/release-h3-64k-long-2026-12-13-v0.3.5.tsv">All 28 repeat measurements (TSV)</a></p>
+<p><a href="assets/release-matched-h3-2026-12-13-v0.3.5.tsv">Medians (TSV)</a> · <a href="assets/release-matched-h3-rounds-2026-12-13-v0.3.5.tsv">All ten pairs (TSV)</a></p>
+<!--chart:v035-h3-throughput-->
+<!--chart:v035-h3-p99-->
+<h3 id="release-0-3-5-native">Native x86-64 and ARM64 builds</h3>
+<p>Two origin hosts ran each version on private loopback listeners using one worker, private PHP pools and file-backed caches. Thirteen workloads ran over all three protocols with one or eight requests in flight. The hosts continued serving normal traffic.</p>
+<div class="tablewrap"><table><thead><tr><th>Scope</th><th>Requests per build</th><th>Throughput</th><th>Typical p50</th><th>Typical p99</th><th>CPU/request</th></tr></thead><tbody>
+<tr><th scope="row">Both hosts</th><td>2,808,000</td><td>+30.59%</td><td>−16.91%</td><td>−16.34%</td><td>−35.07%</td></tr>
+<tr><th scope="row">x86-64</th><td>1,404,000</td><td>+23.52%</td><td>−17.53%</td><td>−18.10%</td><td>−35.03%</td></tr>
+<tr><th scope="row">ARM64</th><td>1,404,000</td><td>+33.45%</td><td>−15.82%</td><td>−15.01%</td><td>−35.08%</td></tr>
+<tr><th scope="row">HTTP/1.1</th><td>936,000</td><td>+32.99%</td><td>−17.53%</td><td>−17.03%</td><td>−35.84%</td></tr>
+<tr><th scope="row">HTTP/2</th><td>936,000</td><td>+26.34%</td><td>−12.30%</td><td>−14.72%</td><td>−29.88%</td></tr>
+<tr><th scope="row">HTTP/3</th><td>936,000</td><td>+32.16%</td><td>−20.76%</td><td>−19.01%</td><td>−37.89%</td></tr>
+</tbody></table></div>
+<p>Each configuration ran ten pairs of 1,800 requests. Throughput uses summed time. Each latency delta is the median of the paired changes per configuration, then the median across configurations. Resampling whole rounds 5,000 times gave a 95% interval of +29.78% to +31.39% for combined throughput.</p>
+<p>Throughput rose 94.4% for a rewritten static file and 88.3% for a 16 KiB range. A small file at a fixed URL gained just 0.5%. The lab above used a RAM cache and more concurrency.</p>
+<p><a href="assets/release-native-summary-2026-12-13-v0.3.5.tsv">Totals and intervals (TSV)</a> · <a href="assets/release-native-rounds-2026-12-13-v0.3.5.tsv">Native measurements and controls (TSV)</a></p>
+<h3 id="release-0-3-5-method">How to read the differences</h3>
+<p>The largest rate changes were +1.72% for empty HTTP/2 responses and −1.63% for 1 KiB HTTP/2 files. Median absolute differences between identical builds were 2.64% and 1.99% respectively. Compare tags within this run because VM placement and clients can change.</p>
+<p>Each server ran alone with four workers, 16 PHP children and a RAM page cache. Each timed load followed two seconds of low server activity. The downloads include connection counts, streams, build hashes and control runs.</p>
+<p><a href="assets/release-matched-controls-2026-12-13-v0.3.5.tsv">Same-build controls (TSV)</a> · <a href="assets/release-matched-changes-2026-12-13-v0.3.5.tsv">Changes by workload (TSV)</a> · <a href="assets/release-matched-method-2026-12-13-v0.3.5.json">Build and measurement details (JSON)</a> · <a href="/benchmarks/raw/">Filter the raw data</a></p>
+<!--threeway:0.3.5:start-->
+<h3 id="release-0-3-5-servers">Production-host loopback comparison (<code>v0.3.5</code>, 8 workers, PGO, December 13, 2026)</h3>
+<div class="tablewrap"><table><thead><tr><th>Workload</th><th>Shape</th><th>httpjet 0.3.5</th><th>nginx 1.30.4</th><th>OpenLiteSpeed</th></tr></thead><tbody>
+<tr><th scope="row">Static 1 KiB H2 (<code>c=50</code>)</th><td>sprint</td><td><strong>412.7k req/s</strong> <span class="mini">(278&ndash;462k, 0.354 ms p50)</span></td><td>186.6k req/s <span class="mini">(150&ndash;232k, 1.880 ms p50)</span></td><td>392.8k req/s <span class="mini">(179&ndash;423k, 0.505 ms p50)</span></td></tr>
+<tr><th scope="row">Static 1 KiB H2 (<code>c=50</code>)</th><td>warmed</td><td><strong>596.0k req/s</strong> <span class="mini">(569&ndash;606k, 0.374 ms p50)</span></td><td>260.3k req/s <span class="mini">(243&ndash;280k, 1.208 ms p50)</span></td><td>445.2k req/s <span class="mini">(445&ndash;456k, 0.672 ms p50)</span></td></tr>
+<tr><th scope="row">Static 1 KiB H1 (<code>c=50</code>)</th><td>sprint</td><td>191.5k req/s <span class="mini">(132&ndash;207k, 0.157 ms p50)</span></td><td>142.3k req/s <span class="mini">(104&ndash;176k, 0.264 ms p50)</span></td><td><strong>200.2k req/s</strong> <span class="mini">(88&ndash;212k, 0.187 ms p50)</span></td></tr>
+<tr><th scope="row">Static 1 KiB H1 (<code>c=50</code>)</th><td>warmed</td><td><strong>251.4k req/s</strong> <span class="mini">(251&ndash;259k, 0.160 ms p50)</span></td><td>193.4k req/s <span class="mini">(191&ndash;223k, 0.146 ms p50)</span></td><td>187.5k req/s <span class="mini">(176&ndash;195k, 0.202 ms p50)</span></td></tr>
+<tr><th scope="row">Static 1 KiB H3 (<code>c=50</code>)</th><td>sprint</td><td><strong>81.2k req/s</strong> <span class="mini">(62&ndash;93k, 1.829 ms p50)</span></td><td>74.9k req/s <span class="mini">(61&ndash;90k, 2.013 ms p50)</span></td><td>not measured</td></tr>
+<tr><th scope="row">Static 64 KiB H2 (<code>c=50</code>)</th><td>sprint</td><td><strong>100.5k req/s</strong> <span class="mini">(61&ndash;121k, 2.178 ms p50)</span></td><td>35.4k req/s <span class="mini">(30&ndash;44k, 13 ms p50)</span></td><td>59.2k req/s <span class="mini">(42&ndash;68k, 4.447 ms p50)</span></td></tr>
+<tr><th scope="row">Static 64 KiB H2 (<code>c=50</code>)</th><td>warmed</td><td><strong>110.9k req/s</strong> <span class="mini">(97&ndash;115k, 2.289 ms p50)</span></td><td>56.1k req/s <span class="mini">(50&ndash;57k, 5.985 ms p50)</span></td><td>65.7k req/s <span class="mini">(63&ndash;67k, 4.847 ms p50)</span></td></tr>
+<tr><th scope="row">Static 64 KiB H1 (<code>c=50</code>)</th><td>sprint</td><td><strong>81.1k req/s</strong> <span class="mini">(52&ndash;85k, 0.468 ms p50)</span></td><td>33.2k req/s <span class="mini">(31&ndash;41k, 1.347 ms p50)</span></td><td>70.3k req/s <span class="mini">(42&ndash;73k, 0.577 ms p50)</span></td></tr>
+<tr><th scope="row">Static 64 KiB H1 (<code>c=50</code>)</th><td>warmed</td><td><strong>84.7k req/s</strong> <span class="mini">(80&ndash;87k, 0.477 ms p50)</span></td><td>59.2k req/s <span class="mini">(50&ndash;63k, 0.652 ms p50)</span></td><td>62.6k req/s <span class="mini">(63&ndash;63k, 0.676 ms p50)</span></td></tr>
+<tr><th scope="row">Static 64 KiB H3 (<code>c=50</code>)</th><td>sprint</td><td><strong>20.6k req/s</strong> <span class="mini">(14&ndash;23k, 8.593 ms p50)</span></td><td>13.6k req/s <span class="mini">(10&ndash;14k, 20 ms p50)</span></td><td>not measured</td></tr>
+<tr><th scope="row">Light site <code>/robots.txt</code> H2 (<code>c=100, m=10</code>)</th><td>sprint</td><td><strong>337.0k req/s</strong> <span class="mini">(176&ndash;372k, 0.760 ms p50)</span></td><td>147.2k req/s <span class="mini">(131&ndash;163k, 4.503 ms p50)</span></td><td>292.2k req/s <span class="mini">(248&ndash;343k, 0.899 ms p50)</span></td></tr>
+<tr><th scope="row">Light site <code>/robots.txt</code> H2 (<code>c=100, m=10</code>)</th><td>warmed</td><td><strong>584.5k req/s</strong> <span class="mini">(573&ndash;613k, 0.804 ms p50)</span></td><td>266.9k req/s <span class="mini">(220&ndash;329k, 1.923 ms p50)</span></td><td>496.9k req/s <span class="mini">(479&ndash;519k, 1.097 ms p50)</span></td></tr>
+<tr><th scope="row">Light site <code>/robots.txt</code> H1 (<code>c=100</code>)</th><td>sprint</td><td>170.2k req/s <span class="mini">(90&ndash;180k, 0.307 ms p50)</span></td><td>120.5k req/s <span class="mini">(106&ndash;155k, 0.545 ms p50)</span></td><td><strong>175.6k req/s</strong> <span class="mini">(155&ndash;188k, 0.359 ms p50)</span></td></tr>
+<tr><th scope="row">Light site <code>/robots.txt</code> H1 (<code>c=100</code>)</th><td>warmed</td><td><strong>245.4k req/s</strong> <span class="mini">(237&ndash;268k, 0.329 ms p50)</span></td><td>232.3k req/s <span class="mini">(222&ndash;234k, 0.362 ms p50)</span></td><td>205.1k req/s <span class="mini">(160&ndash;210k, 0.398 ms p50)</span></td></tr>
+<tr><th scope="row">Heavy <code>.htaccess</code> H2 (<code>c=100, m=10</code>)</th><td>sprint</td><td>305.9k req/s <span class="mini">(265&ndash;343k, 0.915 ms p50)</span></td><td>156.5k req/s <span class="mini">(129&ndash;168k, 4.303 ms p50)</span>&dagger;</td><td><strong>307.0k req/s</strong> <span class="mini">(276&ndash;340k, 0.865 ms p50)</span>&dagger;</td></tr>
+<tr><th scope="row">Heavy <code>.htaccess</code> H2 (<code>c=100, m=10</code>)</th><td>warmed</td><td>491.0k req/s <span class="mini">(486&ndash;517k, 0.926 ms p50)</span></td><td>325.4k req/s <span class="mini">(306&ndash;325k, 1.969 ms p50)</span>&dagger;</td><td><strong>524.1k req/s</strong> <span class="mini">(520&ndash;524k, 1.014 ms p50)</span>&dagger;</td></tr>
+<tr><th scope="row">Heavy <code>.htaccess</code> H1 (<code>c=100</code>)</th><td>sprint</td><td>169.3k req/s <span class="mini">(147&ndash;179k, 0.333 ms p50)</span></td><td>123.4k req/s <span class="mini">(98&ndash;147k, 0.550 ms p50)</span>&dagger;</td><td><strong>205.8k req/s</strong> <span class="mini">(174&ndash;218k, 0.309 ms p50)</span>&dagger;</td></tr>
+<tr><th scope="row">Heavy <code>.htaccess</code> H1 (<code>c=100</code>)</th><td>warmed</td><td>235.3k req/s <span class="mini">(204&ndash;241k, 0.346 ms p50)</span></td><td>231.8k req/s <span class="mini">(221&ndash;235k, 0.413 ms p50)</span>&dagger;</td><td><strong>235.6k req/s</strong> <span class="mini">(230&ndash;250k, 0.340 ms p50)</span>&dagger;</td></tr>
+<tr><th scope="row">New TLS connection per request, 1 KiB H1 (<code>c=50</code>)</th><td>sprint</td><td>1.3k req/s <span class="mini">(1.1&ndash;1.4k, 38 ms p50)</span></td><td><strong>1.5k req/s</strong> <span class="mini">(1.3&ndash;1.6k, 31 ms p50)</span></td><td>1.1k req/s <span class="mini">(1.0&ndash;1.1k, 47 ms p50)</span></td></tr>
+</tbody></table></div>
+<!--chart:v035-loopback-servers-->
+<p class="mini">The servers rotated order over 9 short rounds and 3 warmed rounds. Short runs use fresh TLS 1.3 connections and a fresh httpjet process. Warmed runs measure ten seconds after two seconds of warm-up. Each cell gives the median, range and median p50. Bold marks the highest rate.</p>
+<p class="mini">&dagger; On the heavy rows only httpjet reads the <code>.htaccess</code> rules. nginx serves a plain file and OpenLiteSpeed has rewriting disabled in this run.</p>
+<p class="mini">We repeated the heavy test with OpenLiteSpeed rewriting and access logs enabled. H2 sprint rates were 182.3k for OpenLiteSpeed and 304.5k for httpjet. H2 warmed rates were 218.7k for OpenLiteSpeed and 552.8k for httpjet. H1 sprint rates were 128.3k for OpenLiteSpeed and 177.4k for httpjet. H1 warmed rates were 172.8k for OpenLiteSpeed and 254.1k for httpjet.</p>
+<p class="mini">In the main run httpjet and nginx log requests. OpenLiteSpeed does not. httpjet issues two TLS tickets per connection. The others issue none.</p>
+<p class="mini">The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. The load generator and servers shared one host, so the results depend on local load.</p>
+<p class="mini"><a href="assets/threeway-v0.3.5-20261213.json">summary (JSON)</a> &middot; <a href="assets/threeway-v0.3.5-20261213-olsrules.json">OpenLiteSpeed with rules on (JSON)</a> &middot; <a href="assets/threeway-quick-steady-v0.3.5-20261213.rounds.tsv">static rows, warmed (TSV)</a> &middot; <a href="assets/threeway-quick-v0.3.5-20261213.rounds.tsv">static rows, sprint (TSV)</a> &middot; <a href="assets/threeway-rewrite-steady-v0.3.5-20261213.rounds.tsv">/robots.txt rows, warmed (TSV)</a> &middot; <a href="assets/threeway-rewrite-v0.3.5-20261213.rounds.tsv">/robots.txt rows, sprint (TSV)</a> &middot; <a href="assets/threeway-rewrite-olsrules-v0.3.5-20261213.rounds.tsv">/robots.txt rows, sprint (rules on) (TSV)</a> &middot; <a href="assets/threeway-rewrite-steady-olsrules-v0.3.5-20261213.rounds.tsv">/robots.txt rows, warmed (rules on) (TSV)</a></p>
+<!--threeway:0.3.5:end-->
     </section>
 
     <section>

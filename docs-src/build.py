@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261209a'
+VERSION = '20261213a'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -122,6 +122,10 @@ def diagram(m):
 # Horizontal grouped bar charts as inline SVG. {name: (title, subtitle, unit, series, rows, foot)}
 # rows = [(label, [v0, v1, ...])]; None = no bar (annotated).
 CHARTS = {
+ 'v035-loopback-servers': ('httpjet 0.3.5, nginx and OpenLiteSpeed on one host', 'December 13, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s', 'k req/s',
+   ['httpjet 0.3.5', 'nginx 1.30.4', 'OpenLiteSpeed'],
+   [('Heavy .htaccess H2 (c=100)', [305.9, 156.5, 307.0]), ('Static 1 KiB H2 (c=50)', [412.7, 186.6, 392.8]), ('Static 1 KiB H1 (c=50)', [191.5, 142.3, 200.2]), ('Static 64 KiB H2 (c=50)', [100.5, 35.4, 59.2]), ('Static 64 KiB H1 (c=50)', [81.1, 33.2, 70.3])],
+   'httpjet 0.3.5 reached 1.00x OpenLiteSpeed on Heavy .htaccess H2 (c=100), 1.05x OpenLiteSpeed on Static 1 KiB H2 (c=50), 0.96x OpenLiteSpeed on Static 1 KiB H1 (c=50), 1.70x OpenLiteSpeed on Static 64 KiB H2 (c=50), 1.15x OpenLiteSpeed on Static 64 KiB H1 (c=50). On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.'),
  'v034-php-throughput': ('PHP/LSAPI throughput: before vs 0.3.4 (6-leg interleaved A-B-B-A)', 'Production-host loopback · Dec 8, 2026 · 0 errors across all 6 legs · k req/s', 'k req/s',
    ['Before (0.3.3 / Wave 4 base)', '0.3.4'],
    [('Member PHP H1 (on-core)', [32.5, 54.3]), ('Member PHP H2 (on-core)', [35.0, 56.2]), ('Front-controller POST H2', [41.4, 57.9]), ('Deferred-RESP_END 24 KiB', [18.5, 18.6]), ('Unframed 80 KiB PHP (inline)', [13.9, 14.7])],
@@ -250,6 +254,8 @@ def candidate_benchmark_charts():
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors"),
         ("v034", "2026-12-08-v0.3.4", ("0908675b", "0.3.4"), 10, "0.3.3-2 (0908675b) vs 0.3.4",
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
+        ("v035", "2026-12-13-v0.3.5", ("0.3.4", "0.3.5"), 10, "0.3.4 vs 0.3.5",
+         "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO"),
     ):
         for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
             samples = defaultdict(dict)
@@ -773,6 +779,7 @@ def main():
         '## Release and measurements',
         '',
         '- **Latest release and installation:** [GitHub Releases](https://github.com/faratech/httpjet/releases/latest). Linux io_uring is required. Check [capabilities](https://httpjet.net/docs/capabilities) for compatibility limits.',
+        '- [v0.3.5 results and raw data](https://httpjet.net/performance/v0.3.5/) compare the release tags on December 13, 2026. Dedicated-lab throughput stayed within 2% of v0.3.4 across 17 workloads. HTTP/3 p99 for 64 KiB files rose 38.84% in the short test and 5.11% in the longer test. A separate file-backed workload on x86-64 and ARM64 measured 30.59% higher throughput.',
         '- **v0.3.0 matched native-PGO (2026-12-02):** Embedded ModSecurity v3 WAF, LiteSpeed ESI assembly, multiplexed HTTP/2 gRPC & WebSockets, transactional TCP/Unix/QUIC listener reloads, opt-in ACME automatic HTTPS, on-core HTTP/3 LSAPI, and hot-path optimizations. On Voidrune aarch64 matched native-PGO (two chained 17.6M-request 8-workload runs vs v0.2.9, calibrated A/A + AB/BA): PHP/H1 +2.82% RPS, -4.63% CPU/req, -2.36% p50, -5.49% p99; static-h2 -2.58% CPU/req; heavy-h1 -4.81% CPU/req; cache-h2 -4.07% p50. [Method and results](https://httpjet.net/docs/performance#release-0-3-0).',
         '- **v0.2.8 lab (2026-11-27):** Dedicated c4-highmem-8 VMs, loopback, four server and four load-generator vCPUs, Unified PGO, 10 interleaved matched rounds vs v0.2.7: H2 empty 1,465.8k req/s (+6.6%), H2 static 1 KiB 1,316.4k req/s (+3.8%), H2 heavy .htaccess 1,029.2k req/s (+5.7%), H2 cookied guest cache 863.5k req/s (+658.5%), H1 PHP/LSAPI 52.1k req/s (+11.2%), H2 PHP/LSAPI 48.1k req/s (+10.2%), and HTTP/3 empty 145.0k req/s (+15.9%). These synthetic measurements are not production capacity. [Method and raw results](https://httpjet.net/docs/performance#release-0-2-8).',
         '- **Historical comparison:** In one 2026 loopback experiment a 152 KB forum page returned 19,215 requests/s from cache and 480 requests/s through PHP. See [Performance](https://httpjet.net/docs/performance) for the workload and caveats.',
@@ -836,7 +843,7 @@ def main():
     for af in ('docs.min.css', 'docs.min.js', 'search-index.min.js', 'favicon.svg'):
         shutil.copy2(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))
     for af in os.listdir(ASSETS):  # benchmark result files the pages link to
-        if af.endswith('.tsv') or (af.startswith('threeway-') and af.endswith('.json')):
+        if af.endswith('.tsv') or (af.startswith(('threeway-', 'release-matched-method-')) and af.endswith('.json')):
             shutil.copy2(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))
         elif os.path.isdir(os.path.join(ASSETS, af)):  # raw-log trees (release sweeps)
             shutil.copytree(os.path.join(ASSETS, af), os.path.join(dist, 'docs', 'assets', af))

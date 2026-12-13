@@ -5,7 +5,7 @@
   "use strict";
   var doc = document, root = doc.documentElement;
   var AUDIO_STORAGE_KEY = "hj_epic_audio_v1";
-  var DOCS_ASSET_VER = "20261209a";
+  var DOCS_ASSET_VER = "20261213a";
 
   var makeRng = function (seed) {
     return function () {
@@ -2718,6 +2718,180 @@
     "Multi-core HTTP/3 cBPF SO_ATTACH_REUSEPORT_CBPF steering, H2 multi-frame direct-emit, H1 write_fixed, coalesced dynamic-HPACK Cookie templates (up to 2048 B), inline 103 Early Hints replay, lock-free thread-local TlsParams caching, and single-read cold tmpfs page-cache hits.",
     "On the PHP/LSAPI path: member-cohort script_memo (+60–67% member PHP in 6-leg A-B-B-A), cookie_fingerprint in FAST_SCRIPT_ROUTE_MEMO, on-core 3xx/4xx POST finalization (+39.9% POST H2), two-tier query-agnostic route promotion, pre-encoded static CGI env tails, non-blocking unframed buffered LSAPI inline completion up to 256 KiB (-86.6% streamed bodies), drain_unsplit_tail, --php-bin, and optional packaging/lsphp/ SAPI/THP patches."
   ]
+},
+{
+  "id": "b035",
+  "tag": "0.3.5",
+  "short": "Release",
+  "date": "2026-12-13",
+  "commit": "f4f9ab8",
+  "era": 4,
+  "eraName": "0.3.x release series",
+  "regime": "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs",
+  "title": "0.3.5 · Throughput within 2% of v0.3.4 across 17 lab tests",
+  "summary": "All 17 throughput changes were between −1.63% and +1.72% on the dedicated VM. The two tags completed 53.2 million measured requests with zero errors, plus 21.28 million in separate controls. The HTTP/3 tests used a rebuilt client and warmed connections.",
+  "kpis": [
+    {
+      "v": "2.20M req/s",
+      "d": "+1.72% vs v0.3.4 · p99 0.226 ms",
+      "n": false,
+      "l": "H2 empty body"
+    },
+    {
+      "v": "1.83M req/s",
+      "d": "−1.63% vs v0.3.4 · p99 0.234 ms",
+      "n": true,
+      "l": "H2 static 1 KiB"
+    },
+    {
+      "v": "51.4k req/s",
+      "d": "+0.76% vs v0.3.4 · p99 15.901 ms",
+      "n": false,
+      "l": "H3 static 64 KiB"
+    },
+    {
+      "v": "50.5k req/s",
+      "d": "−0.93% vs v0.3.4 · p99 9.214 ms",
+      "n": true,
+      "l": "H3 PHP"
+    }
+  ],
+  "chart": {
+    "title": "v0.3.5 compared with v0.3.4",
+    "sub": "Dedicated Spot VM · 10 paired rounds · PGO builds from release tags",
+    "unit": "k req/s",
+    "series": [
+      "0.3.4",
+      "0.3.5"
+    ],
+    "rows": [
+      [
+        "H2 empty body",
+        [
+          2160.6,
+          2197.7
+        ]
+      ],
+      [
+        "H2 static 1 KiB",
+        [
+          1860.37,
+          1830.1
+        ]
+      ],
+      [
+        "H2 static 64 KiB",
+        [
+          175.6,
+          178.19
+        ]
+      ],
+      [
+        "H2 rewrite rules",
+        [
+          1394.43,
+          1402.31
+        ]
+      ],
+      [
+        "H2 cached page",
+        [
+          1599.94,
+          1618.04
+        ]
+      ],
+      [
+        "H2 cached page with cookie",
+        [
+          1595.49,
+          1612.15
+        ]
+      ],
+      [
+        "H1 static 1 KiB",
+        [
+          491.72,
+          489.2
+        ]
+      ],
+      [
+        "H1 rewrite rules",
+        [
+          449.5,
+          452.35
+        ]
+      ],
+      [
+        "H1 PHP",
+        [
+          82.31,
+          82.73
+        ]
+      ],
+      [
+        "H2 PHP",
+        [
+          79.88,
+          80.66
+        ]
+      ],
+      [
+        "H3 empty body",
+        [
+          591.11,
+          594.77
+        ]
+      ],
+      [
+        "H3 static 1 KiB",
+        [
+          429.68,
+          428.28
+        ]
+      ],
+      [
+        "H3 rewrite rules",
+        [
+          218.63,
+          218.86
+        ]
+      ],
+      [
+        "H3 cached page",
+        [
+          198.99,
+          198.22
+        ]
+      ],
+      [
+        "H3 cached page with cookie",
+        [
+          196.55,
+          195.1
+        ]
+      ],
+      [
+        "H3 PHP",
+        [
+          50.93,
+          50.45
+        ]
+      ],
+      [
+        "H3 static 64 KiB",
+        [
+          51.02,
+          51.41
+        ]
+      ]
+    ],
+    "foot": "These are the December 13 measurements of both tags. Compare them within this run. Switching between build slides can change machines and client settings."
+  },
+  "notes": [
+    "HTTP/2 shares connection credit across large transfers. HTTP/3 sends the first part of a large response earlier on a connection handling one request at a time.",
+    "Rewrites that always select a fixed local path can reuse the decision while keeping the current query. Cached variants and byte ranges can reuse previous work.",
+    "HTTP/3 p99 rose 38.84% for 64 KiB files in the short run and 5.11% in a longer repeat. PHP p99 rose 7.59% over HTTP/3. The largest rate drop was 1.63% for 1 KiB over HTTP/2."
+  ]
 }
     ];
 
@@ -2873,7 +3047,9 @@
       return out.join("");
     }
 
-    var curIdx = BUILDS.length - 1; /* Show the latest measured build first. */
+    var requested = new URLSearchParams(location.search).get("build");
+    var curIdx = BUILDS.findIndex(function (build) { return build.id === requested; });
+    if (curIdx < 0) curIdx = BUILDS.length - 1;
     var curMode = "deck";
     var curLens = 0;
     var cmpA = BUILDS.length - 2, cmpB = BUILDS.length - 1;
@@ -3014,7 +3190,7 @@
           id: "c-rewrite",
           name: "1 · Heavy .htaccess (H1 & H2 RPS)",
           title: "Release Speed Curve — Heavy .htaccess Static (/robots.txt, 806-line forum chain)",
-          sub: "/robots.txt through the full forum .htaccess chain · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs 2026-11-21, 2026-11-22 and 2026-11-23",
+          sub: "/robots.txt through the full forum .htaccess chain · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 13, 2026",
           unit: "k rps",
           ystep: 250,
           pts: [
@@ -3037,25 +3213,26 @@
             {"idx": 22, "tag": "v0.2.6", "h2": 1002.1, "h1": 390.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1045.4, "h1": 375.3, "note": "November 26 10-round matched lab (+10.0% H2 vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "h2": 1364.2, "h1": 440.4, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
-            {"idx": 25, "tag": "v0.3.0", "h2": 1063.6, "h1": 350.2, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
-            {"idx": 26, "tag": "v0.3.1-2", "h2": 1189.8, "h1": 392.5, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
-            {"idx": 27, "tag": "v0.3.2", "h2": 1185.1, "h1": 376.7, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.35% heavy-h2 vs matched 0.2.9; fat LTO + H3 direct write/batching + cookied cache +478.8%)", "separateRun": true},
-            {"idx": 28, "tag": "v0.3.3", "h2": 1049.5, "h1": 338.2, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+1.83% heavy-h2, +45.22% cookied cache H2 to 1.14M, +17.63% PHP H1 to 70.8k, +19.55% PHP H2 to 67.2k)", "separateRun": true},
-            {"idx": 29, "tag": "v0.3.4", "h2": 1002.1, "h1": 324.2, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.66% heavy-h2, +0.60% heavy-h1, +71.7% H3 64 KiB to 32.2k, H3 PHP p99 -28.5%)", "separateRun": true}
+            {"idx": 25, "tag": "v0.2.9", "h2": 1364.2, "h1": 440.4, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
+            {"idx": 26, "tag": "v0.3.0", "h2": 1063.6, "h1": 350.2, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
+            {"idx": 27, "tag": "v0.3.1-2", "h2": 1189.8, "h1": 392.5, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
+            {"idx": 28, "tag": "v0.3.2", "h2": 1185.1, "h1": 376.7, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.35% heavy-h2 vs matched 0.2.9; fat LTO + H3 direct write/batching + cookied cache +478.8%)", "separateRun": true},
+            {"idx": 29, "tag": "v0.3.3", "h2": 1049.5, "h1": 338.2, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+1.83% heavy-h2, +45.22% cookied cache H2 to 1.14M, +17.63% PHP H1 to 70.8k, +19.55% PHP H2 to 67.2k)", "separateRun": true},
+            {"idx": 30, "tag": "v0.3.4", "h2": 1002.1, "h1": 324.2, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.66% heavy-h2, +0.60% heavy-h1, +71.7% H3 64 KiB to 32.2k, H3 PHP p99 -28.5%)", "separateRun": true},
+            {"idx": 31, "tag": "v0.3.5", "h2": 1402.3, "h1": 452.4, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the rules-heavy site vs v0.3.4 on this VM were H2 +0.56% and H1 +0.64%.", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
             { key: "h1", label: "httpjet HTTP/1.1 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "Every release from v0.0.1 to v0.2.4 re-measured 2026-11-21 under identical conditions on a dedicated lab VM (c4-highmem-8, the production origin's machine type; no production host was loaded): each release PGO-built from its tag with one unified gather profile, served over the lab loopback with the server on 4 vCPUs and h2load on the other 4, current production flags (uniform for all fifteen builds), 3 rounds in rotated order, median shown. Per-round data: assets/release-sweep-2026-11-21.tsv; raw h2load logs and checks: assets/release-sweep-2026-11-21/. Dashed segments connect the November 22 and November 23 runs, each measured on a separate VM under the same protocol."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
         },
         {
           id: "c-static",
           name: "2 · H2 & H1 Static Small-Object (RPS)",
           title: "Release Speed Curve — HTTP/2 & HTTP/1.1 Static 1 KiB",
-          sub: "1 KiB static file · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs 2026-11-21, 2026-11-22 and 2026-11-23",
+          sub: "1 KiB static file · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 13, 2026",
           unit: "k rps",
           ystep: 300,
           pts: [
@@ -3078,25 +3255,26 @@
             {"idx": 22, "tag": "v0.2.6", "h2": 1353.9, "h1": 406.4, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "h2": 1451.2, "h1": 390.8, "note": "November 26 10-round matched lab (+13.6% H2 vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "h2": 1819.7, "h1": 479.7, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
-            {"idx": 25, "tag": "v0.3.0", "h2": 1378.9, "h1": 373.3, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
-            {"idx": 26, "tag": "v0.3.1-2", "h2": 1601.9, "h1": 420.9, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
-            {"idx": 27, "tag": "v0.3.2", "h2": 1556.6, "h1": 413.4, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.09% static-h2, +1.33% static-h1 vs matched 0.2.9; fat LTO + H2 inline/backing + 15 KiB H1 wire)", "separateRun": true},
-            {"idx": 28, "tag": "v0.3.3", "h2": 1379.8, "h1": 371.4, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+0.58% static-h1, -3.3% static-h2 p99, +6.61% empty-h3 to 220.0k with p99 -30.2%, -29.1% static-h3 p99)", "separateRun": true},
-            {"idx": 29, "tag": "v0.3.4", "h2": 1321.6, "h1": 337.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.61% static-h2, +0.75% static-h1 p99 -2.6%, +3.61% static-h3 p99 -13.0%, +71.7% H3 64 KiB)", "separateRun": true}
+            {"idx": 25, "tag": "v0.2.9", "h2": 1819.7, "h1": 479.7, "note": "Nov 30 reconstructed paired lab", "separateRun": true},
+            {"idx": 26, "tag": "v0.3.0", "h2": 1378.9, "h1": 373.3, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
+            {"idx": 27, "tag": "v0.3.1-2", "h2": 1601.9, "h1": 420.9, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
+            {"idx": 28, "tag": "v0.3.2", "h2": 1556.6, "h1": 413.4, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.09% static-h2, +1.33% static-h1 vs matched 0.2.9; fat LTO + H2 inline/backing + 15 KiB H1 wire)", "separateRun": true},
+            {"idx": 29, "tag": "v0.3.3", "h2": 1379.8, "h1": 371.4, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+0.58% static-h1, -3.3% static-h2 p99, +6.61% empty-h3 to 220.0k with p99 -30.2%, -29.1% static-h3 p99)", "separateRun": true},
+            {"idx": 30, "tag": "v0.3.4", "h2": 1321.6, "h1": 337.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.61% static-h2, +0.75% static-h1 p99 -2.6%, +3.61% static-h3 p99 -13.0%, +71.7% H3 64 KiB)", "separateRun": true},
+            {"idx": 31, "tag": "v0.3.5", "h2": 1830.1, "h1": 489.2, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the 1 KiB file vs v0.3.4 on this VM were H2 −1.63% and H1 −0.51%.", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
             { key: "h1", label: "httpjet HTTP/1.1 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "Every release from v0.0.1 to v0.2.4 re-measured 2026-11-21 under identical conditions on a dedicated lab VM (c4-highmem-8, the production origin's machine type; no production host was loaded): each release PGO-built from its tag with one unified gather profile, served over the lab loopback with the server on 4 vCPUs and h2load on the other 4, current production flags (uniform for all fifteen builds), 3 rounds in rotated order, median shown. Per-round data: assets/release-sweep-2026-11-21.tsv; raw h2load logs and checks: assets/release-sweep-2026-11-21/. Dashed segments connect the November 22 and November 23 runs, each measured on a separate VM under the same protocol."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
         },
         {
           id: "c-php",
           name: "3 · PHP/LSAPI & Origin Page Cache (RPS)",
           title: "Release Speed Curve — PHP over LSAPI & Origin Page-Cache Hits",
-          sub: "PHP fixture over LSAPI (h1 c=40) and page-cache hits on a 37 KB PHP fixture page (h2 c=32 m=32) · k req/s · dedicated labs 2026-11-21, 2026-11-22 and 2026-11-23",
+          sub: "PHP fixture over LSAPI (h1 c=40) and page-cache hits on a 37 KB PHP fixture page (h2 c=32 m=32) · k req/s · dedicated labs, November 21 to December 13, 2026",
           unit: "k rps",
           ystep: 250,
           pts: [
@@ -3119,25 +3297,35 @@
             {"idx": 22, "tag": "v0.2.6", "php": 45.6, "cache": 1001.0, "note": "Separate November 23 dedicated lab run", "separateRun": true},
             {"idx": 23, "tag": "v0.2.7", "php": 60.4, "cache": 1311.1, "note": "November 26 10-round matched lab (+32.3% PHP, +20.5% cache vs 0.2.6)", "separateRun": true}
 ,
-            {"idx": 24, "tag": "v0.2.9", "php": 69.0, "cache": 1356.7, "note": "Nov 30 reconstructed paired lab; cache uses separate 8-pair run", "separateRun": true},
-            {"idx": 25, "tag": "v0.3.0", "php": 62.5, "cache": 1207.4, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
-            {"idx": 26, "tag": "v0.3.1-2", "php": 63.1, "cache": 1437.6, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
-            {"idx": 27, "tag": "v0.3.2", "php": 69.2, "cache": 1314.8, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (all-time-high 69.2k PHP H1, 64.9k PHP H2, 957.8k cookied cache H2 +478.8%, 217.0k empty H3 +55.5%)", "separateRun": true},
-            {"idx": 28, "tag": "v0.3.3", "php": 70.8, "cache": 1207.1, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (all-time-high 70.8k PHP H1 +17.6% p99 0.933 ms, 67.2k PHP H2 +19.6%, 1.14M cookied cache H2 +45.2%)", "separateRun": true},
-            {"idx": 29, "tag": "v0.3.4", "php": 61.5, "cache": 1206.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.69% PHP H2 p99 -2.1%, +1.85% PHP H3 p99 -28.5%, +0.39% cookied cache H2 p99 -1.3%; +60-67% member PHP in 6-leg A-B-B-A)", "separateRun": true}
+            {"idx": 25, "tag": "v0.2.9", "php": 69.0, "cache": 1356.7, "note": "Nov 30 reconstructed paired lab; cache uses separate 8-pair run", "separateRun": true},
+            {"idx": 26, "tag": "v0.3.0", "php": 62.5, "cache": 1207.4, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab", "separateRun": true},
+            {"idx": 27, "tag": "v0.3.1-2", "php": 63.1, "cache": 1437.6, "note": "Dec 2 dedicated c4-highmem-8 10-round matched lab (H3 PHP fix + io_uring SINGLE_ISSUER + BODY_BUFS)", "separateRun": true},
+            {"idx": 28, "tag": "v0.3.2", "php": 69.2, "cache": 1314.8, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (all-time-high 69.2k PHP H1, 64.9k PHP H2, 957.8k cookied cache H2 +478.8%, 217.0k empty H3 +55.5%)", "separateRun": true},
+            {"idx": 29, "tag": "v0.3.3", "php": 70.8, "cache": 1207.1, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (all-time-high 70.8k PHP H1 +17.6% p99 0.933 ms, 67.2k PHP H2 +19.6%, 1.14M cookied cache H2 +45.2%)", "separateRun": true},
+            {"idx": 30, "tag": "v0.3.4", "php": 61.5, "cache": 1206.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.69% PHP H2 p99 -2.1%, +1.85% PHP H3 p99 -28.5%, +0.39% cookied cache H2 p99 -1.3%; +60-67% member PHP in 6-leg A-B-B-A)", "separateRun": true},
+            {"idx": 31, "tag": "v0.3.5", "php": 82.7, "cache": 1618.0, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for PHP and the page cache vs v0.3.4 on this VM were PHP +0.51% and CACHE +1.13%.", "separateRun": true}
           ],
           series: [
             { key: "php", label: "httpjet PHP/LSAPI H1 c=40 (k rps)", color: "#22d3ee" },
             { key: "cache", label: "httpjet page-cache hit H2 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "Every release from v0.0.1 to v0.2.4 re-measured 2026-11-21 under identical conditions on a dedicated lab VM (c4-highmem-8, the production origin's machine type; no production host was loaded): each release PGO-built from its tag with one unified gather profile, served over the lab loopback with the server on 4 vCPUs and h2load on the other 4, current production flags (uniform for all fifteen builds), 3 rounds in rotated order, median shown. PHP for v0.0.1–v0.0.3 is cold-pool-ramp-bound (warm, v0.0.1 sustains ~32k req/s). Per-round data: assets/release-sweep-2026-11-21.tsv; raw h2load logs and checks: assets/release-sweep-2026-11-21/. Dashed segments connect the November 22 and November 23 runs, each measured on a separate VM under the same protocol."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
         }
       ];
 
+      // A release can appear in the slide deck without a point on each curve.
+      // Match exact tags first. The combined 0.1.2–0.1.3 slide retains its explicit index.
+      CURVES.forEach(function (curve) {
+        curve.pts.forEach(function (pt) {
+          var slide = BUILDS.findIndex(function (build) { return build.tag === pt.tag; });
+          if (slide < 0) slide = BUILDS.findIndex(function (build) { return "v" + build.tag === pt.tag; });
+          if (slide >= 0) pt.idx = slide;
+        });
+      });
       var curCurve = 0;
-      var curNorm = true;
-      /* Same-VM chained medians for v0.2.9 -> v0.3.4 anchored to v0.2.9 on the
+      var curNorm = false;
+      /* Same-VM chained medians for v0.2.9 -> v0.3.5 anchored to v0.2.9 on the
          Dec 3 standard-harness c4-highmem-8 VM. Removes ~12-21% GCE VM-to-VM host
          placement drift while keeping every raw TSV receipt available via toggle. */
       var NORMALIZED_OVERRIDES = {
@@ -3147,7 +3335,8 @@
           "v0.3.1-2":   { h2: 1134.6, h1: 381.1 },
           "v0.3.2":     { h2: 1185.1, h1: 376.7 },
           "v0.3.3":     { h2: 1286.4, h1: 386.8 },
-          "v0.3.4":     { h2: 1294.9, h1: 389.1 }
+          "v0.3.4":     { h2: 1294.9, h1: 389.1 },
+          "v0.3.5":     { h2: 1302.2, h1: 391.6 }
         },
         "c-static": {
           "v0.2.9":     { h2: 1509.9, h1: 407.9 },
@@ -3155,7 +3344,8 @@
           "v0.3.1-2":   { h2: 1518.4, h1: 409.9 },
           "v0.3.2":     { h2: 1556.6, h1: 413.4 },
           "v0.3.3":     { h2: 1534.9, h1: 421.7 },
-          "v0.3.4":     { h2: 1544.3, h1: 424.9 }
+          "v0.3.4":     { h2: 1544.3, h1: 424.9 },
+          "v0.3.5":     { h2: 1519.2, h1: 422.7 }
         },
         "c-php": {
           "v0.2.9":     { php: 68.2, cache: 1318.3 },
@@ -3163,7 +3353,8 @@
           "v0.3.1-2":   { php: 72.4, cache: 1315.0 },
           "v0.3.2":     { php: 69.2, cache: 1314.8 },
           "v0.3.3":     { php: 81.6, cache: 1360.0 },
-          "v0.3.4":     { php: 79.2, cache: 1359.0 }
+          "v0.3.4":     { php: 79.2, cache: 1359.0 },
+          "v0.3.5":     { php: 79.6, cache: 1374.4 }
         }
       };
       function curvePointVal(curveId, pt, key) {
@@ -3199,8 +3390,8 @@
         h.push('</div>');
 
         var subText = curNorm
-          ? c.sub + " · Normalized: v0.2.9–v0.3.4 chained by exact same-VM matched ratios (anchored to Dec 3 v0.2.9) to remove ~12–21% GCE VM placement drift"
-          : c.sub + " · Raw per-VM medians (un-adjusted across separate GCE VMs; identical binaries vary 12–21% between hosts)";
+          ? c.sub + " · Normalized estimates from matched ratios for v0.2.9 through v0.3.5"
+          : c.sub + " · Measured medians. Hardware placement differs across runs."
 
         h.push('<div class="chart" style="margin:6px 0 0">');
         h.push('<p class="chart__title">' + esc(c.title) + (curNorm ? ' (Normalized)' : ' (Raw VM Medians)') + '</p>');
@@ -3234,7 +3425,7 @@
           if (isSel) {
             h.push('<line x1="' + px.toFixed(1) + '" y1="' + padT + '" x2="' + px.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#22d3ee" stroke-width="1.2" opacity="0.45"/>');
           }
-          h.push('<g style="cursor:pointer" data-cjump="' + pt.idx + '">');
+          h.push('<g style="cursor:pointer" tabindex="0" role="link" aria-label="Open build ' + esc(pt.tag) + '" data-cjump="' + pt.idx + '">');
           h.push('<text x="' + px.toFixed(1) + '" y="' + (padT + plotH + 16) + '" text-anchor="end" transform="rotate(-32 ' + px.toFixed(1) + ' ' + (padT + plotH + 16) + ')" style="font-size:10.5px;fill:' + (isSel ? "#22d3ee" : "#c2cadd") + ';font-weight:' + (isSel ? "700" : "400") + '">' + esc(pt.tag) + '</text>');
           h.push('</g>');
         });
@@ -3290,7 +3481,7 @@
         });
         h.push('</div>');
         var normFoot = curNorm
-          ? "Normalized view (default) chains each v0.2.9–v0.3.4 release's exact same-VM matched ratio onto the Dec 3 v0.2.9 baseline to eliminate 12–21% GCE VM-to-VM host placement variance (hover any point for its raw VM median, or switch to Raw VM medians above). "
+          ? "Normalized values estimate how each build would compare on the December 3 machine. Each point uses the throughput ratio from its own paired run. Raw VM medians show the actual measurements. "
           : "";
         h.push('<p class="chart__foot">' + esc(normFoot + c.foot) + '</p>');
         h.push('</div>');
@@ -3298,6 +3489,12 @@
         curveMount.innerHTML = h.join("");
       }
 
+      curveBox.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-cjump]")) {
+          e.preventDefault();
+          e.target.dispatchEvent(new MouseEvent("click", {bubbles: true}));
+        }
+      });
       curveBox.addEventListener("click", function (e) {
         var nBtn = e.target.closest("[data-cnorm]");
         if (nBtn) {
@@ -3313,7 +3510,13 @@
         }
         var jEl = e.target.closest("[data-cjump]");
         if (jEl) {
-          curIdx = parseInt(jEl.getAttribute("data-cjump"), 10);
+          var index = Number(jEl.getAttribute("data-cjump"));
+          if (!BUILDS[index]) return;
+          if (bexp.hidden) {
+            location.assign("/performance/explorer/?build=" + encodeURIComponent(BUILDS[index].id));
+            return;
+          }
+          curIdx = index;
           curMode = "deck";
           if (activeExpanded === curveBox) setExpanded(curveBox, false);
           renderCurve();

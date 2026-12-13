@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'site')
 ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+from release_archive import include_release_rows  # noqa: E402
 import build  # noqa: E402  (build.py only runs main() as __main__)
 from build import CSP, GA, ESBUILD, SITE, VERSION, NAV, unesc, headings, html_to_md  # noqa: E402
 
@@ -353,8 +354,8 @@ BENCH_INTRO = """<section class="phero">
   <div class="container">
     <div class="eyebrow">Benchmarks</div>
     <h1 class="title">Raw benchmark archive</h1>
-    <p class="lede">Machine-written output of the loopback benchmark suite: charts, CPU profiles and every measured cell, with the CSV files behind them. For results explained in plain language, start at <a href="/performance/">Performance</a>.</p>
-    <p class="legend">@@GEN@@ The newest release has <a href="{{facts.release_anchor}}">its own results page</a>.</p>
+    <p class="lede">Download the measured rounds for each server, or filter the table by release, protocol and workload. The <a href="/performance/">performance overview</a> explains the results.</p>
+    <p class="legend"><a href="{{facts.release_anchor}}">v{{facts.version}} lab measurements</a> · <a href="/performance/comparisons/">Three servers</a></p>
   </div>
 </section>
 <section class="section" style="padding-bottom:96px">
@@ -375,7 +376,6 @@ def build_benchmarks(ctx, out):
     if not m or not secs or any(not h for h, _ in secs) or not any(h.group(1).startswith('Raw data') for h, _ in secs):
         print('WARNING: benchmarks/index.html has a layout site_build.py does not know; shipped unchanged')
         return []
-    gen = re.search(r'Generated [^<·]*?UTC \(v[\d.]+\)', t)
     fix = lambda h: re.sub(r'\b(href|src)="(?![a-z]+:|/|#)', r'\1="/benchmarks/', h).replace(
         'class="card note"', 'class="bm-box bm-note"').replace('class="card"', 'class="bm-box"').replace(
         "class='grid'", 'class="bm-grid"').replace('class="grid"', 'class="bm-grid"').replace('<img ', '<img loading="lazy" ')
@@ -435,6 +435,8 @@ def build_benchmarks(ctx, out):
             hist.append(block(title, raw_sec, False))
         else:
             cur.append(block(title, raw_sec, False))
+    raw = include_release_rows(out, raw, files, ctx.facts['benchmark_run'])
+    nrows = raw.count('<tr>') - 1
     day = lambda name: (re.findall(r'(20\d{6})', name) or ['0'])[-1]
     files.sort(key=lambda f: (day(f[1]), f[1]), reverse=True)
     newest = day(files[0][1]) if files else '0'
@@ -463,8 +465,8 @@ def build_benchmarks(ctx, out):
         write(os.path.join(out, path.strip('/'), 'index.html'), finish(doc, path.strip('/').replace('/', '-')))
 
     rawpage = ('<section class="phero"><div class="container"><div class="eyebrow"><a href="/benchmarks/">Benchmarks</a> / Raw data</div>'
-               '<h1 class="title">Every measured cell</h1><p class="lede">One row per measurement. rps is requests per second (higher is better); p50 to max are response times. '
-               'Type to narrow the rows, for example <code>h2 64k</code> or <code>nginx</code>.</p>'
+               '<h1 class="title">Every measured cell</h1><p class="lede">Each release row is one round. Lab rows compare release builds. Controls repeat the same build. Loopback rows compare servers. A dash means the client did not measure that value. '
+               'Filter by <code>0.3.5 h2 64k</code>, <code>controls</code> or <code>nginx</code>.</p>'
                '<div class="filterbar bm-filter"><input type="search" data-rowfilter placeholder="filter rows… (e.g. httpjet h3)" aria-label="Filter rows"><span class="count"></span></div>'
                '</div></section>\n<section class="section" style="padding-top:0;padding-bottom:96px"><div class="container bm">' + raw + '</div></section>')
     # the suite's own text, in two parts so that neither is a wall of charts
@@ -487,7 +489,7 @@ def build_benchmarks(ctx, out):
     main_body = '\n'.join(body)
     for a, url in where.items():
         main_body = main_body.replace(f'href="/benchmarks/original/#{a}"', f'href="{url}#{a}"')
-    intro = render(BENCH_INTRO, ctx.facts, {}).replace('@@GEN@@', (E(gen.group(0)) + '.') if gen else '')
+    intro = render(BENCH_INTRO, ctx.facts, {})
     page('/benchmarks/', 'httpjet raw benchmark archive: charts, profiles and CSV data',
          'Machine-written output of the httpjet loopback benchmark suite: charts, CPU flamegraphs and downloadable CSV data for every run.',
          intro.replace('@@BODY@@', main_body))
@@ -728,6 +730,9 @@ def build_perf(ctx, out, meta, tpl, raw):
         ch = top_changes(body)
         summary = ('Largest measured changes against the build it was compared with: '
                    + '; '.join(f'<strong>{E(l)} {t}</strong>' for l, t in ch) + '. ') if ch else ''
+        if vs == ctx.facts['version'] and ch:
+            summary = ('The largest throughput changes were '
+                       + ', '.join(f'<strong>{E(l)} {t}</strong>' for l, t in ch) + '. ')
         newer = f'<a class="prev" href="/performance/v{".".join(map(str, vers[n-1]))}/"><div class="dir">← Newer</div><div class="ttl">v{".".join(map(str, vers[n-1]))}</div></a>' if n else ''
         older = (f'<a class="next" href="/performance/v{".".join(map(str, vers[n+1]))}/"{"" if n else " style=\"margin-left:auto\""}><div class="dir">Older →</div><div class="ttl">v{".".join(map(str, vers[n+1]))}</div></a>'
                  if n + 1 < len(vers) else '')
@@ -754,11 +759,18 @@ def build_perf(ctx, out, meta, tpl, raw):
             # lead with the newest cross-server table a release carries, so this page cannot go
             # on showing only older runs after a release measures the other servers again
             for v in vers:
-                m = re.search(r'<h3>([^<]*comparison.*?)</h3>\s*(<div class="tablewrap">.*?</div>)', '\n'.join(releases[v]), flags=re.S | re.I)
+                m = re.search(r'<h3(?: id="[^"]+")?>([^<]*comparison.*?)</h3>\s*(<div class="tablewrap">.*?</div>)', '\n'.join(releases[v]), flags=re.S | re.I)
                 if m:
                     vs = '.'.join(map(str, v))
+                    comparison_note = ''
+                    if re.search(r'threeway-v' + re.escape(vs) + r'-\d+-olsrules\.json', '\n'.join(releases[v])):
+                        comparison_note = (
+                            '<p>&dagger; Only httpjet evaluated the heavy rewrite rules in the main run. OpenLiteSpeed also had access logging disabled. '
+                            f'The <a href="/performance/v{vs}/#release-{vs.replace(".", "-")}-servers">extra run with both enabled</a> shows the effect.</p>\n'
+                        )
                     body = (f'<section>\n<h2 id="latest">Newest run: v{vs}</h2>\n<p>{m.group(1)}. Where another server is ahead, the table shows it. '
                             f'<a href="/performance/v{vs}/">All v{vs} results</a></p>\n{m.group(2)}\n'
+                            f'{comparison_note}'
                             f'<p>The sections below are earlier runs on other machines and builds. Numbers from different setups cannot be compared with each other.</p>\n</section>\n\n') + body
                     break
         emit(f'/performance/{g}/', f'{title} — httpjet performance', desc,

@@ -1,0 +1,341 @@
+run,round,target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed,workload,requests,streams,cpu_us,block
+v0.3.5 lab,1,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2232561.46,0.0690ms,,0.1940ms,,0,empty-h2,500000,10,0.876068,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1815283.96,0.0820ms,,0.2380ms,,0,static-h2,500000,10,1.145223,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,172093.05,0.9150ms,,1.8700ms,,0,big-h2,100000,10,16.418329,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1369304.04,0.1110ms,,0.2050ms,,0,heavy-h2,500000,10,0.937987,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1610262.74,0.2660ms,,0.5540ms,,0,cache-h2,60000,32,0.680247,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1571873.94,0.2600ms,,0.5420ms,,0,cache-cookie-h2,60000,32,0.703480,2
+v0.3.5 lab,1,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,497845.99,0.1880ms,,0.3440ms,,0,static-h1,300000,1,5.773763,2
+v0.3.5 lab,1,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,453359.85,0.2040ms,,0.3690ms,,0,heavy-h1,300000,1,6.027795,2
+v0.3.5 lab,1,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,83840.80,0.4470ms,,0.9260ms,,0,php-h1,60000,1,19.876685,2
+v0.3.5 lab,1,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,80475.45,1.5500ms,,1.9100ms,,0,php-h2,60000,4,19.032991,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2254049.40,0.0690ms,,0.2270ms,,0,empty-h2,500000,10,0.877703,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1911015.48,0.0820ms,,0.2410ms,,0,static-h2,500000,10,1.119792,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,148073.78,0.9990ms,,2.5600ms,,0,big-h2,100000,10,15.845529,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1408038.21,0.1110ms,,0.1900ms,,0,heavy-h2,500000,10,0.921022,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1619083.60,0.2670ms,,0.6280ms,,0,cache-h2,60000,32,0.659376,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1576292.56,0.2640ms,,0.8740ms,,0,cache-cookie-h2,60000,32,0.700628,2
+v0.3.5 lab,1,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,488773.68,0.1900ms,,0.3050ms,,0,static-h1,300000,1,5.847390,2
+v0.3.5 lab,1,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,453293.40,0.2030ms,,0.3600ms,,0,heavy-h1,300000,1,5.980851,2
+v0.3.5 lab,1,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82090.91,0.4570ms,,0.7950ms,,0,php-h1,60000,1,19.559150,2
+v0.3.5 lab,1,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,80766.85,1.5500ms,,1.8900ms,,0,php-h2,60000,4,19.075651,2
+v0.3.5 lab,2,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2170920.95,0.0700ms,,0.2330ms,,0,empty-h2,500000,10,0.919282,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1790138.49,0.0820ms,,0.2350ms,,0,static-h2,500000,10,1.127888,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,186375.23,0.8350ms,,1.5100ms,,0,big-h2,100000,10,17.117895,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1397971.82,0.1100ms,,0.1910ms,,0,heavy-h2,500000,10,0.925679,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1641362.33,0.2660ms,,0.6540ms,,0,cache-h2,60000,32,0.662518,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1571379.93,0.2640ms,,0.5500ms,,0,cache-cookie-h2,60000,32,0.661874,3
+v0.3.5 lab,2,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,490818.42,0.1880ms,,0.3720ms,,0,static-h1,300000,1,5.777796,3
+v0.3.5 lab,2,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,452008.73,0.2060ms,,0.3270ms,,0,heavy-h1,300000,1,6.055101,3
+v0.3.5 lab,2,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,84461.12,0.4530ms,,0.7510ms,,0,php-h1,60000,1,19.342928,3
+v0.3.5 lab,2,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,81897.18,1.5300ms,,1.8500ms,,0,php-h2,60000,4,18.911263,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2135830.26,0.0700ms,,0.2210ms,,0,empty-h2,500000,10,0.918513,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1867016.17,0.0830ms,,0.2490ms,,0,static-h2,500000,10,1.164406,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,176318.33,0.8960ms,,1.5400ms,,0,big-h2,100000,10,16.783311,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1390020.21,0.1110ms,,0.1960ms,,0,heavy-h2,500000,10,0.928222,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1589698.75,0.2640ms,,0.7580ms,,0,cache-h2,60000,32,0.670664,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1562296.58,0.2690ms,,0.7030ms,,0,cache-cookie-h2,60000,32,0.682131,3
+v0.3.5 lab,2,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,484456.22,0.1890ms,,0.3170ms,,0,static-h1,300000,1,5.853336,3
+v0.3.5 lab,2,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,448100.28,0.2060ms,,0.3250ms,,0,heavy-h1,300000,1,6.130578,3
+v0.3.5 lab,2,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,84602.85,0.4520ms,,0.7700ms,,0,php-h1,60000,1,19.468647,3
+v0.3.5 lab,2,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,81975.72,1.5300ms,,1.8500ms,,0,php-h2,60000,4,19.007268,3
+v0.3.5 lab,3,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2161367.71,0.0690ms,,0.2080ms,,0,empty-h2,500000,10,0.885075,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1853733.05,0.0820ms,,0.2300ms,,0,static-h2,500000,10,1.131237,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,170123.58,0.9550ms,,1.9500ms,,0,big-h2,100000,10,15.978662,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1419301.36,0.1100ms,,0.1940ms,,0,heavy-h2,500000,10,0.910413,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1587469.57,0.2610ms,,0.5610ms,,0,cache-h2,60000,32,0.666410,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1595999.36,0.2650ms,,0.6140ms,,0,cache-cookie-h2,60000,32,0.655357,4
+v0.3.5 lab,3,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,490510.26,0.1870ms,,0.3780ms,,0,static-h1,300000,1,6.015542,4
+v0.3.5 lab,3,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,442395.01,0.2060ms,,0.3870ms,,0,heavy-h1,300000,1,6.137937,4
+v0.3.5 lab,3,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,84034.56,0.4470ms,,0.7940ms,,0,php-h1,60000,1,19.436680,4
+v0.3.5 lab,3,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,79786.70,1.5700ms,,1.8900ms,,0,php-h2,60000,4,18.796049,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2205139.74,0.0690ms,,0.2220ms,,0,empty-h2,500000,10,0.889837,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1901668.52,0.0800ms,,0.2320ms,,0,static-h2,500000,10,1.094689,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,182553.04,0.8340ms,,1.4800ms,,0,big-h2,100000,10,16.145638,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1413611.38,0.1130ms,,0.1920ms,,0,heavy-h2,500000,10,0.956150,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1631986.94,0.2670ms,,0.5960ms,,0,cache-h2,60000,32,0.654775,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1622674.17,0.2670ms,,0.5740ms,,0,cache-cookie-h2,60000,32,0.658584,4
+v0.3.5 lab,3,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,492991.31,0.1870ms,,0.3850ms,,0,static-h1,300000,1,6.004932,4
+v0.3.5 lab,3,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,452694.21,0.2060ms,,0.3810ms,,0,heavy-h1,300000,1,6.051225,4
+v0.3.5 lab,3,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82351.07,0.4590ms,,0.7880ms,,0,php-h1,60000,1,19.756204,4
+v0.3.5 lab,3,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,76667.03,1.6200ms,,2.0200ms,,0,php-h2,60000,4,18.581960,4
+v0.3.5 lab,4,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2232870.53,0.0690ms,,0.2250ms,,0,empty-h2,500000,10,0.872788,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1815132.40,0.0810ms,,0.2240ms,,0,static-h2,500000,10,1.102520,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,177624.94,0.8380ms,,1.5600ms,,0,big-h2,100000,10,16.158593,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1402973.18,0.1110ms,,0.1890ms,,0,heavy-h2,500000,10,0.932969,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1608924.17,0.2650ms,,0.5500ms,,0,cache-h2,60000,32,0.655451,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1598976.65,0.2630ms,,0.5710ms,,0,cache-cookie-h2,60000,32,0.655197,5
+v0.3.5 lab,4,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,486495.69,0.1890ms,,0.3050ms,,0,static-h1,300000,1,5.804333,5
+v0.3.5 lab,4,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,449606.59,0.2050ms,,0.3250ms,,0,heavy-h1,300000,1,6.028146,5
+v0.3.5 lab,4,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,79013.39,0.4560ms,,0.8800ms,,0,php-h1,60000,1,19.900977,5
+v0.3.5 lab,4,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,79537.83,1.5600ms,,1.9400ms,,0,php-h2,60000,4,19.070957,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2198913.74,0.0690ms,,0.2210ms,,0,empty-h2,500000,10,0.874199,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1889359.13,0.0840ms,,0.2470ms,,0,static-h2,500000,10,1.169782,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,174887.55,0.9220ms,,1.8400ms,,0,big-h2,100000,10,16.245380,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1406952.60,0.1130ms,,0.1980ms,,0,heavy-h2,500000,10,0.959191,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1629770.47,0.2670ms,,0.5810ms,,0,cache-h2,60000,32,0.643748,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1573027.82,0.2590ms,,0.7460ms,,0,cache-cookie-h2,60000,32,0.661943,5
+v0.3.5 lab,4,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,492586.57,0.1880ms,,0.3000ms,,0,static-h1,300000,1,5.799236,5
+v0.3.5 lab,4,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,448651.80,0.2070ms,,0.3820ms,,0,heavy-h1,300000,1,6.163182,5
+v0.3.5 lab,4,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82444.88,0.4540ms,,0.8320ms,,0,php-h1,60000,1,19.310113,5
+v0.3.5 lab,4,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,78794.44,1.5700ms,,2.0100ms,,0,php-h2,60000,4,18.930318,5
+v0.3.5 lab,5,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2159827.21,0.0700ms,,0.2320ms,,0,empty-h2,500000,10,0.925424,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1876933.24,0.0820ms,,0.2460ms,,0,static-h2,500000,10,1.148344,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,186524.71,0.8750ms,,1.5500ms,,0,big-h2,100000,10,16.332649,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1419228.85,0.1110ms,,0.1830ms,,0,heavy-h2,500000,10,0.921067,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1578905.82,0.2710ms,,0.6310ms,,0,cache-h2,60000,32,0.669216,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1621884.63,0.2720ms,,0.5690ms,,0,cache-cookie-h2,60000,32,0.662820,7
+v0.3.5 lab,5,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,491650.95,0.1870ms,,0.3840ms,,0,static-h1,300000,1,6.046097,7
+v0.3.5 lab,5,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,448036.70,0.2050ms,,0.3620ms,,0,heavy-h1,300000,1,6.090280,7
+v0.3.5 lab,5,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,80701.78,0.4370ms,,0.9150ms,,0,php-h1,60000,1,19.506051,7
+v0.3.5 lab,5,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,79965.88,1.5600ms,,1.8900ms,,0,php-h2,60000,4,18.757084,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2207028.06,0.0700ms,,0.2130ms,,0,empty-h2,500000,10,0.881953,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1764670.59,0.0830ms,,0.2140ms,,0,static-h2,500000,10,1.141925,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,177375.10,0.8490ms,,1.7700ms,,0,big-h2,100000,10,16.277958,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1401651.71,0.1100ms,,0.1800ms,,0,heavy-h2,500000,10,0.903486,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1576706.79,0.2630ms,,0.5910ms,,0,cache-h2,60000,32,0.669447,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1593540.85,0.2690ms,,0.6160ms,,0,cache-cookie-h2,60000,32,0.667401,7
+v0.3.5 lab,5,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,485195.08,0.1900ms,,0.3930ms,,0,static-h1,300000,1,6.124144,7
+v0.3.5 lab,5,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,448393.63,0.2060ms,,0.3540ms,,0,heavy-h1,300000,1,6.085465,7
+v0.3.5 lab,5,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82956.34,0.4480ms,,0.8410ms,,0,php-h1,60000,1,19.634627,7
+v0.3.5 lab,5,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,80562.00,1.5500ms,,1.9100ms,,0,php-h2,60000,4,19.043642,7
+v0.3.5 lab,6,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2164914.53,0.0700ms,,0.2330ms,,0,empty-h2,500000,10,0.927360,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1845236.34,0.0810ms,,0.2210ms,,0,static-h2,500000,10,1.100798,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,180246.43,0.8290ms,,1.5900ms,,0,big-h2,100000,10,16.112356,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1425943.62,0.1100ms,,0.1990ms,,0,heavy-h2,500000,10,0.913315,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1612123.17,0.2670ms,,0.6090ms,,0,cache-h2,60000,32,0.668494,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1623420.55,0.2700ms,,0.6040ms,,0,cache-cookie-h2,60000,32,0.666497,8
+v0.3.5 lab,6,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,484481.26,0.1890ms,,0.3960ms,,0,static-h1,300000,1,6.083119,8
+v0.3.5 lab,6,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,449117.93,0.2050ms,,0.3560ms,,0,heavy-h1,300000,1,6.038980,8
+v0.3.5 lab,6,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,80751.20,0.4610ms,,0.8470ms,,0,php-h1,60000,1,19.639106,8
+v0.3.5 lab,6,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,83237.26,1.5100ms,,1.8300ms,,0,php-h2,60000,4,18.787007,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2166143.18,0.0690ms,,0.2350ms,,0,empty-h2,500000,10,0.903876,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1828795.48,0.0810ms,,0.2060ms,,0,static-h2,500000,10,1.092150,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,184467.47,0.8630ms,,1.5800ms,,0,big-h2,100000,10,16.057932,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1417599.21,0.1100ms,,0.1940ms,,0,heavy-h2,500000,10,0.902482,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1608881.02,0.2570ms,,0.5440ms,,0,cache-h2,60000,32,0.659945,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1609657.95,0.2640ms,,0.5340ms,,0,cache-cookie-h2,60000,32,0.647012,8
+v0.3.5 lab,6,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,491797.64,0.1870ms,,0.3930ms,,0,static-h1,300000,1,6.041590,8
+v0.3.5 lab,6,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,458384.77,0.2050ms,,0.3690ms,,0,heavy-h1,300000,1,6.086573,8
+v0.3.5 lab,6,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82178.83,0.4470ms,,0.8230ms,,0,php-h1,60000,1,19.534296,8
+v0.3.5 lab,6,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,79202.80,1.5700ms,,1.9700ms,,0,php-h2,60000,4,19.068285,8
+v0.3.5 lab,7,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2092855.83,0.0690ms,,0.2320ms,,0,empty-h2,500000,10,0.918712,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1840298.86,0.0810ms,,0.2450ms,,0,static-h2,500000,10,1.131721,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,183528.33,0.8780ms,,1.6500ms,,0,big-h2,100000,10,16.407858,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1337277.41,0.1100ms,,0.1960ms,,0,heavy-h2,500000,10,0.931165,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1592610.29,0.2630ms,,0.5860ms,,0,cache-h2,60000,32,0.670451,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1627162.77,0.2700ms,,0.5070ms,,0,cache-cookie-h2,60000,32,0.650752,10
+v0.3.5 lab,7,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,482620.05,0.1880ms,,0.3940ms,,0,static-h1,300000,1,6.083401,10
+v0.3.5 lab,7,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,450338.88,0.2060ms,,0.3730ms,,0,heavy-h1,300000,1,6.171849,10
+v0.3.5 lab,7,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,81668.32,0.4520ms,,0.8100ms,,0,php-h1,60000,1,19.380549,10
+v0.3.5 lab,7,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,80175.53,1.5600ms,,1.9000ms,,0,php-h2,60000,4,18.916873,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2228064.70,0.0690ms,,0.2060ms,,0,empty-h2,500000,10,0.876066,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1828708.53,0.0800ms,,0.2410ms,,0,static-h2,500000,10,1.120817,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,180396.01,0.8320ms,,1.4200ms,,0,big-h2,100000,10,16.282297,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1378158.39,0.1110ms,,0.2030ms,,0,heavy-h2,500000,10,0.932911,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1631010.95,0.2630ms,,0.6320ms,,0,cache-h2,60000,32,0.641586,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1615334.91,0.2660ms,,0.6100ms,,0,cache-cookie-h2,60000,32,0.669053,10
+v0.3.5 lab,7,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,490749.37,0.1890ms,,0.3880ms,,0,static-h1,300000,1,6.066349,10
+v0.3.5 lab,7,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,453504.46,0.2040ms,,0.3430ms,,0,heavy-h1,300000,1,6.017774,10
+v0.3.5 lab,7,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,84096.27,0.4510ms,,0.8000ms,,0,php-h1,60000,1,19.410308,10
+v0.3.5 lab,7,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,81256.00,1.5300ms,,1.8900ms,,0,php-h2,60000,4,18.749444,10
+v0.3.5 lab,8,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2190254.24,0.0690ms,,0.2360ms,,0,empty-h2,500000,10,0.896715,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1831481.71,0.0830ms,,0.2380ms,,0,static-h2,500000,10,1.152929,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,178764.24,0.8350ms,,1.6200ms,,0,big-h2,100000,10,16.284205,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1443609.72,0.1110ms,,0.1890ms,,0,heavy-h2,500000,10,0.916554,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1622981.42,0.2670ms,,0.5350ms,,0,cache-h2,60000,32,0.660907,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1611343.86,0.2680ms,,0.6100ms,,0,cache-cookie-h2,60000,32,0.653795,11
+v0.3.5 lab,8,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,489635.24,0.1870ms,,0.3850ms,,0,static-h1,300000,1,5.990039,11
+v0.3.5 lab,8,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,453787.77,0.2050ms,,0.3370ms,,0,heavy-h1,300000,1,6.069834,11
+v0.3.5 lab,8,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82889.99,0.4500ms,,0.7940ms,,0,php-h1,60000,1,19.464430,11
+v0.3.5 lab,8,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,78643.35,1.5800ms,,1.9400ms,,0,php-h2,60000,4,18.966058,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2114603.03,0.0690ms,,0.2310ms,,0,empty-h2,500000,10,0.904094,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1886408.05,0.0820ms,,0.2500ms,,0,static-h2,500000,10,1.149757,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,165033.93,0.9670ms,,2.0600ms,,0,big-h2,100000,10,16.165269,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1317259.26,0.1110ms,,0.2110ms,,0,heavy-h2,500000,10,0.943791,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1600981.94,0.2630ms,,0.5980ms,,0,cache-h2,60000,32,0.675175,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1613206.79,0.2710ms,,0.5960ms,,0,cache-cookie-h2,60000,32,0.666732,11
+v0.3.5 lab,8,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,485002.90,0.1880ms,,0.3990ms,,0,static-h1,300000,1,6.085149,11
+v0.3.5 lab,8,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,452051.64,0.2030ms,,0.4140ms,,0,heavy-h1,300000,1,6.034893,11
+v0.3.5 lab,8,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,81338.18,0.4560ms,,0.8480ms,,0,php-h1,60000,1,19.561243,11
+v0.3.5 lab,8,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,77355.57,1.6100ms,,1.9800ms,,0,php-h2,60000,4,18.993899,11
+v0.3.5 lab,9,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2235766.00,0.0690ms,,0.2290ms,,0,empty-h2,500000,10,0.887388,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1842292.40,0.0820ms,,0.2460ms,,0,static-h2,500000,10,1.151527,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,178853.76,0.9430ms,,1.8900ms,,0,big-h2,100000,10,16.415307,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1398847.91,0.1120ms,,0.2000ms,,0,heavy-h2,500000,10,0.933306,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1598891.44,0.2690ms,,0.5730ms,,0,cache-h2,60000,32,0.695275,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1594981.13,0.2650ms,,0.7150ms,,0,cache-cookie-h2,60000,32,0.676184,12
+v0.3.5 lab,9,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,495329.86,0.1860ms,,0.3250ms,,0,static-h1,300000,1,5.702337,12
+v0.3.5 lab,9,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,457029.34,0.2040ms,,0.3300ms,,0,heavy-h1,300000,1,6.079492,12
+v0.3.5 lab,9,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,83401.56,0.4510ms,,0.8090ms,,0,php-h1,60000,1,19.409799,12
+v0.3.5 lab,9,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,80742.83,1.5500ms,,1.8700ms,,0,php-h2,60000,4,18.927178,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2148006.22,0.0700ms,,0.2000ms,,0,empty-h2,500000,10,0.902437,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1821387.46,0.0820ms,,0.2440ms,,0,static-h2,500000,10,1.141442,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,176445.26,0.8790ms,,1.9000ms,,0,big-h2,100000,10,16.165381,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1395186.61,0.1110ms,,0.1920ms,,0,heavy-h2,500000,10,0.916170,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1588730.60,0.2700ms,,0.5480ms,,0,cache-h2,60000,32,0.702705,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1632120.12,0.2680ms,,0.5580ms,,0,cache-cookie-h2,60000,32,0.651391,12
+v0.3.5 lab,9,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,496376.45,0.1870ms,,0.3070ms,,0,static-h1,300000,1,5.763466,12
+v0.3.5 lab,9,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,452921.11,0.2070ms,,0.3390ms,,0,heavy-h1,300000,1,6.115042,12
+v0.3.5 lab,9,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,83504.29,0.4540ms,,0.7750ms,,0,php-h1,60000,1,19.433699,12
+v0.3.5 lab,9,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,83096.28,1.5100ms,,1.8200ms,,0,php-h2,60000,4,18.882251,12
+v0.3.5 lab,10,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2171571.52,0.0690ms,,0.2370ms,,0,empty-h2,500000,10,0.888860,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1862460.98,0.0830ms,,0.2300ms,,0,static-h2,500000,10,1.128903,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,166528.17,0.9250ms,,2.2100ms,,0,big-h2,100000,10,16.913502,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1375829.97,0.1120ms,,0.1960ms,,0,heavy-h2,500000,10,0.946732,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k,32,1,1616989.17,0.2630ms,,0.5850ms,,0,cache-h2,60000,32,0.660543,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1612946.58,0.2720ms,,0.5510ms,,0,cache-cookie-h2,60000,32,0.666105,13
+v0.3.5 lab,10,httpjet 0.3.5,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,485127.60,0.1910ms,,0.3460ms,,0,static-h1,300000,1,5.887049,13
+v0.3.5 lab,10,httpjet 0.3.5,h1,windowsforum.com,/robots.txt,robots.txt,100,1,451850.78,0.2060ms,,0.3590ms,,0,heavy-h1,300000,1,6.075847,13
+v0.3.5 lab,10,httpjet 0.3.5,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,82576.38,0.4550ms,,0.7990ms,,0,php-h1,60000,1,19.621036,13
+v0.3.5 lab,10,httpjet 0.3.5,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,79983.36,1.5500ms,,1.9200ms,,0,php-h2,60000,4,19.031872,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/empty.bin,empty,32,1,2138013.02,0.0690ms,,0.2400ms,,0,empty-h2,500000,10,0.914139,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,32,1,1867811.26,0.0830ms,,0.2430ms,,0,static-h2,500000,10,1.161496,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,32,1,167419.50,1.0700ms,,1.9600ms,,0,big-h2,100000,10,17.039136,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,windowsforum.com,/robots.txt,robots.txt,32,1,1367906.72,0.1120ms,,0.1950ms,,0,heavy-h2,500000,10,0.951611,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k,32,1,1632964.10,0.2680ms,,0.6500ms,,0,cache-h2,60000,32,0.660774,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,windowsforum.com,/cachebench.php,37k cookie,32,1,1586420.24,0.2690ms,,0.5630ms,,0,cache-cookie-h2,60000,32,0.665518,13
+v0.3.5 lab,10,httpjet 0.3.4,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,100,1,495959.58,0.1870ms,,0.3120ms,,0,static-h1,300000,1,5.776059,13
+v0.3.5 lab,10,httpjet 0.3.4,h1,windowsforum.com,/robots.txt,robots.txt,100,1,445513.02,0.2060ms,,0.3700ms,,0,heavy-h1,300000,1,6.127190,13
+v0.3.5 lab,10,httpjet 0.3.4,h1,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,40,1,80916.73,0.4400ms,,0.8770ms,,0,php-h1,60000,1,19.594923,13
+v0.3.5 lab,10,httpjet 0.3.4,h2,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,32,1,78692.76,1.5700ms,,2.0100ms,,0,php-h2,60000,4,18.976983,13
+v0.3.5 lab,1,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,599186.83,0.6211ms,,0.7937ms,,0,empty-h3,60000,4,4.088125,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,428980.08,0.8581ms,,1.2918ms,,0,static-h3,40000,4,6.535545,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,219973.02,1.7234ms,,2.0807ms,,0,heavy-h3,40000,4,7.220820,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,199662.81,1.8853ms,,2.2868ms,,0,cache-h3,30000,4,7.622573,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,187441.12,1.9214ms,,2.8903ms,,0,cache-cookie-h3,30000,4,7.721467,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50320.89,7.5669ms,,8.6163ms,,0,php-h3,12000,4,47.442296,2
+v0.3.5 lab,1,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51694.10,6.7340ms,,11.1397ms,,0,big-h3,8000,4,83.559960,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,596831.05,0.6255ms,,0.8255ms,,0,empty-h3,60000,4,4.074762,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,428848.34,0.8676ms,,1.1048ms,,0,static-h3,40000,4,6.603106,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220434.11,1.7142ms,,2.1664ms,,0,heavy-h3,40000,4,7.140515,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,199508.09,1.8983ms,,2.3377ms,,0,cache-h3,30000,4,7.657711,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,197169.67,1.9328ms,,2.3836ms,,0,cache-cookie-h3,30000,4,7.681237,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50011.58,7.6227ms,,9.3555ms,,0,php-h3,12000,4,47.116421,2
+v0.3.5 lab,1,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,50403.27,6.2644ms,,14.1668ms,,0,big-h3,8000,4,83.347614,2
+v0.3.5 lab,2,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,581492.99,0.6282ms,,0.8450ms,,0,empty-h3,60000,4,4.148621,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,438718.27,0.8617ms,,1.1095ms,,0,static-h3,40000,4,6.530965,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,218225.76,1.7347ms,,2.0697ms,,0,heavy-h3,40000,4,7.248194,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,197719.11,1.8835ms,,2.3209ms,,0,cache-h3,30000,4,7.661741,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,194815.79,1.9264ms,,2.4231ms,,0,cache-cookie-h3,30000,4,7.660447,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50976.98,7.4697ms,,9.2764ms,,0,php-h3,12000,4,45.977941,3
+v0.3.5 lab,2,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51654.49,4.7070ms,,26.8098ms,,0,big-h3,8000,4,72.734092,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,598899.12,0.6276ms,,0.8371ms,,0,empty-h3,60000,4,4.083192,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,426943.91,0.8688ms,,1.1198ms,,0,static-h3,40000,4,6.585230,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,217530.79,1.7329ms,,2.1382ms,,0,heavy-h3,40000,4,7.166099,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,198373.93,1.8886ms,,2.3209ms,,0,cache-h3,30000,4,7.678254,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,194775.45,1.9307ms,,2.3639ms,,0,cache-cookie-h3,30000,4,7.676843,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,52028.26,7.3465ms,,8.6445ms,,0,php-h3,12000,4,45.993291,3
+v0.3.5 lab,2,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,44730.67,6.4897ms,,12.2795ms,,0,big-h3,8000,4,74.515050,3
+v0.3.5 lab,3,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,590681.89,0.6258ms,,0.8384ms,,0,empty-h3,60000,4,4.129944,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,429836.33,0.8618ms,,1.1057ms,,0,static-h3,40000,4,6.565582,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220309.07,1.7159ms,,2.1176ms,,0,heavy-h3,40000,4,7.194567,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,199203.02,1.8783ms,,2.2964ms,,0,cache-h3,30000,4,7.655127,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,196971.44,1.9176ms,,2.3641ms,,0,cache-cookie-h3,30000,4,7.627554,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50556.05,7.5566ms,,8.7886ms,,0,php-h3,12000,4,46.979482,4
+v0.3.5 lab,3,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51152.34,6.6003ms,,11.1738ms,,0,big-h3,8000,4,74.859835,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,596344.98,0.6255ms,,0.8496ms,,0,empty-h3,60000,4,4.112283,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,427668.15,0.8624ms,,1.1069ms,,0,static-h3,40000,4,6.589492,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220403.79,1.7112ms,,2.1243ms,,0,heavy-h3,40000,4,7.163058,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,200020.18,1.8900ms,,2.3264ms,,0,cache-h3,30000,4,7.594770,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,195375.09,1.9157ms,,2.4194ms,,0,cache-cookie-h3,30000,4,7.677736,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50606.48,7.5313ms,,9.1555ms,,0,php-h3,12000,4,47.061202,4
+v0.3.5 lab,3,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,43072.17,6.1547ms,,24.0210ms,,0,big-h3,8000,4,77.265326,4
+v0.3.5 lab,4,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,562651.95,0.6291ms,,0.9050ms,,0,empty-h3,60000,4,4.172497,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,432032.98,0.8695ms,,1.1241ms,,0,static-h3,40000,4,6.572651,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,218983.16,1.7255ms,,2.1196ms,,0,heavy-h3,40000,4,7.205530,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,199270.65,1.8930ms,,2.3520ms,,0,cache-h3,30000,4,7.694821,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,194114.83,1.9130ms,,2.3304ms,,0,cache-cookie-h3,30000,4,7.696348,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50177.09,7.6007ms,,9.2726ms,,0,php-h3,12000,4,47.090597,5
+v0.3.5 lab,4,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,52358.98,6.0867ms,,18.7280ms,,0,big-h3,8000,4,83.105286,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,596808.06,0.6233ms,,0.8216ms,,0,empty-h3,60000,4,4.102408,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,433543.00,0.8637ms,,1.1597ms,,0,static-h3,40000,4,6.545109,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220458.53,1.7279ms,,2.1129ms,,0,heavy-h3,40000,4,7.135841,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,198865.03,1.8870ms,,2.3502ms,,0,cache-h3,30000,4,7.581629,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,197856.32,1.9131ms,,2.4000ms,,0,cache-cookie-h3,30000,4,7.612141,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,51118.27,7.4581ms,,8.4555ms,,0,php-h3,12000,4,47.223621,5
+v0.3.5 lab,4,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,48434.97,6.7242ms,,10.8936ms,,0,big-h3,8000,4,83.425291,5
+v0.3.5 lab,5,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,589306.53,0.6300ms,,0.8549ms,,0,empty-h3,60000,4,4.101642,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,434303.48,0.8553ms,,1.1200ms,,0,static-h3,40000,4,6.503839,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220196.96,1.7175ms,,2.0567ms,,0,heavy-h3,40000,4,7.137494,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,198609.78,1.8883ms,,2.2881ms,,0,cache-h3,30000,4,7.797876,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,195431.40,1.9222ms,,2.3927ms,,0,cache-cookie-h3,30000,4,7.685390,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,51894.49,7.3454ms,,8.6546ms,,0,php-h3,12000,4,45.806464,7
+v0.3.5 lab,5,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,47469.79,6.6053ms,,11.8881ms,,0,big-h3,8000,4,74.281354,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,596808.00,0.6274ms,,0.8368ms,,0,empty-h3,60000,4,4.118282,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,435174.87,0.8653ms,,1.1685ms,,0,static-h3,40000,4,6.588121,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,219874.83,1.7219ms,,2.0656ms,,0,heavy-h3,40000,4,7.212520,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,198783.40,1.8743ms,,2.3139ms,,0,cache-h3,30000,4,7.788187,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,196561.92,1.9289ms,,2.3673ms,,0,cache-cookie-h3,30000,4,7.780460,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50388.04,7.6118ms,,9.2080ms,,0,php-h3,12000,4,46.941915,7
+v0.3.5 lab,5,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51990.77,6.3456ms,,13.0420ms,,0,big-h3,8000,4,75.136987,7
+v0.3.5 lab,6,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,594441.37,0.6261ms,,0.8194ms,,0,empty-h3,60000,4,4.120705,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,413777.79,0.8545ms,,1.1695ms,,0,static-h3,40000,4,6.654038,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,217470.27,1.7342ms,,2.1346ms,,0,heavy-h3,40000,4,7.206798,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,197880.64,1.8967ms,,2.3837ms,,0,cache-h3,30000,4,7.755586,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,197955.02,1.9128ms,,2.3021ms,,0,cache-cookie-h3,30000,4,7.674606,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50049.70,7.6278ms,,9.2351ms,,0,php-h3,12000,4,47.256210,8
+v0.3.5 lab,6,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,54137.96,6.5304ms,,11.6908ms,,0,big-h3,8000,4,76.463126,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,583606.93,0.6204ms,,0.8255ms,,0,empty-h3,60000,4,4.094256,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,429516.13,0.8713ms,,1.1506ms,,0,static-h3,40000,4,6.620563,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,214205.86,1.7323ms,,2.1174ms,,0,heavy-h3,40000,4,7.168369,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,201419.02,1.8860ms,,2.3083ms,,0,cache-h3,30000,4,7.620614,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,193594.35,1.9215ms,,2.3864ms,,0,cache-cookie-h3,30000,4,7.796693,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,51107.84,7.4606ms,,8.4966ms,,0,php-h3,12000,4,47.224573,8
+v0.3.5 lab,6,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,52530.16,6.4733ms,,13.6295ms,,0,big-h3,8000,4,75.332943,8
+v0.3.5 lab,7,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,591581.65,0.6259ms,,0.8156ms,,0,empty-h3,60000,4,4.099111,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,420453.89,0.8560ms,,1.1657ms,,0,static-h3,40000,4,6.733458,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,217536.43,1.7202ms,,2.1012ms,,0,heavy-h3,40000,4,7.182790,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,196082.52,1.9088ms,,2.3228ms,,0,cache-h3,30000,4,7.707422,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,196130.90,1.9254ms,,2.3456ms,,0,cache-cookie-h3,30000,4,7.607797,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50579.11,7.5448ms,,8.5477ms,,0,php-h3,12000,4,47.325430,10
+v0.3.5 lab,7,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,49813.52,6.6605ms,,10.9733ms,,0,big-h3,8000,4,74.696541,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,591317.47,0.6209ms,,0.9668ms,,0,empty-h3,60000,4,4.086967,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,426198.18,0.8632ms,,1.1638ms,,0,static-h3,40000,4,6.714951,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,217093.47,1.7299ms,,2.1147ms,,0,heavy-h3,40000,4,7.270776,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,197243.82,1.8960ms,,2.3719ms,,0,cache-h3,30000,4,7.706640,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,157376.67,1.9631ms,,3.1977ms,,0,cache-cookie-h3,30000,4,8.307938,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50513.53,7.5945ms,,9.1935ms,,0,php-h3,12000,4,46.276955,10
+v0.3.5 lab,7,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,46965.64,5.9117ms,,20.0832ms,,0,big-h3,8000,4,74.507896,10
+v0.3.5 lab,8,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,569509.28,0.6293ms,,0.9488ms,,0,empty-h3,60000,4,4.082102,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,432117.56,0.8674ms,,1.1128ms,,0,static-h3,40000,4,6.541953,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,220051.87,1.7184ms,,2.1045ms,,0,heavy-h3,40000,4,7.184525,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,196400.15,1.8932ms,,2.3272ms,,0,cache-h3,30000,4,7.676491,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,193134.93,1.9159ms,,2.3908ms,,0,cache-cookie-h3,30000,4,7.656064,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50714.50,7.4989ms,,9.1827ms,,0,php-h3,12000,4,46.416406,11
+v0.3.5 lab,8,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51172.46,6.3276ms,,13.4538ms,,0,big-h3,8000,4,75.773248,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,591540.27,0.6219ms,,0.8545ms,,0,empty-h3,60000,4,4.067167,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,433224.87,0.8648ms,,1.1068ms,,0,static-h3,40000,4,6.589134,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,215512.16,1.7067ms,,2.1226ms,,0,heavy-h3,40000,4,7.152385,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,202896.35,1.8763ms,,2.3097ms,,0,cache-h3,30000,4,7.508870,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,198066.90,1.9185ms,,2.3579ms,,0,cache-cookie-h3,30000,4,7.598243,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,51287.81,7.4337ms,,8.4575ms,,0,php-h3,12000,4,46.808340,11
+v0.3.5 lab,8,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,51085.82,6.4800ms,,11.7322ms,,0,big-h3,8000,4,75.778207,11
+v0.3.5 lab,9,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,570981.56,0.6261ms,,1.2882ms,,0,empty-h3,60000,4,4.193108,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,423344.66,0.8666ms,,1.1125ms,,0,static-h3,40000,4,6.568586,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,218517.86,1.7184ms,,2.1124ms,,0,heavy-h3,40000,4,7.206942,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,198967.32,1.8784ms,,2.3488ms,,0,cache-h3,30000,4,7.665038,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,197586.71,1.9163ms,,2.4112ms,,0,cache-cookie-h3,30000,4,7.695739,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50745.45,7.5159ms,,8.4841ms,,0,php-h3,12000,4,47.313364,12
+v0.3.5 lab,9,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,50962.63,6.9195ms,,11.1733ms,,0,big-h3,8000,4,82.857872,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,595847.60,0.6263ms,,0.7931ms,,0,empty-h3,60000,4,4.065581,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,427710.52,0.8640ms,,1.1234ms,,0,static-h3,40000,4,6.625231,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,216927.62,1.7291ms,,2.1550ms,,0,heavy-h3,40000,4,7.207308,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,196143.57,1.8881ms,,2.3191ms,,0,cache-h3,30000,4,7.721451,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,198807.97,1.9091ms,,2.2827ms,,0,cache-cookie-h3,30000,4,7.622507,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50686.00,7.5407ms,,9.0733ms,,0,php-h3,12000,4,46.763732,12
+v0.3.5 lab,9,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,47941.40,6.3908ms,,17.6350ms,,0,big-h3,8000,4,83.805573,12
+v0.3.5 lab,10,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,595105.34,0.6239ms,,0.8061ms,,0,empty-h3,60000,4,4.104959,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,417323.77,0.8638ms,,1.1325ms,,0,static-h3,40000,4,6.593620,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,windowsforum.com,/robots.txt,robots.txt,96,1,218735.70,1.7254ms,,2.0959ms,,0,heavy-h3,40000,4,7.211147,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k,96,1,198552.45,1.8918ms,,2.3684ms,,0,cache-h3,30000,4,7.589872,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,194777.68,1.9276ms,,2.3778ms,,0,cache-cookie-h3,30000,4,7.732034,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50220.86,7.6299ms,,9.2206ms,,0,php-h3,12000,4,47.062359,13
+v0.3.5 lab,10,httpjet 0.3.5,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,52747.14,6.5029ms,,11.1376ms,,0,big-h3,8000,4,75.724516,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/empty.bin,empty,96,1,579317.59,0.6168ms,,0.8363ms,,0,empty-h3,60000,4,4.137810,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,96,1,437009.62,0.8594ms,,1.1611ms,,0,static-h3,40000,4,6.517327,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,windowsforum.com,/robots.txt,robots.txt,96,1,218749.93,1.7354ms,,2.1172ms,,0,heavy-h3,40000,4,7.190771,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k,96,1,199011.33,1.8844ms,,2.2647ms,,0,cache-h3,30000,4,7.659543,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,windowsforum.com,/cachebench.php,37k cookie,96,1,198317.91,1.8996ms,,2.3276ms,,0,cache-cookie-h3,30000,4,7.746964,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,windowsforum.com,/admin/httpjet/bench.php?n=50,PHP,96,1,50677.95,7.5110ms,,8.5815ms,,0,php-h3,12000,4,47.770063,13
+v0.3.5 lab,10,httpjet 0.3.4,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,96,1,52876.40,6.6670ms,,12.3286ms,,0,big-h3,8000,4,76.105162,13

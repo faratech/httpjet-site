@@ -1,7 +1,21 @@
 {
  "source": "github.com/faratech/httpjet release tags and commit messages",
- "generated": "2026-12-10",
+ "generated": "2026-12-13",
  "releases": [
+  {
+   "version": "0.3.5",
+   "tag": "v0.3.5",
+   "date": "2026-12-13",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": [
+    "Static files can reuse a verified gzip, Brotli or zstd response. Conditional requests check the encoding the client selected, and ETags detect file changes within the same second.",
+    "Large HTTP/2 transfers share connection capacity with other streams. On ARM64, file-backed cache hits adapt to the number of active streams.",
+    "HTTP/3 starts transmitting a large response earlier when a connection serves one request at a time.",
+    "Local rewrites can reuse a route while preserving each request’s query. Repeated byte ranges and cached PHP pages need less processing.",
+    "The release also corrects inherited XML directory listing settings and includes fixes for io_uring, PHP handling, the page cache, ESI and authentication."
+   ]
+  },
   {
    "version": "0.3.4",
    "tag": "v0.3.4-2",

@@ -130,12 +130,11 @@ def release_block(summary, rules, assets, date, repeat=None):
             )
             body.append(f'<tr><th scope="row">{label}</th><td>{shape_label}</td>{cells}</tr>')
     notes = [
-        f"Median of {rounds['sprint']} rounds (sprint) or {rounds['steady']} (warmed), the servers taking turns in a "
-        "different order each round; brackets give the lowest and highest round and the median p50. Sprint: "
-        "the row's fixed number of requests on fresh TLS 1.3 connections to a freshly started httpjet. Warmed: "
-        "the same requests for 10 s after 2 s of warm-up. Bold marks the server that led the row.",
-        "&dagger; On the heavy rows only httpjet applies the site's <code>.htaccess</code> rules: nginx "
-        "cannot, and OpenLiteSpeed's test site has rewrite off, so both serve a plain file.",
+        f"The servers rotated order over {rounds['sprint']} short rounds and {rounds['steady']} warmed rounds. "
+        "Short runs use fresh TLS 1.3 connections and a fresh httpjet process. Warmed runs measure ten seconds "
+        "after two seconds of warm-up. Each cell gives the median, range and median p50. Bold marks the highest rate.",
+        "&dagger; On the heavy rows only httpjet reads the <code>.htaccess</code> rules. "
+        "nginx serves a plain file and OpenLiteSpeed has rewriting disabled in this run.",
     ]
     if rules:
         with_rules = index(rules)
@@ -145,11 +144,11 @@ def release_block(summary, rules, assets, date, repeat=None):
                 servers = with_rules.get((shape, (proto, HEAVY, "robots.txt", False)), {})
                 ols, ours = rate(servers.get("openlitespeed")), rate(servers.get("httpjet"))
                 if ols and ours:
-                    parts.append(f"{proto.upper()} {shape_label} OpenLiteSpeed {k(ols)}, httpjet {k(ours)}")
+                    parts.append(f"{proto.upper()} {shape_label} rates were {k(ols)} for OpenLiteSpeed and {k(ours)} for httpjet")
         if parts:
             notes.append(
-                "Heavy rows with rewrite and <code>.htaccess</code> loading switched on for OpenLiteSpeed: "
-                + "; ".join(parts) + "."
+                "We repeated the heavy test with OpenLiteSpeed rewriting and access logs enabled. "
+                + ". ".join(parts) + "."
             )
     if repeat:
         rows, worst = agreement(summary, repeat)
@@ -160,23 +159,22 @@ def release_block(summary, rules, assets, date, repeat=None):
                 + f" on all {rows} rows; single rounds differ far more."
             )
     notes += [
-        "Also not alike: OpenLiteSpeed's test sites write no access log (httpjet and nginx log every "
-        "request), and httpjet issues two TLS session tickets per new connection (the others none).",
-        "HTTP/3 uses a different load tool (libcurl), which could not finish a run against OpenLiteSpeed. "
-        "One machine, no real network, load generator on the same CPUs: this ranks the servers on this "
-        "host, not on yours.",
+        "In the main run httpjet and nginx log requests. OpenLiteSpeed does not. "
+        "httpjet issues two TLS tickets per connection. The others issue none.",
+        "The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. "
+        "The load generator and servers shared one host, so the results depend on local load.",
     ]
     links = " &middot; ".join(f'<a href="assets/{name}">{label}</a>' for name, label in assets)
     slug = "v" + version.replace(".", "")
     return (
-        f"<h3>Production-host loopback comparison (<code>v{version}</code>, 8 workers, PGO, {date})</h3>\n"
+        f'<h3 id="release-{version.replace(".", "-")}-servers">Production-host loopback comparison (<code>v{version}</code>, 8 workers, PGO, {date})</h3>\n'
         '<div class="tablewrap"><table><thead><tr><th>Workload</th><th>Shape</th>'
         f"<th>httpjet {version}</th><th>nginx {nginx}</th><th>OpenLiteSpeed</th></tr></thead><tbody>\n"
         + "\n".join(body)
         + "\n</tbody></table></div>\n"
         + f"<!--chart:{slug}-loopback-servers-->\n"
         + "".join(f'<p class="mini">{note}</p>\n' for note in notes)
-        + f'<p class="mini">Raw files: {links}</p>'
+        + f'<p class="mini">{links}</p>'
     )
 
 
@@ -197,11 +195,11 @@ def chart_entry(summary, date):
     rounds = next(s["rounds"] for (shape, _), servers in table.items() if shape == "sprint"
                   for name, s in servers.items() if name == "httpjet" and s.get("rounds"))
     return (
-        f"('Production-host loopback comparison: httpjet {version} vs nginx vs OpenLiteSpeed', "
+        f"('httpjet {version}, nginx and OpenLiteSpeed on one host', "
         f"'{date} · sprint rows · median of {rounds} rotated rounds · 8 workers · PGO · k req/s', 'k req/s',\n"
         f"   ['httpjet {version}', 'nginx {nginx}', 'OpenLiteSpeed'],\n"
         f"   {rows!r},\n"
-        f"   {('httpjet ' + version + ': ' + ', '.join(ratios) + '. On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.')!r})"
+        f"   {('httpjet ' + version + ' reached ' + ', '.join(ratios) + '. On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.')!r})"
     )
 
 
@@ -241,44 +239,44 @@ def card(summary, rules, date):
     if gap < 1.10:
         overlap = sprint[first]["rps_min"] < sprint[second]["rps_max"]
         lead = (
-            f"{short(first)} and {short(second)} are close: {short(first)} serves about "
-            f"{round((gap - 1) * 100)}% more" + (" and their runs overlap" if overlap else "") + "."
+            f"{short(first)} and {short(second)} were close. {short(first)} served about "
+            f"{round((gap - 1) * 100)}% more" + (" and the ranges overlapped" if overlap else "") + "."
         )
         rest = [name for name in order[2:] if name != "httpjet"]
         if "httpjet" in (first, second) and rest:
-            lead += " httpjet serves " + " and ".join(versus(other) for other in rest) + "."
+            lead += " httpjet served " + " and ".join(versus(other) for other in rest) + "."
     else:
         claims = [versus(other) for other in ("openlitespeed", "nginx") if rates.get(other)]
-        lead = f"{short(first)} is the fastest of the three on this test; httpjet serves {' and '.join(claims)}."
+        lead = f"{short(first)} led this test. httpjet served {' and '.join(claims)}."
     rounds = sprint["httpjet"]["rounds"]
     note = f"Middle result of {rounds} runs of 20,000 requests, servers taking turns."
     warmed = {name: rate(steady.get(name)) for name in SERVERS}
     if all(warmed.values()):
         note += (
-            f" Run for ten seconds instead: httpjet {whole(warmed['httpjet'])}, "
+            f" Over ten seconds, httpjet served {whole(warmed['httpjet'])} requests/s, "
             f"OpenLiteSpeed {whole(warmed['openlitespeed'])}, nginx {whole(warmed['nginx'])}."
         )
     heavy = table.get(("sprint", ("h2", HEAVY, "robots.txt", False)), {})
     heavy_rates = {name: rate(heavy.get(name)) for name in SERVERS}
     if all(heavy_rates.values()):
         note += (
-            f" With heavy <code>.htaccess</code> rules httpjet serves {whole(heavy_rates['httpjet'])}; "
+            f" With heavy <code>.htaccess</code> rules httpjet served {whole(heavy_rates['httpjet'])} requests/s. "
             f"OpenLiteSpeed ({whole(heavy_rates['openlitespeed'])}) and nginx ({whole(heavy_rates['nginx'])}) "
-            "skip those rules here"
+            "skipped those rules here"
         )
         ols = None
         if rules:
             servers = index(rules).get(("sprint", ("h2", HEAVY, "robots.txt", False)), {})
             ols = rate(servers.get("openlitespeed"))
-        note += f", and OpenLiteSpeed serves {whole(ols)} with them on." if ols else "."
-    anchor = "release-" + version.replace(".", "-")
+        note += f", and OpenLiteSpeed served {whole(ols)} with them on." if ols else "."
+    anchor = "release-" + version.replace(".", "-") + "-servers"
     return (
         '    <div class="pf-card">\n'
         "      <h2>Same small file, three servers</h2>\n"
         "      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. "
         f"{lead}</p>\n"
         '      <div class="bars">\n' + bars + "\n      </div>\n"
-        f'      <p class="pf-note">{note} v{version}, production host, {date}, no real network. '
+        f'      <p class="pf-note">{note} Shared host, loopback, {date}. '
         f'<a href="#{anchor}">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>\n'
         "    </div>"
     )
@@ -345,7 +343,7 @@ def main():
             label = ("/robots.txt rows" if mode.startswith("rewrite") else "static rows") + (
                 ", warmed" if "-steady" in mode else ", sprint"
             )
-            assets.append((name, f"every round: {html.escape(label)}{suffix} (TSV)"))
+            assets.append((name, f"{html.escape(label)}{suffix} (TSV)"))
 
     # release section of the docs page
     page = SITE / "docs-src" / "pages" / "performance.html"
