@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261203a'
+VERSION = '20261209a'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -122,6 +122,22 @@ def diagram(m):
 # Horizontal grouped bar charts as inline SVG. {name: (title, subtitle, unit, series, rows, foot)}
 # rows = [(label, [v0, v1, ...])]; None = no bar (annotated).
 CHARTS = {
+ 'v034-php-throughput': ('PHP/LSAPI throughput: before vs 0.3.4 (6-leg interleaved A-B-B-A)', 'Production-host loopback · Dec 8, 2026 · 0 errors across all 6 legs · k req/s', 'k req/s',
+   ['Before (0.3.3 / Wave 4 base)', '0.3.4'],
+   [('Member PHP H1 (on-core)', [32.5, 54.3]), ('Member PHP H2 (on-core)', [35.0, 56.2]), ('Front-controller POST H2', [41.4, 57.9]), ('Deferred-RESP_END 24 KiB', [18.5, 18.6]), ('Unframed 80 KiB PHP (inline)', [13.9, 14.7])],
+   'On-core member/POST PHP +67.0% H1, +60.7% H2, +39.9% POST H2; unframed 80 KiB PHP +5.5% with streamed bodies -86.6% (2,976 -> 400).'),
+ 'v034-php-p99': ('PHP/LSAPI p99 latency: before vs 0.3.4 (lower is better)', 'Production-host loopback · Dec 8, 2026 · 6-leg interleaved A-B-B-A · ms', 'ms',
+   ['Before (0.3.3 / Wave 4 base)', '0.3.4'],
+   [('Member PHP H1 (on-core)', [2.400, 1.380]), ('Member PHP H2 (on-core)', [6.000, 3.040]), ('Front-controller POST H2', [4.660, 3.340]), ('Deferred-RESP_END 24 KiB', [2.740, 2.370]), ('Unframed 80 KiB PHP (inline)', [5.700, 5.550])],
+   'p99 tail latency reductions on 0.3.4: Member PHP H2 -49.3%, Member PHP H1 -42.5%, POST H2 -28.3%, Deferred-RESP_END -13.5% (unsplit drain_unsplit_tail).'),
+ 'v034-loopback-servers': ('Production-host loopback comparison: httpjet 0.3.4 vs nginx vs OpenLiteSpeed', 'December 10, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s', 'k req/s',
+   ['httpjet 0.3.4', 'nginx 1.30.4', 'OpenLiteSpeed'],
+   [('Heavy .htaccess H2 (c=100)', [302.1, 176.3, 285.4]), ('Static 1 KiB H2 (c=50)', [449.1, 178.3, 415.1]), ('Static 1 KiB H1 (c=50)', [211.2, 169.7, 203.5]), ('Static 64 KiB H2 (c=50)', [113.2, 36.3, 69.2]), ('Static 64 KiB H1 (c=50)', [89.3, 33.2, 74.5])],
+   'httpjet 0.3.4: 1.06x OpenLiteSpeed on Heavy .htaccess H2 (c=100), 1.08x OpenLiteSpeed on Static 1 KiB H2 (c=50), 1.04x OpenLiteSpeed on Static 1 KiB H1 (c=50), 1.63x OpenLiteSpeed on Static 64 KiB H2 (c=50), 1.20x OpenLiteSpeed on Static 64 KiB H1 (c=50). On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.'),
+ 'v033-minor-faults': ('Minor page faults under MIMALLOC_PURGE_DELAY=0: 0.3.2 vs 0.3.3 (lower is better)', 'Production-host loopback · Dec 7, 2026 · perf stat -e minor-faults · 8 workers · PGO', 'faults',
+   ['0.3.2 baseline', '0.3.3'],
+   [('H3 static 64 KiB', [55660, 553]), ('H3 static 1 KiB', [5495, 389]), ('Rewrite H2 heavy .htaccess', [1475, 925]), ('H1 static 1 KiB', [1095, 673]), ('PageCache H2 gzip', [919, 263]), ('H2 static 1 KiB', [578, 334])],
+   'Cumulative Phases 1–8 fault elimination while preserving production MIMALLOC_PURGE_DELAY=0 + MIMALLOC_PURGE_DECOMMITS=1: H3 64 KiB -99.0%, H3 1 KiB -92.9%, PageCache gzip -71.4%, H2 1 KiB -42.2%, H1 1 KiB -38.5%, Rewrite H2 -37.3%.'),
  'v028-throughput': ('Same-VM matched H1/H2 throughput: 0.2.7 vs 0.2.8', 'Single dedicated c4-highmem-8 VM · loopback · 4 server / 4 load-generator vCPUs · Unified PGO · 10 interleaved rounds (exact Nov 26 protocol, 0 errors)', 'k req/s',
    ['0.2.7 · Nov 27 Matched', '0.2.8 · Nov 27 Matched'],
    [('H2 empty body', [1375.0, 1465.8]), ('H2 static 1 KiB', [1268.6, 1316.4]), ('H2 heavy .htaccess', [973.7, 1029.2]), ('H2 cookied cache', [113.8, 863.5]), ('H2 static 64 KiB', [126.1, 128.8]), ('H1 static 1 KiB', [365.5, 368.0]), ('H1 heavy .htaccess', [337.6, 339.3]), ('H1 PHP/LSAPI', [46.8, 52.1]), ('H2 PHP/LSAPI', [43.7, 48.1])],
@@ -230,6 +246,10 @@ def candidate_benchmark_charts():
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
         ("v032", "2026-12-03-032", ("v0.2.9", "v0.3.2"), 10, "0.2.9 vs 0.3.2",
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors"),
+        ("v033", "2026-12-07-b03a6b33", ("23f87323", "b03a6b33"), 10, "23f87323 vs 0.3.3 (b03a6b33)",
+         "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors"),
+        ("v034", "2026-12-08-v0.3.4", ("0908675b", "0.3.4"), 10, "0.3.3-2 (0908675b) vs 0.3.4",
+         "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
     ):
         for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
             samples = defaultdict(dict)

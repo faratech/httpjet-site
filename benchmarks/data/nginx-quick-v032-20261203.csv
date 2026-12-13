@@ -1,0 +1,8 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,129513.55,0.294ms,0.413ms,0.886ms,7.840ms,0
+nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,187295.73,1.647ms,2.431ms,4.034ms,5.417ms,0
+nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,29349.54,7.459ms,13.728ms,42.694ms,60.432ms,0
+nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1488.13,32,39,42,48,0
+nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,44998.22,0.843ms,1.238ms,1.917ms,10.053ms,0
+nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,41464.18,7.565ms,13.520ms,20.820ms,35.591ms,0
+nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,5004.06,47.906ms,89.566ms,154.824ms,207.558ms,0

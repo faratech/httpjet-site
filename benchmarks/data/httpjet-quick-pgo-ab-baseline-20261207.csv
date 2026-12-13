@@ -1,0 +1,8 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,138344.16,0.148ms,0.250ms,2.861ms,8.232ms,0
+httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,485802.42,0.371ms,0.651ms,1.061ms,6.847ms,0
+httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,26760.95,8.231ms,14.246ms,41.926ms,61.211ms,0
+httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1376.29,36,42,49,56,0
+httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,79186.60,0.440ms,0.684ms,3.043ms,18.016ms,0
+httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,113587.96,2.066ms,3.548ms,7.102ms,12.449ms,0
+httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,8021.78,29.414ms,35.362ms,83.923ms,106.979ms,0

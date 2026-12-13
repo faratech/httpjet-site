@@ -1,0 +1,5 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+httpjet,h2,windowsforum.com,/help/cookies/,cache-hit,32,32,103575.07,5.129ms,9.232ms,18.090ms,85.547ms,0
+httpjet,h1,windowsforum.com,/help/cookies/,cache-hit,100,1,87623.22,0.680ms,1.345ms,3.115ms,18.655ms,0
+httpjet,h2,windowsforum.com,/help/smilies/,cache-hit,32,32,113772.55,4.142ms,11.680ms,25.511ms,40.403ms,0
+httpjet,h1,windowsforum.com,/help/smilies/,cache-hit,100,1,89021.04,0.743ms,1.125ms,3.263ms,17.712ms,0

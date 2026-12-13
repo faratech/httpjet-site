@@ -178,6 +178,14 @@ def validate_benchmarks(assets, charts):
         for row in csv.DictReader(f, delimiter="\t"):
             if row["version"] == "v0.3.2":
                 samples_by_run[(row["version"], row["workload"])] = [float(row["median_rps"]) / 1000] * 3
+    with (assets / "release-matched-h12-2026-12-07-b03a6b33.tsv").open(newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if row["version"] == "b03a6b33":
+                samples_by_run[("v0.3.3", row["workload"])] = [float(row["median_rps"]) / 1000] * 3
+    with (assets / "release-matched-h12-2026-12-08-v0.3.4.tsv").open(newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            if row["version"] == "0.3.4":
+                samples_by_run[("v0.3.4", row["workload"])] = [float(row["median_rps"]) / 1000] * 3
     script = (assets / "docs.js").read_text()
     start = script.index("var CURVES = [")
     end = script.index("var curCurve =", start)

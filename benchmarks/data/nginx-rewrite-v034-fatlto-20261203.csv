@@ -1,0 +1,5 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,123791.49,0.540ms,0.739ms,1.425ms,14.675ms,0
+nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,170913.88,3.138ms,4.548ms,5.509ms,8.938ms,0
+nginx,h1,windowsforum.com,/robots.txt,small,100,1,134371.88,0.454ms,0.669ms,1.608ms,14.955ms,0
+nginx,h2,windowsforum.com,/robots.txt,small,100,10,172092.36,3.897ms,5.032ms,7.315ms,11.664ms,0
