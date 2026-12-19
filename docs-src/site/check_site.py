@@ -15,9 +15,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument('out'); ap.add_argument('--old', action='append', default=[], help='an earlier bundle whose URLs and deep links must survive; repeatable'); ap.add_argument('--production', action='store_true')
 a = ap.parse_args()
 OUT, SITE, bad = os.path.abspath(a.out), 'https://httpjet.net', []
+INSTALLER = 'https://github.com/faratech/httpjet/releases/latest/download/install.sh'
+installer_rules = []
 rd = {}
 for line in open(os.path.join(OUT, '_redirects'), encoding='utf-8'):
     p = line.split()
+    if p and p[0] == '/install.sh':
+        installer_rules.append(p)
     if len(p) >= 2 and not p[0].startswith('#'):
         rd[p[0]] = p[1]
 sm = open(os.path.join(OUT, 'site.min.js'), encoding='utf-8').read()
@@ -114,6 +118,12 @@ for root, _, files in os.walk(OUT):
 print(f'{pages} pages, {links} internal links checked')
 
 if a.production:
+    # GitHub promotes the signed installer with each release. Keep the website
+    # on that moving URL and never ship a second copy of the script.
+    if installer_rules != [['/install.sh', INSTALLER, '302']]:
+        bad.append('/install.sh must redirect once with 302 to ' + INSTALLER)
+    if os.path.lexists(os.path.join(OUT, 'install.sh')):
+        bad.append('remove the bundled install.sh and use the release redirect')
     hd = open(os.path.join(OUT, '_headers'), encoding='utf-8').read()
     csp_h = re.search(r'Content-Security-Policy:\s*(.+)', hd)
     metas = set(re.findall(r'http-equiv="Content-Security-Policy" content="([^"]+)"', ''.join(
