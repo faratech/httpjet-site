@@ -9,9 +9,90 @@
 
 # Configuration reference
 
-httpjet is configured by a **LiteSpeed-compatible XML tree** selected with `--root`: `conf/httpd_config.xml`, the per-vhost files it references, and `conf/mime.properties`. For an existing LiteSpeed or OpenLiteSpeed tree, validate a copy and follow the migration checklist . On that base httpjet layers its own opt-in directives — marked httpjet — which LiteSpeed ignores. Operational overrides live on the command line , not in the XML.
+httpjet accepts either a **native declarative `httpjet.toml`** (via `--config`, scaffolded with `httpjet init`) or a **LiteSpeed-compatible XML tree** (via `--root`: `conf/httpd_config.xml`, per-vhost XML files, and `conf/mime.properties`). Both formats compile into the exact same `ServerConfig` intermediate representation, so every downstream transport, cache, proxy, and TLS crate behaves identically. Operational overrides live on the command line .
 
-## The configuration tree
+## Native httpjet.toml configuration httpjet
+
+Run `httpjet init -o httpjet.toml` to generate a commented starter file, then validate with `httpjet --config httpjet.toml check --strict`. All tables enforce strict schema validation (`deny_unknown_fields`) so typos fail fast at check/reload time.
+
+           **httpjet.toml** · listeners, vhost, proxy, and Day-1 middleware
+```
+[server]
+name = "edge-1"
+quic_enable = true
+health_path = "/healthz"
+access_log_format = "json"         # "clf" (default) or "json" (JSON Lines)
+trusted_proxies = ["10.0.0.0/8"]
+
+[tuning]
+max_connections = 65000
+per_ip_rate = 120
+per_ip_rate_window_secs = 1
+
+[[listeners]]
+name = "https"
+address = "0.0.0.0:443"
+secure = true
+tls = { cert = "/etc/httpjet/tls/fullchain.pem", key = "/etc/httpjet/tls/privkey.pem" }
+vhosts = [{ name = "app", domains = ["app.example.com"] }]
+
+[[vhosts]]
+name = "app"
+root = "/var/www/app"
+spa_fallback = "/index.html"
+autoindex = false
+force_https = true
+
+[[vhosts.routes]]
+path = "/api/"
+proxy = ["http://127.0.0.1:8081", "http://127.0.0.1:8082"]
+load_balance = "round_robin"
+strip_prefix = false
+rate_limit = 60
+rate_limit_window_secs = 1
+health_check = { mode = "http", path = "/health", interval_secs = 5, expected_status = 200 }
+
+[[vhosts.cors]]
+path_prefix = "/api/"
+allow_origins = ["https://app.example.com"]
+allow_methods = ["GET", "POST", "OPTIONS"]
+allow_headers = ["Authorization", "Content-Type"]
+allow_credentials = true
+
+[[vhosts.jwt_auth]]
+path_prefix = "/api/private/"
+jwks_uri = "https://auth.example.com/.well-known/jwks.json"
+issuer = "https://auth.example.com/"
+audience = "app-api"
+claim_headers = { sub = "X-Auth-Subject", email = "X-Auth-Email" }
+
+[[vhosts.forward_auth]]
+path_prefix = "/admin/"
+upstream = "http://127.0.0.1:9001"
+uri = "/verify"
+copy_headers = ["X-Forwarded-User", "X-Forwarded-Groups"]
+
+[[vhosts.basic_auth]]
+path_prefix = "/metrics-proxy/"
+realm = "Internal"
+htpasswd_file = "/etc/httpjet/conf/metrics.htpasswd"
+```
+
+| TOML table / key | Purpose |
+
+| `[server]` `health_path` · `access_log_format` | Built-in liveness/readiness endpoint (e.g. `/healthz`) and structured JSON Lines access logging (`"json"`, also selectable via `--access-log-format json`). |
+
+| `[[vhosts]]` `spa_fallback` · `autoindex` · `force_https` | Single-page app fallback URI for missing files, directory listing toggle, and automatic HTTP→HTTPS redirect. |
+
+| `[[vhosts.routes]]` `proxy` · `fastcgi` · `rate_limit` · `sub_filter` | Prefix routing to static locations, load-balanced HTTP/gRPC/WebSocket upstreams, FastCGI backends, per-route rate limits, response headers, and inline middleware overrides (`cors`, `basic_auth`, `forward_auth`, `jwt_auth`). |
+
+| `[[vhosts.jwt_auth]]` | Stateless JWT verification against remote `jwks_uri` (with background refresh and bounded stale tolerance) or `static_keys`, enforcing `issuer`/`audience`/`require_exp` and forwarding verified claims via `claim_headers`. |
+
+| `[[vhosts.forward_auth]]` | Delegates authorization to an upstream subrequest (`upstream` + `uri`, bounded `timeout_ms`) and copies approved identity headers onto the proxied request. |
+
+| `[[vhosts.cors]]` · `[[vhosts.basic_auth]]` · `[[vhosts.redirects]]` | Declarative CORS preflight/response handling, bcrypt/APR1/htpasswd Basic Auth with `exclude_prefixes`, and status-configurable redirects. |
+
+## The LiteSpeed XML configuration tree
 
 With no `--root`, httpjet uses `/usr/local/lsws`. You get LiteSpeed value semantics:
 

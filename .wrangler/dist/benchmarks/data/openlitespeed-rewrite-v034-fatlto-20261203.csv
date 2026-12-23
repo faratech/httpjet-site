@@ -1,0 +1,5 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,156796.34,0.371ms,0.708ms,2.108ms,12.853ms,0
+openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,321695.12,0.993ms,3.213ms,5.156ms,7.655ms,0
+openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,186385.18,0.314ms,0.641ms,2.265ms,14.224ms,0
+openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,334507.83,0.903ms,2.751ms,4.234ms,6.248ms,0

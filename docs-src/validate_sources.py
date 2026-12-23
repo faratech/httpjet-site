@@ -229,6 +229,16 @@ def validate_benchmarks(assets, charts):
         for (version, workload), rounds in series.items():
             if version == "0.3.5":
                 samples_by_run[("v" + version, workload)] = [v[0] / 1000 for v in rounds.values()]
+    for protocol in ("h12", "h3"):
+        series = release_samples(assets, protocol, "2026-12-19-v0.3.6", ("0.3.5", "0.3.6"))
+        for (version, workload), rounds in series.items():
+            if version == "0.3.6":
+                samples_by_run[("v" + version, workload)] = [v[0] / 1000 for v in rounds.values()]
+    for protocol in ("h12", "h3"):
+        series = release_samples(assets, protocol, "2026-12-23-v0.3.7-5", ("0.3.6", "0.3.7-5"))
+        for (version, workload), rounds in series.items():
+            if version == "0.3.7-5":
+                samples_by_run[("v" + version, workload)] = [v[0] / 1000 for v in rounds.values()]
     script = (assets / "docs.js").read_text()
     start = script.index("var CURVES = [")
     end = script.index("var curCurve =", start)
@@ -245,7 +255,7 @@ def validate_benchmarks(assets, charts):
             for key, workload in workloads.items():
                 value = float(re.search(rf'"?{key}"?\s*:\s*([\d.]+)', point)[1])
                 samples = samples_by_run.get((version, workload), [])
-                if len(samples) != (10 if version == "v0.3.5" else 3) or abs(median(samples) - value) > 0.0501:
+                if len(samples) != (10 if version in ("v0.3.5", "v0.3.6", "v0.3.7-5") else 3) or abs(median(samples) - value) > 0.0501:
                     raise ValueError(f"{name}: {version} / {workload} = {value}; receipts: {samples}")
         expected = {version for version, workload in samples_by_run if workload in workloads.values()}
         if seen != expected:

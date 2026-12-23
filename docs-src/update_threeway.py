@@ -2,7 +2,8 @@
 """Regenerate the three-server comparison on the site from an official benchmark run.
 
     python3 docs-src/update_threeway.py /usr/local/httpjet/scripts/bench-results/official-<name>.json
-                                        [--ols-rules official-<name>-olsrules.json]
+                                        [--ols-rules official-<name>-olsrules.json] [--release X.Y.Z-N]
+                                        [--note "..."]
 
 The input is written by scripts/bench-official.sh in the server repository (medians of rotated
 rounds; see that script). This rewrites, for the httpjet version the run measured:
@@ -18,7 +19,8 @@ rounds; see that script). This rewrites, for the httpjet version the run measure
 Nothing here is typed by hand: a number on these three surfaces that is not in the JSON is a
 bug. The bold cell in a row is whichever server led it. --ols-rules adds the run made with
 OpenLiteSpeed applying the site's .htaccess rules (OLS_ROOT pointing at a copy of the bench
-install with rewrite on), which the heavy-vhost rows are otherwise missing.
+install with rewrite on), which the heavy-vhost rows are otherwise missing. --release names the
+package revision the binary was built from, which the binary's own version leaves out.
 Then: python3 docs-src/site_build.py, look at /performance/, and scripts/deploy.sh.
 """
 import argparse
@@ -93,6 +95,17 @@ def versions(summary):
     return summary["httpjet"]["version"], nginx
 
 
+def shown(summary):
+    """The release as readers know it: the binary's version, or the package revision given with --release."""
+    return summary["httpjet"].get("release") or summary["httpjet"]["version"]
+
+
+def ticket_note(summary):
+    """httpjet's default changed from two TLS 1.3 tickets per handshake to one in 0.3.6."""
+    version = tuple(map(int, summary["httpjet"]["version"].split(".")))
+    return "one TLS ticket" if version >= (0, 3, 6) else "two TLS tickets"
+
+
 def agreement(summary, repeat):
     """Largest difference between two runs' medians, per server, over the rows both measured."""
     first, second = index(summary), index(repeat)
@@ -108,7 +121,7 @@ def agreement(summary, repeat):
     return rows, worst
 
 
-def release_block(summary, rules, assets, date, repeat=None):
+def release_block(summary, rules, assets, date, repeat=None, remarks=()):
     version, nginx = versions(summary)
     table = index(summary)
     rounds = {shape: next((s["rounds"] for (sh, _), servers in table.items() if sh == shape
@@ -160,16 +173,17 @@ def release_block(summary, rules, assets, date, repeat=None):
             )
     notes += [
         "In the main run httpjet and nginx log requests. OpenLiteSpeed does not. "
-        "httpjet issues two TLS tickets per connection. The others issue none.",
+        f"httpjet issues {ticket_note(summary)} per connection. The others issue none.",
         "The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. "
         "The load generator and servers shared one host, so the results depend on local load.",
+        *remarks,
     ]
     links = " &middot; ".join(f'<a href="assets/{name}">{label}</a>' for name, label in assets)
     slug = "v" + version.replace(".", "")
     return (
-        f'<h3 id="release-{version.replace(".", "-")}-servers">Production-host loopback comparison (<code>v{version}</code>, 8 workers, PGO, {date})</h3>\n'
+        f'<h3 id="release-{version.replace(".", "-")}-servers">Production-host loopback comparison (<code>v{shown(summary)}</code>, 8 workers, PGO, {date})</h3>\n'
         '<div class="tablewrap"><table><thead><tr><th>Workload</th><th>Shape</th>'
-        f"<th>httpjet {version}</th><th>nginx {nginx}</th><th>OpenLiteSpeed</th></tr></thead><tbody>\n"
+        f"<th>httpjet {shown(summary)}</th><th>nginx {nginx}</th><th>OpenLiteSpeed</th></tr></thead><tbody>\n"
         + "\n".join(body)
         + "\n</tbody></table></div>\n"
         + f"<!--chart:{slug}-loopback-servers-->\n"
@@ -195,11 +209,11 @@ def chart_entry(summary, date):
     rounds = next(s["rounds"] for (shape, _), servers in table.items() if shape == "sprint"
                   for name, s in servers.items() if name == "httpjet" and s.get("rounds"))
     return (
-        f"('httpjet {version}, nginx and OpenLiteSpeed on one host', "
+        f"('httpjet {shown(summary)}, nginx and OpenLiteSpeed on one host', "
         f"'{date} · sprint rows · median of {rounds} rotated rounds · 8 workers · PGO · k req/s', 'k req/s',\n"
-        f"   ['httpjet {version}', 'nginx {nginx}', 'OpenLiteSpeed'],\n"
+        f"   ['httpjet {shown(summary)}', 'nginx {nginx}', 'OpenLiteSpeed'],\n"
         f"   {rows!r},\n"
-        f"   {('httpjet ' + version + ' reached ' + ', '.join(ratios) + '. On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.')!r})"
+        f"   {('httpjet ' + shown(summary) + ' reached ' + ', '.join(ratios) + '. On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.')!r})"
     )
 
 
@@ -209,7 +223,7 @@ def card(summary, rules, date):
     key = ("h2", LIGHT, "1k.bin", False)
     sprint, steady = table[("sprint", key)], table.get(("steady", key), {})
     rates = {name: rate(sprint.get(name)) for name in SERVERS}
-    names = {"httpjet": f"httpjet {version}", "nginx": f"nginx {nginx}", "openlitespeed": "OpenLiteSpeed"}
+    names = {"httpjet": f"httpjet {shown(summary)}", "nginx": f"nginx {nginx}", "openlitespeed": "OpenLiteSpeed"}
     order = sorted((name for name in SERVERS if rates[name]), key=lambda name: -rates[name])
     top = rates[order[0]]
     bars = "\n".join(
@@ -296,12 +310,18 @@ def main():
     parser.add_argument("--ols-rules")
     parser.add_argument("--repeat", help="a second official run of the same build (the A/A check)")
     parser.add_argument("--date", help="as shown on the page (default: from the run's start time)")
+    parser.add_argument("--release", help="package revision to show instead of the binary's version, such as 0.3.7-5")
+    parser.add_argument("--note", action="append", default=[], help="a sentence about this run (HTML) to add under the table; repeatable")
     args = parser.parse_args()
     official = Path(args.official)
     summary = json.loads(official.read_text())
     rules = json.loads(Path(args.ols_rules).read_text()) if args.ols_rules else None
     repeat = json.loads(Path(args.repeat).read_text()) if args.repeat else None
     version = summary["httpjet"]["version"]
+    if args.release and args.release.split("-")[0] != version:
+        sys.exit(f"--release {args.release}: the measured binary says {version}")
+    if args.release:
+        summary["httpjet"]["release"] = args.release
     if args.date:
         date = args.date
     else:
@@ -321,6 +341,8 @@ def main():
         # The published copy says what was measured, not where it sat on the build host.
         public = json.loads(source.read_text())
         public["httpjet"].pop("binary", None)
+        if args.release:
+            public["httpjet"]["release"] = args.release
         public["openlitespeed_setup"] = (
             "bench install as configured"
             if public.pop("openlitespeed_root", "/opt/ols-bench") == "/opt/ols-bench"
@@ -349,7 +371,7 @@ def main():
     page = SITE / "docs-src" / "pages" / "performance.html"
     text = page.read_text()
     start, end = f"<!--threeway:{version}:start-->", f"<!--threeway:{version}:end-->"
-    block = release_block(summary, rules, assets, date, repeat)
+    block = release_block(summary, rules, assets, date, repeat, args.note)
     if start not in text:
         anchor = f'<h2 id="release-{version.replace(".", "-")}"'
         at = text.find(anchor)

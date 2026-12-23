@@ -3,7 +3,7 @@
   <div class="container">
     <div class="eyebrow">Performance</div>
     <h1 class="title">How fast is httpjet, <span class="grad">in plain terms?</span></h1>
-    <p class="lede">Compare request rate, latency and CPU time in v0.3.5.</p>
+    <p class="lede">Compare request rate, latency and CPU time in v{{facts.version}}.</p>
   </div>
 </section>
 
@@ -12,13 +12,13 @@
 <!--threeway-card:start-->
     <div class="pf-card">
       <h2>Same small file, three servers</h2>
-      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. httpjet and OpenLiteSpeed were close. httpjet served about 5% more and the ranges overlapped. httpjet served about 2.2 times as many as nginx.</p>
+      <p>Each server hands out the same 1 KiB file over HTTP/2 to 50 connections at once. More is better. httpjet led this test. httpjet served about 15% more than OpenLiteSpeed and about 2.9 times as many as nginx.</p>
       <div class="bars">
-        <div class="bar-row"><div class="lbl"><b>httpjet 0.3.5</b><span class="num">412,700 / s</span></div><div class="bar-track"><div class="fill us" style="width:100%"></div></div></div>
-        <div class="bar-row"><div class="lbl"><span>OpenLiteSpeed</span><span class="num">392,800 / s</span></div><div class="bar-track"><div class="fill" style="width:95%"></div></div></div>
-        <div class="bar-row"><div class="lbl"><span>nginx 1.30.4</span><span class="num">186,600 / s</span></div><div class="bar-track"><div class="fill" style="width:45%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><b>httpjet 0.3.7-5</b><span class="num">500,500 / s</span></div><div class="bar-track"><div class="fill us" style="width:100%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>OpenLiteSpeed</span><span class="num">435,600 / s</span></div><div class="bar-track"><div class="fill" style="width:87%"></div></div></div>
+        <div class="bar-row"><div class="lbl"><span>nginx 1.30.4</span><span class="num">171,300 / s</span></div><div class="bar-track"><div class="fill" style="width:34%"></div></div></div>
       </div>
-      <p class="pf-note">Middle result of 9 runs of 20,000 requests, servers taking turns. Over ten seconds, httpjet served 596,000 requests/s, OpenLiteSpeed 445,200, nginx 260,300. With heavy <code>.htaccess</code> rules httpjet served 305,900 requests/s. OpenLiteSpeed (307,000) and nginx (156,500) skipped those rules here, and OpenLiteSpeed served 182,300 with them on. Shared host, loopback, December 13, 2026. <a href="#release-0-3-5-servers">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>
+      <p class="pf-note">Middle result of 9 runs of 20,000 requests, servers taking turns. Over ten seconds, httpjet served 898,700 requests/s, OpenLiteSpeed 549,100, nginx 304,100. With heavy <code>.htaccess</code> rules httpjet served 343,100 requests/s. OpenLiteSpeed (347,800) and nginx (149,200) skipped those rules here, and OpenLiteSpeed served 176,300 with them on. Shared host, loopback, December 23, 2026. <a href="#release-0-3-7-servers">Full table</a> · <a href="/performance/comparisons/">More comparisons</a></p>
     </div>
 <!--threeway-card:end-->
     <div class="pf-card">
@@ -36,15 +36,14 @@
 <section class="section">
   <div class="container">
     <h2 class="h2big">What v{{facts.version}} changed</h2>
-    <p class="lede">Throughput stayed within 2% of v0.3.4 across all 17 dedicated lab tests.</p>
+    <p class="lede">Measured 0.3.7-5 (<code>bb621ef3</code>) against v0.3.6 (<code>d328e0a0</code>) across 17 dedicated Spot VM workloads (53.2M requests, zero errors).</p>
     <div class="wins">
-      <div><div class="big grad">2.20M</div><div class="what">HTTP/2 requests per second</div><p>An empty response isolates protocol work. The rate rose 1.72%, less than the typical variation between two runs of the same build.</p></div>
-      <div><div class="big grad">−8.93%</div><div class="what">Median time for a 64 KiB file over HTTP/2</div><p>The median fell from 0.92 to 0.84 ms. Throughput for the same file rose 1.48%.</p></div>
-      <div><div class="big grad">−5.08%</div><div class="what">Median time for a 64 KiB file over HTTP/3</div><p>The median fell from 6.63 to 6.30 ms, while p99 rose.</p></div>
+      <div><div class="big grad">−14.89%</div><div class="what">p99 for empty HTTP/2 responses</div><p>0.225 → 0.192 ms, lower in 10 of 10 pairs. Requests per second and median latency were close to 0.3.6.</p></div>
+      <div><div class="big grad">−9.32%</div><div class="what">p99 for HTTP/2 behind rewrite rules</div><p>0.199 → 0.180 ms through the 806-line <code>.htaccess</code> chain (10 of 10 pairs). Static 1 KiB files fell 4.44%.</p></div>
+      <div><div class="big grad">−3.83%</div><div class="what">CPU per 64 KiB file over HTTP/3</div><p>80.31 → 77.23 µs per request (10 of 10 pairs). Empty responses fell 2.56% and static 1 KiB files 2.32%.</p></div>
     </div>
-    <p class="pf-note"><strong>What got slower.</strong> HTTP/3 p99 rose 38.84% for 64 KiB files in the short run and 5.11% in a longer repeat. PHP p99 rose 7.59% over HTTP/3. The largest rate drop was 1.63% for 1 KiB over HTTP/2.</p>
-    <p class="pf-note">A separate <a href="/performance/v0.3.5/#release-0-3-5-native">x86-64 and ARM64 test</a> with file-backed caching measured 30.59% higher throughput and 35.07% less CPU per request.</p>
-    <p class="pf-note">December 13, 2026 · 53.2 million requests across 17 workloads · zero errors. <a href="{{facts.release_anchor}}">All v{{facts.version}} results and controls</a> · <a href="#timeline">Speed across releases</a></p>
+    <p class="pf-note"><strong>What got slower.</strong> CPU per request rose on seven workloads: <code>static-h1</code> +1.04%, <code>heavy-h1</code> +1.23%, <code>php-h1</code> +1.40%, <code>static-h2</code> +2.21%, <code>php-h3</code> +2.33%, <code>cache-cookie-h2</code> +2.41% and <code>php-h2</code> +2.74%. Throughput did not clearly fall on any workload. The largest drop, 1.55% on <code>big-h3</code>, is within the noise.</p>
+    <p class="pf-note">December 23, 2026 · 53.2 million requests across 17 workloads · zero errors. <a href="{{facts.release_anchor}}">All v{{facts.version}} results and controls</a> · <a href="#timeline">Speed across releases</a></p>
   </div>
 </section>
 

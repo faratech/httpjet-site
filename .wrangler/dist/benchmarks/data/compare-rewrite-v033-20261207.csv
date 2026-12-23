@@ -1,0 +1,13 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,171770.15,0.284ms,0.445ms,3.009ms,13.838ms,0
+httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,341557.27,0.686ms,1.241ms,2.047ms,3.169ms,0
+httpjet,h1,windowsforum.com,/robots.txt,small,100,1,167521.96,0.304ms,0.535ms,2.832ms,21.461ms,0
+httpjet,h2,windowsforum.com,/robots.txt,small,100,10,294510.33,0.827ms,1.450ms,2.483ms,11.464ms,0
+nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,151125.89,0.331ms,0.598ms,1.548ms,12.898ms,0
+nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,147930.45,4.955ms,6.181ms,7.001ms,8.560ms,0
+nginx,h1,windowsforum.com,/robots.txt,small,100,1,123144.62,0.569ms,0.746ms,1.114ms,14.027ms,0
+nginx,h2,windowsforum.com,/robots.txt,small,100,10,148519.26,4.974ms,5.724ms,10.094ms,12.450ms,0
+openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,185146.33,0.361ms,0.593ms,1.876ms,9.931ms,0
+openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,311109.73,0.954ms,2.800ms,4.543ms,5.808ms,0
+openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,193878.61,0.299ms,0.689ms,2.415ms,13.263ms,0
+openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,361532.90,0.740ms,2.480ms,3.797ms,9.665ms,0

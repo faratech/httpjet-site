@@ -1,0 +1,514 @@
+run,round,target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+v0.3.6 sprint,1,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,200555.54,0.124ms,0.231ms,2.711ms,7.860ms,0
+v0.3.6 sprint,1,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,435862.79,0.344ms,0.561ms,2.666ms,5.467ms,0
+v0.3.6 sprint,1,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,86531.61,1.664ms,3.139ms,14.340ms,24.785ms,0
+v0.3.6 sprint,1,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1501.12,33,36,44,48,0
+v0.3.6 sprint,1,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,87946.49,0.380ms,0.770ms,2.940ms,7.433ms,0
+v0.3.6 sprint,1,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,96008.91,2.184ms,5.000ms,9.984ms,16.422ms,0
+v0.3.6 sprint,1,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,23134.78,7.684ms,12.777ms,33.619ms,52.343ms,0
+v0.3.6 sprint,2,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,215350.16,0.128ms,0.236ms,2.153ms,5.362ms,0
+v0.3.6 sprint,2,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,458641.96,0.361ms,0.572ms,2.343ms,3.126ms,0
+v0.3.6 sprint,2,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,89799.07,1.796ms,3.229ms,12.586ms,19.908ms,0
+v0.3.6 sprint,2,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1480.59,33,37,46,54,0
+v0.3.6 sprint,2,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,79044.82,0.470ms,0.813ms,2.961ms,5.481ms,0
+v0.3.6 sprint,2,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,92873.36,2.336ms,5.082ms,12.407ms,30.775ms,0
+v0.3.6 sprint,2,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21103.94,8.449ms,14.498ms,36.276ms,45.327ms,0
+v0.3.6 sprint,3,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,192529.84,0.124ms,0.256ms,2.395ms,6.460ms,0
+v0.3.6 sprint,3,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,437177.58,0.352ms,0.582ms,2.576ms,7.540ms,0
+v0.3.6 sprint,3,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,97525.76,1.640ms,2.708ms,11.986ms,18.911ms,0
+v0.3.6 sprint,3,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1492.82,33,36,45,51,0
+v0.3.6 sprint,3,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,79342.72,0.437ms,0.812ms,2.962ms,9.333ms,0
+v0.3.6 sprint,3,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,92465.88,2.346ms,4.519ms,12.265ms,28.335ms,0
+v0.3.6 sprint,3,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,22461.76,7.906ms,13.752ms,28.108ms,36.474ms,0
+v0.3.6 sprint,4,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,180947.99,0.152ms,0.289ms,2.497ms,8.956ms,0
+v0.3.6 sprint,4,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,402957.71,0.366ms,0.714ms,2.857ms,7.105ms,0
+v0.3.6 sprint,4,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,84633.24,1.885ms,3.565ms,14.241ms,23.295ms,0
+v0.3.6 sprint,4,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1485.12,33,36,44,49,0
+v0.3.6 sprint,4,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,78906.67,0.423ms,0.793ms,2.933ms,8.190ms,0
+v0.3.6 sprint,4,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,93622.44,2.244ms,4.300ms,11.246ms,44.083ms,0
+v0.3.6 sprint,4,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,22249.29,8.050ms,14.564ms,36.060ms,53.072ms,0
+v0.3.6 sprint,5,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,223358.87,0.114ms,0.216ms,2.200ms,6.996ms,0
+v0.3.6 sprint,5,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,435303.08,0.361ms,0.668ms,2.680ms,3.929ms,0
+v0.3.6 sprint,5,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,88101.55,1.807ms,3.476ms,14.767ms,23.162ms,0
+v0.3.6 sprint,5,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1500.00,33,35,44,52,0
+v0.3.6 sprint,5,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,80871.47,0.448ms,0.721ms,2.969ms,7.564ms,0
+v0.3.6 sprint,5,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,92273.05,2.432ms,5.056ms,11.847ms,28.141ms,0
+v0.3.6 sprint,5,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21196.31,8.304ms,14.951ms,31.332ms,50.099ms,0
+v0.3.6 sprint,6,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,211463.43,0.110ms,0.225ms,2.716ms,8.489ms,0
+v0.3.6 sprint,6,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,440044.00,0.364ms,0.588ms,2.480ms,3.687ms,0
+v0.3.6 sprint,6,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,84964.94,1.808ms,3.489ms,15.444ms,25.839ms,0
+v0.3.6 sprint,6,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1519.46,33,35,44,50,0
+v0.3.6 sprint,6,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,80001.28,0.437ms,0.768ms,2.969ms,8.796ms,0
+v0.3.6 sprint,6,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,98676.74,2.189ms,4.489ms,12.000ms,31.316ms,0
+v0.3.6 sprint,6,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21176.14,8.417ms,14.861ms,37.948ms,48.829ms,0
+v0.3.6 sprint,7,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,198913.93,0.138ms,0.258ms,2.381ms,10.463ms,0
+v0.3.6 sprint,7,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,453185.90,0.330ms,0.554ms,2.650ms,3.542ms,0
+v0.3.6 sprint,7,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,86072.05,1.770ms,3.342ms,16.501ms,26.791ms,0
+v0.3.6 sprint,7,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1498.16,33,36,44,54,0
+v0.3.6 sprint,7,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,78942.80,0.411ms,0.818ms,2.998ms,9.024ms,0
+v0.3.6 sprint,7,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,98283.00,2.362ms,4.718ms,10.387ms,26.178ms,0
+v0.3.6 sprint,7,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21252.39,8.400ms,13.993ms,32.896ms,43.890ms,0
+v0.3.6 sprint,8,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,217353.50,0.115ms,0.223ms,2.414ms,8.726ms,0
+v0.3.6 sprint,8,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,471653.62,0.302ms,0.589ms,2.838ms,3.150ms,0
+v0.3.6 sprint,8,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,79068.02,1.908ms,3.702ms,12.402ms,26.637ms,0
+v0.3.6 sprint,8,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1509.10,33,36,45,51,0
+v0.3.6 sprint,8,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,82006.54,0.455ms,0.866ms,2.730ms,7.975ms,0
+v0.3.6 sprint,8,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,92020.45,2.240ms,5.583ms,12.768ms,44.187ms,0
+v0.3.6 sprint,8,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21277.28,8.382ms,15.222ms,37.740ms,43.718ms,0
+v0.3.6 sprint,9,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,218052.57,0.109ms,0.217ms,2.414ms,5.623ms,0
+v0.3.6 sprint,9,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,518874.04,0.312ms,0.533ms,2.731ms,5.071ms,0
+v0.3.6 sprint,9,httpjet,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,86807.48,1.745ms,3.212ms,15.513ms,22.569ms,0
+v0.3.6 sprint,9,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1488.58,33,35,46,51,0
+v0.3.6 sprint,9,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,77467.13,0.442ms,0.767ms,2.912ms,7.052ms,0
+v0.3.6 sprint,9,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,92899.25,2.169ms,5.153ms,12.610ms,37.293ms,0
+v0.3.6 sprint,9,httpjet,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,21906.43,8.201ms,13.717ms,33.039ms,42.415ms,0
+v0.3.6 sprint,1,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,122277.04,0.306ms,0.444ms,1.252ms,7.581ms,0
+v0.3.6 sprint,1,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,153221.48,2.609ms,3.299ms,3.980ms,6.039ms,0
+v0.3.6 sprint,1,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,88377.16,1.879ms,2.917ms,12.734ms,22.968ms,0
+v0.3.6 sprint,1,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1474.10,32,41,44,47,0
+v0.3.6 sprint,1,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,25426.79,1.871ms,2.094ms,2.322ms,9.300ms,0
+v0.3.6 sprint,1,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,32819.65,13.365ms,16.006ms,19.760ms,23.632ms,0
+v0.3.6 sprint,1,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,12994.94,20.625ms,33.488ms,55.396ms,81.867ms,0
+v0.3.6 sprint,2,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,151425.67,0.227ms,0.330ms,0.621ms,9.702ms,0
+v0.3.6 sprint,2,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,133302.23,2.933ms,4.033ms,5.994ms,7.448ms,0
+v0.3.6 sprint,2,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,80337.73,2.038ms,3.129ms,15.459ms,23.178ms,0
+v0.3.6 sprint,2,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1529.52,31,37,44,47,0
+v0.3.6 sprint,2,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,26056.80,1.690ms,2.386ms,2.494ms,7.472ms,0
+v0.3.6 sprint,2,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,34359.54,13.117ms,15.028ms,18.566ms,26.046ms,0
+v0.3.6 sprint,2,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,12958.18,20.147ms,32.905ms,57.098ms,99.821ms,0
+v0.3.6 sprint,3,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,167057.86,0.198ms,0.317ms,1.601ms,6.667ms,0
+v0.3.6 sprint,3,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,142477.54,2.910ms,3.374ms,4.101ms,5.147ms,0
+v0.3.6 sprint,3,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,73740.90,2.124ms,3.447ms,15.330ms,28.150ms,0
+v0.3.6 sprint,3,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1524.98,31,39,41,52,0
+v0.3.6 sprint,3,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,36835.19,1.197ms,1.427ms,1.684ms,6.881ms,0
+v0.3.6 sprint,3,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,34767.67,12.484ms,15.463ms,18.833ms,21.407ms,0
+v0.3.6 sprint,3,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13759.83,18.949ms,29.372ms,48.635ms,66.240ms,0
+v0.3.6 sprint,4,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,142274.83,0.258ms,0.366ms,0.732ms,7.688ms,0
+v0.3.6 sprint,4,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,195125.76,1.640ms,2.398ms,2.865ms,8.726ms,0
+v0.3.6 sprint,4,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,74697.94,2.052ms,2.988ms,14.003ms,24.071ms,0
+v0.3.6 sprint,4,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1543.22,31,35,41,46,0
+v0.3.6 sprint,4,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,30129.74,1.528ms,1.783ms,2.026ms,7.749ms,0
+v0.3.6 sprint,4,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,28890.63,14.816ms,19.745ms,20.486ms,24.371ms,0
+v0.3.6 sprint,4,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13820.47,18.632ms,29.764ms,55.582ms,87.416ms,0
+v0.3.6 sprint,5,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,144790.09,0.263ms,0.352ms,0.545ms,6.470ms,0
+v0.3.6 sprint,5,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,148260.17,2.857ms,3.399ms,4.824ms,5.433ms,0
+v0.3.6 sprint,5,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,87596.48,1.917ms,2.822ms,11.925ms,20.701ms,0
+v0.3.6 sprint,5,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1540.55,31,34,41,44,0
+v0.3.6 sprint,5,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,28081.37,1.696ms,1.923ms,2.095ms,6.589ms,0
+v0.3.6 sprint,5,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,25071.77,19.152ms,20.858ms,26.970ms,30.525ms,0
+v0.3.6 sprint,5,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13369.49,19.363ms,31.293ms,59.961ms,89.242ms,0
+v0.3.6 sprint,6,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,133798.95,0.304ms,0.386ms,0.578ms,6.823ms,0
+v0.3.6 sprint,6,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,146041.90,2.599ms,3.465ms,4.632ms,5.445ms,0
+v0.3.6 sprint,6,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,73345.07,2.038ms,3.062ms,13.975ms,21.953ms,0
+v0.3.6 sprint,6,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1541.11,31,35,42,45,0
+v0.3.6 sprint,6,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,33673.26,1.329ms,1.602ms,1.990ms,7.609ms,0
+v0.3.6 sprint,6,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,31622.50,14.685ms,16.401ms,20.362ms,25.904ms,0
+v0.3.6 sprint,6,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13508.20,19.142ms,30.680ms,49.048ms,74.985ms,0
+v0.3.6 sprint,7,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,134120.17,0.303ms,0.391ms,0.929ms,6.447ms,0
+v0.3.6 sprint,7,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,171933.56,2.167ms,3.210ms,3.457ms,4.199ms,0
+v0.3.6 sprint,7,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,84114.45,1.938ms,2.956ms,14.111ms,23.358ms,0
+v0.3.6 sprint,7,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1548.58,31,34,42,51,0
+v0.3.6 sprint,7,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,41747.38,1.000ms,1.247ms,1.560ms,7.304ms,0
+v0.3.6 sprint,7,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,26466.51,18.069ms,19.822ms,25.381ms,27.418ms,0
+v0.3.6 sprint,7,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13682.10,19.635ms,31.630ms,50.383ms,72.024ms,0
+v0.3.6 sprint,8,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,155622.65,0.245ms,0.325ms,0.527ms,6.698ms,0
+v0.3.6 sprint,8,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,187536.34,1.980ms,2.623ms,3.755ms,6.714ms,0
+v0.3.6 sprint,8,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,74573.17,2.060ms,2.962ms,15.159ms,22.698ms,0
+v0.3.6 sprint,8,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1434.83,32,41,69,98,0
+v0.3.6 sprint,8,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,29062.33,1.587ms,1.849ms,2.169ms,8.947ms,0
+v0.3.6 sprint,8,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,26278.83,17.304ms,22.260ms,23.520ms,29.993ms,0
+v0.3.6 sprint,8,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,13090.47,21.441ms,35.025ms,55.493ms,77.395ms,0
+v0.3.6 sprint,9,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,134259.73,0.289ms,0.397ms,0.744ms,7.363ms,0
+v0.3.6 sprint,9,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,132245.39,3.286ms,3.581ms,4.996ms,7.490ms,0
+v0.3.6 sprint,9,nginx,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,73684.45,2.055ms,3.317ms,14.151ms,22.809ms,0
+v0.3.6 sprint,9,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1551.38,31,35,41,44,0
+v0.3.6 sprint,9,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,26904.00,1.746ms,2.021ms,2.310ms,8.419ms,0
+v0.3.6 sprint,9,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,32720.75,14.102ms,15.833ms,17.088ms,20.498ms,0
+v0.3.6 sprint,9,nginx,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,14142.10,18.238ms,29.645ms,48.323ms,63.615ms,0
+v0.3.6 sprint,1,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,178953.30,0.186ms,0.380ms,1.231ms,6.481ms,0
+v0.3.6 sprint,1,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,368263.09,0.654ms,1.326ms,2.591ms,4.632ms,0
+v0.3.6 sprint,1,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,1,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1056.15,47,50,57,76,0
+v0.3.6 sprint,1,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,62522.66,0.652ms,1.199ms,2.554ms,9.039ms,0
+v0.3.6 sprint,1,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,63892.46,4.530ms,9.152ms,14.811ms,23.145ms,0
+v0.3.6 sprint,1,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,2,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,202749.28,0.187ms,0.312ms,0.721ms,6.805ms,0
+v0.3.6 sprint,2,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,383729.85,0.576ms,1.338ms,3.090ms,4.918ms,0
+v0.3.6 sprint,2,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,2,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1059.10,46,50,56,76,0
+v0.3.6 sprint,2,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,60133.56,0.603ms,1.051ms,1.651ms,10.233ms,0
+v0.3.6 sprint,2,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,66579.45,4.072ms,8.717ms,16.092ms,43.141ms,0
+v0.3.6 sprint,2,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,3,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,194497.66,0.190ms,0.312ms,0.810ms,7.890ms,0
+v0.3.6 sprint,3,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,420724.91,0.466ms,1.330ms,2.970ms,5.479ms,0
+v0.3.6 sprint,3,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,3,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1019.70,48,53,71,81,0
+v0.3.6 sprint,3,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,56615.84,0.742ms,1.287ms,2.205ms,6.619ms,0
+v0.3.6 sprint,3,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,55465.12,5.030ms,10.969ms,20.425ms,37.678ms,0
+v0.3.6 sprint,3,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,4,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,198852.62,0.190ms,0.328ms,0.855ms,6.286ms,0
+v0.3.6 sprint,4,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,413753.15,0.504ms,1.376ms,2.839ms,3.924ms,0
+v0.3.6 sprint,4,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,4,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1055.99,47,50,55,80,0
+v0.3.6 sprint,4,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,72164.65,0.544ms,1.008ms,1.785ms,6.916ms,0
+v0.3.6 sprint,4,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,66261.15,4.073ms,8.854ms,15.334ms,29.969ms,0
+v0.3.6 sprint,4,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,5,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,207384.98,0.184ms,0.299ms,0.611ms,5.902ms,0
+v0.3.6 sprint,5,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,385445.58,0.486ms,1.274ms,2.231ms,4.813ms,0
+v0.3.6 sprint,5,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,5,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1050.75,47,51,56,77,0
+v0.3.6 sprint,5,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,71517.97,0.562ms,1.005ms,1.808ms,7.219ms,0
+v0.3.6 sprint,5,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,31987.56,7.661ms,18.638ms,35.431ms,62.963ms,0
+v0.3.6 sprint,5,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,6,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,176427.52,0.196ms,0.418ms,0.942ms,6.852ms,0
+v0.3.6 sprint,6,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,371284.83,0.493ms,1.572ms,3.196ms,6.851ms,0
+v0.3.6 sprint,6,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,6,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1060.33,46,49,56,69,0
+v0.3.6 sprint,6,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,67518.30,0.581ms,0.994ms,1.816ms,6.622ms,0
+v0.3.6 sprint,6,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,64569.03,4.363ms,9.031ms,15.698ms,32.866ms,0
+v0.3.6 sprint,6,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,7,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,201718.64,0.189ms,0.322ms,0.913ms,4.950ms,0
+v0.3.6 sprint,7,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,418550.14,0.482ms,1.385ms,2.619ms,4.741ms,0
+v0.3.6 sprint,7,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,7,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1058.58,46,50,56,74,0
+v0.3.6 sprint,7,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,69476.29,0.590ms,1.080ms,1.768ms,7.895ms,0
+v0.3.6 sprint,7,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,68713.17,4.115ms,8.354ms,14.385ms,30.498ms,0
+v0.3.6 sprint,7,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,8,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,170169.32,0.191ms,0.375ms,1.199ms,8.488ms,0
+v0.3.6 sprint,8,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,369836.16,0.535ms,1.487ms,3.410ms,5.223ms,0
+v0.3.6 sprint,8,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,8,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1053.47,47,50,56,77,0
+v0.3.6 sprint,8,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,68741.99,0.569ms,1.074ms,2.060ms,7.051ms,0
+v0.3.6 sprint,8,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,68040.63,4.022ms,8.361ms,13.564ms,45.311ms,0
+v0.3.6 sprint,8,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,9,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,198404.83,0.190ms,0.336ms,0.800ms,6.829ms,0
+v0.3.6 sprint,9,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,403022.67,0.453ms,1.547ms,3.018ms,6.679ms,0
+v0.3.6 sprint,9,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 sprint,9,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,0,1060.76,46,50,56,78,0
+v0.3.6 sprint,9,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,71713.12,0.576ms,1.031ms,1.814ms,5.174ms,0
+v0.3.6 sprint,9,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,65689.00,4.075ms,8.703ms,15.278ms,26.260ms,0
+v0.3.6 sprint,9,openlitespeed,h3,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,NA,NA,NA,NA,NA,SKIPPED
+v0.3.6 steady,1,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,233120.50,0.148ms,0.267ms,2.234ms,9.361ms,0
+v0.3.6 steady,1,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,616963.00,0.382ms,0.564ms,2.474ms,4.527ms,0
+v0.3.6 steady,1,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,86064.70,0.435ms,0.899ms,2.987ms,6.022ms,0
+v0.3.6 steady,1,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,113353.40,2.358ms,3.928ms,5.444ms,23.863ms,0
+v0.3.6 steady,2,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,238030.40,0.149ms,0.259ms,2.197ms,5.812ms,0
+v0.3.6 steady,2,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,566947.00,0.395ms,0.618ms,2.671ms,18.199ms,0
+v0.3.6 steady,2,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,81920.80,0.448ms,1.035ms,2.986ms,6.118ms,0
+v0.3.6 steady,2,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,112040.60,2.376ms,3.954ms,5.612ms,22.535ms,0
+v0.3.6 steady,3,httpjet,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,223121.50,0.159ms,0.281ms,2.160ms,7.165ms,0
+v0.3.6 steady,3,httpjet,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,581650.00,0.391ms,0.605ms,2.611ms,12.823ms,0
+v0.3.6 steady,3,httpjet,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,86245.40,0.435ms,0.903ms,2.974ms,6.020ms,0
+v0.3.6 steady,3,httpjet,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,114755.50,2.334ms,3.941ms,5.533ms,18.231ms,0
+v0.3.6 steady,1,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,119845.40,0.235ms,0.721ms,3.061ms,209.821ms,0
+v0.3.6 steady,1,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,198109.90,1.667ms,3.907ms,7.089ms,16.363ms,0
+v0.3.6 steady,1,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,60304.60,0.623ms,1.648ms,2.381ms,12.667ms,0
+v0.3.6 steady,1,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,50962.80,9.852ms,14.507ms,21.301ms,44.649ms,0
+v0.3.6 steady,2,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,213109.70,0.200ms,0.353ms,0.637ms,5.668ms,0
+v0.3.6 steady,2,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,278036.70,1.567ms,2.833ms,3.357ms,8.792ms,0
+v0.3.6 steady,2,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,45453.00,1.079ms,1.678ms,2.216ms,8.569ms,0
+v0.3.6 steady,2,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,69869.00,4.990ms,12.328ms,14.953ms,23.976ms,0
+v0.3.6 steady,3,nginx,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,176105.20,0.303ms,0.379ms,0.508ms,4.874ms,0
+v0.3.6 steady,3,nginx,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,235713.40,1.405ms,3.339ms,5.528ms,270.134ms,0
+v0.3.6 steady,3,nginx,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,62277.10,0.558ms,1.779ms,2.226ms,7.599ms,0
+v0.3.6 steady,3,nginx,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,55336.90,6.877ms,17.701ms,18.922ms,22.761ms,0
+v0.3.6 steady,1,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,131799.70,0.218ms,0.700ms,2.969ms,13.695ms,0
+v0.3.6 steady,1,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,429387.00,0.675ms,1.641ms,3.421ms,12.056ms,0
+v0.3.6 steady,1,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,70718.90,0.628ms,1.149ms,2.035ms,7.789ms,0
+v0.3.6 steady,1,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,74668.30,4.158ms,8.277ms,13.515ms,27.830ms,0
+v0.3.6 steady,2,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,208655.00,0.198ms,0.356ms,0.945ms,5.121ms,0
+v0.3.6 steady,2,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,441453.00,0.654ms,1.581ms,3.235ms,12.810ms,0
+v0.3.6 steady,2,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,72852.90,0.615ms,1.103ms,1.890ms,7.461ms,0
+v0.3.6 steady,2,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,75662.90,4.149ms,8.240ms,13.575ms,35.282ms,0
+v0.3.6 steady,3,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,204747.50,0.199ms,0.369ms,0.994ms,5.483ms,0
+v0.3.6 steady,3,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/1k.bin,1k,50,1,390168.00,0.731ms,1.751ms,4.117ms,133.407ms,0
+v0.3.6 steady,3,openlitespeed,h1,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,72366.20,0.614ms,1.115ms,1.965ms,6.757ms,0
+v0.3.6 steady,3,openlitespeed,h2,mcp.windowsforum.com,/__hjbench/64k.bin,64k,50,1,73458.50,4.263ms,8.451ms,13.719ms,31.435ms,0
+v0.3.6 sprint,1,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,211330.11,0.198ms,0.459ms,2.970ms,11.074ms,0
+v0.3.6 sprint,1,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,360637.61,0.745ms,1.189ms,2.929ms,4.171ms,0
+v0.3.6 sprint,1,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,168138.82,0.367ms,0.534ms,2.814ms,15.778ms,0
+v0.3.6 sprint,1,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,289421.64,0.905ms,1.474ms,2.943ms,9.851ms,0
+v0.3.6 sprint,2,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,194888.72,0.248ms,0.508ms,2.944ms,17.332ms,0
+v0.3.6 sprint,2,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,309399.56,0.797ms,1.172ms,2.961ms,14.131ms,0
+v0.3.6 sprint,2,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,174058.34,0.321ms,0.495ms,2.919ms,11.307ms,0
+v0.3.6 sprint,2,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,273915.07,0.929ms,1.345ms,2.567ms,3.803ms,0
+v0.3.6 sprint,3,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,190247.89,0.222ms,0.516ms,2.951ms,16.289ms,0
+v0.3.6 sprint,3,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,341277.52,0.753ms,1.726ms,3.127ms,11.615ms,0
+v0.3.6 sprint,3,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,163039.05,0.327ms,0.531ms,2.906ms,17.399ms,0
+v0.3.6 sprint,3,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,275588.38,0.910ms,1.450ms,2.643ms,8.144ms,0
+v0.3.6 sprint,4,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,174563.74,0.289ms,0.555ms,2.883ms,17.621ms,0
+v0.3.6 sprint,4,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,302605.43,0.861ms,1.207ms,2.769ms,10.978ms,0
+v0.3.6 sprint,4,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,163658.09,0.307ms,0.538ms,2.929ms,18.397ms,0
+v0.3.6 sprint,4,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,317981.88,0.887ms,1.510ms,2.795ms,12.290ms,0
+v0.3.6 sprint,5,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,182596.15,0.225ms,0.431ms,2.978ms,14.571ms,0
+v0.3.6 sprint,5,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,352601.02,0.739ms,1.198ms,2.813ms,3.656ms,0
+v0.3.6 sprint,5,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,161786.99,0.345ms,0.515ms,2.907ms,15.876ms,0
+v0.3.6 sprint,5,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,320201.51,0.863ms,1.345ms,2.754ms,13.487ms,0
+v0.3.6 sprint,6,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,159792.06,0.259ms,0.479ms,2.911ms,16.043ms,0
+v0.3.6 sprint,6,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,371461.83,0.743ms,1.222ms,2.943ms,13.837ms,0
+v0.3.6 sprint,6,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,193336.34,0.305ms,0.506ms,2.913ms,12.187ms,0
+v0.3.6 sprint,6,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,329518.24,0.833ms,1.418ms,2.906ms,3.671ms,0
+v0.3.6 sprint,7,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,172604.25,0.242ms,0.522ms,2.924ms,15.281ms,0
+v0.3.6 sprint,7,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,292383.41,0.789ms,1.308ms,2.928ms,3.489ms,0
+v0.3.6 sprint,7,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,166465.98,0.355ms,0.512ms,2.961ms,15.574ms,0
+v0.3.6 sprint,7,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,288919.92,0.953ms,1.479ms,2.909ms,14.287ms,0
+v0.3.6 sprint,8,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,172512.94,0.286ms,0.530ms,2.950ms,15.543ms,0
+v0.3.6 sprint,8,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,360819.78,0.733ms,1.232ms,3.221ms,4.045ms,0
+v0.3.6 sprint,8,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,167857.52,0.298ms,0.530ms,2.946ms,16.496ms,0
+v0.3.6 sprint,8,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,306811.21,0.865ms,1.364ms,2.440ms,12.188ms,0
+v0.3.6 sprint,9,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,173003.40,0.260ms,0.504ms,2.982ms,18.733ms,0
+v0.3.6 sprint,9,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,397456.28,0.727ms,1.412ms,3.084ms,9.243ms,0
+v0.3.6 sprint,9,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,189226.69,0.288ms,0.518ms,2.956ms,17.433ms,0
+v0.3.6 sprint,9,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,335439.15,0.809ms,1.292ms,2.945ms,9.794ms,0
+v0.3.6 sprint,1,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,98366.78,0.749ms,0.971ms,2.068ms,16.164ms,0
+v0.3.6 sprint,1,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,168909.41,4.091ms,5.139ms,6.703ms,10.593ms,0
+v0.3.6 sprint,1,nginx,h1,windowsforum.com,/robots.txt,small,100,1,115156.96,0.633ms,0.832ms,1.045ms,13.451ms,0
+v0.3.6 sprint,1,nginx,h2,windowsforum.com,/robots.txt,small,100,10,154715.74,4.282ms,5.719ms,8.002ms,10.734ms,0
+v0.3.6 sprint,2,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,133441.87,0.462ms,0.650ms,1.304ms,12.292ms,0
+v0.3.6 sprint,2,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,159274.56,3.928ms,5.855ms,6.242ms,7.150ms,0
+v0.3.6 sprint,2,nginx,h1,windowsforum.com,/robots.txt,small,100,1,127636.76,0.557ms,0.714ms,1.495ms,13.264ms,0
+v0.3.6 sprint,2,nginx,h2,windowsforum.com,/robots.txt,small,100,10,128362.02,5.633ms,7.005ms,13.418ms,16.352ms,0
+v0.3.6 sprint,3,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,127507.11,0.575ms,0.762ms,1.172ms,13.347ms,0
+v0.3.6 sprint,3,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,122570.55,5.665ms,6.931ms,14.988ms,18.684ms,0
+v0.3.6 sprint,3,nginx,h1,windowsforum.com,/robots.txt,small,100,1,112581.76,0.569ms,0.768ms,2.398ms,13.177ms,0
+v0.3.6 sprint,3,nginx,h2,windowsforum.com,/robots.txt,small,100,10,152966.01,4.529ms,5.447ms,7.483ms,9.989ms,0
+v0.3.6 sprint,4,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,104599.96,0.672ms,0.908ms,2.960ms,18.417ms,0
+v0.3.6 sprint,4,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,120865.88,6.144ms,7.952ms,9.764ms,11.709ms,0
+v0.3.6 sprint,4,nginx,h1,windowsforum.com,/robots.txt,small,100,1,101088.38,0.766ms,0.933ms,2.003ms,16.732ms,0
+v0.3.6 sprint,4,nginx,h2,windowsforum.com,/robots.txt,small,100,10,139991.97,4.560ms,6.480ms,7.997ms,9.869ms,0
+v0.3.6 sprint,5,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,105181.60,0.710ms,0.911ms,1.978ms,18.018ms,0
+v0.3.6 sprint,5,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,137851.81,4.603ms,6.484ms,7.763ms,11.103ms,0
+v0.3.6 sprint,5,nginx,h1,windowsforum.com,/robots.txt,small,100,1,100368.35,0.754ms,0.891ms,1.129ms,22.654ms,0
+v0.3.6 sprint,5,nginx,h2,windowsforum.com,/robots.txt,small,100,10,150963.14,4.502ms,5.763ms,7.319ms,11.467ms,0
+v0.3.6 sprint,6,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,131930.18,0.520ms,0.691ms,1.340ms,14.793ms,0
+v0.3.6 sprint,6,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,140088.07,4.844ms,6.637ms,9.364ms,13.865ms,0
+v0.3.6 sprint,6,nginx,h1,windowsforum.com,/robots.txt,small,100,1,104538.72,0.758ms,0.951ms,1.142ms,14.536ms,0
+v0.3.6 sprint,6,nginx,h2,windowsforum.com,/robots.txt,small,100,10,148014.39,4.260ms,6.559ms,8.916ms,11.628ms,0
+v0.3.6 sprint,7,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,103550.76,0.717ms,0.923ms,1.470ms,16.891ms,0
+v0.3.6 sprint,7,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,146257.99,4.331ms,5.883ms,6.135ms,7.005ms,0
+v0.3.6 sprint,7,nginx,h1,windowsforum.com,/robots.txt,small,100,1,105450.01,0.731ms,0.881ms,1.243ms,16.070ms,0
+v0.3.6 sprint,7,nginx,h2,windowsforum.com,/robots.txt,small,100,10,142217.84,4.851ms,5.978ms,6.495ms,10.041ms,0
+v0.3.6 sprint,8,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,107830.66,0.731ms,0.876ms,1.164ms,13.009ms,0
+v0.3.6 sprint,8,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,157051.62,3.724ms,4.992ms,7.531ms,9.874ms,0
+v0.3.6 sprint,8,nginx,h1,windowsforum.com,/robots.txt,small,100,1,109204.48,0.673ms,0.878ms,1.000ms,13.222ms,0
+v0.3.6 sprint,8,nginx,h2,windowsforum.com,/robots.txt,small,100,10,141843.97,4.761ms,6.284ms,9.266ms,11.844ms,0
+v0.3.6 sprint,9,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,115595.35,0.631ms,0.801ms,1.184ms,13.616ms,0
+v0.3.6 sprint,9,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,135928.05,4.936ms,6.014ms,8.608ms,11.647ms,0
+v0.3.6 sprint,9,nginx,h1,windowsforum.com,/robots.txt,small,100,1,111133.34,0.683ms,0.863ms,1.289ms,15.021ms,0
+v0.3.6 sprint,9,nginx,h2,windowsforum.com,/robots.txt,small,100,10,170562.12,3.658ms,4.812ms,5.613ms,9.235ms,0
+v0.3.6 sprint,1,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,165992.55,0.384ms,0.724ms,2.026ms,13.373ms,0
+v0.3.6 sprint,1,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,292027.65,0.872ms,2.928ms,4.657ms,6.058ms,0
+v0.3.6 sprint,1,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,191388.78,0.338ms,0.682ms,1.644ms,15.818ms,0
+v0.3.6 sprint,1,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,291601.87,0.751ms,2.793ms,5.366ms,9.496ms,0
+v0.3.6 sprint,2,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,192705.46,0.379ms,0.546ms,1.972ms,13.119ms,0
+v0.3.6 sprint,2,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,322438.49,0.822ms,3.105ms,5.584ms,11.798ms,0
+v0.3.6 sprint,2,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,193082.50,0.323ms,0.526ms,1.456ms,15.000ms,0
+v0.3.6 sprint,2,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,330658.67,0.830ms,2.467ms,4.402ms,5.854ms,0
+v0.3.6 sprint,3,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,185766.57,0.380ms,0.563ms,1.706ms,9.749ms,0
+v0.3.6 sprint,3,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,304460.34,0.858ms,2.805ms,4.660ms,6.763ms,0
+v0.3.6 sprint,3,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,200906.76,0.325ms,0.507ms,1.791ms,10.655ms,0
+v0.3.6 sprint,3,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,340816.14,0.867ms,2.774ms,4.951ms,6.905ms,0
+v0.3.6 sprint,4,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,167330.41,0.376ms,0.772ms,2.156ms,14.384ms,0
+v0.3.6 sprint,4,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,259848.25,1.055ms,2.969ms,4.885ms,8.301ms,0
+v0.3.6 sprint,4,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,162788.68,0.323ms,0.852ms,2.536ms,12.920ms,0
+v0.3.6 sprint,4,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,278704.21,1.425ms,3.239ms,5.880ms,8.634ms,0
+v0.3.6 sprint,5,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,182807.56,0.379ms,0.615ms,2.032ms,14.847ms,0
+v0.3.6 sprint,5,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,312217.05,0.877ms,2.793ms,4.190ms,5.958ms,0
+v0.3.6 sprint,5,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,200450.35,0.316ms,0.518ms,1.363ms,12.516ms,0
+v0.3.6 sprint,5,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,345769.51,0.778ms,2.558ms,4.574ms,8.198ms,0
+v0.3.6 sprint,6,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,164489.01,0.379ms,0.773ms,2.119ms,13.951ms,0
+v0.3.6 sprint,6,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,293117.60,0.920ms,3.143ms,5.396ms,7.813ms,0
+v0.3.6 sprint,6,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,178072.19,0.322ms,0.613ms,1.795ms,14.081ms,0
+v0.3.6 sprint,6,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,315872.60,0.921ms,2.521ms,4.006ms,5.273ms,0
+v0.3.6 sprint,7,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,171541.30,0.372ms,0.764ms,2.519ms,9.798ms,0
+v0.3.6 sprint,7,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,313116.45,0.987ms,2.713ms,4.163ms,6.322ms,0
+v0.3.6 sprint,7,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,204873.25,0.322ms,0.531ms,1.642ms,9.442ms,0
+v0.3.6 sprint,7,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,320451.20,0.858ms,2.758ms,4.367ms,7.323ms,0
+v0.3.6 sprint,8,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,176203.17,0.370ms,0.596ms,1.562ms,12.461ms,0
+v0.3.6 sprint,8,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,311866.52,0.784ms,2.683ms,4.415ms,5.757ms,0
+v0.3.6 sprint,8,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,198874.37,0.330ms,0.570ms,1.363ms,14.814ms,0
+v0.3.6 sprint,8,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,301256.24,0.891ms,2.461ms,3.574ms,4.703ms,0
+v0.3.6 sprint,9,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,181254.64,0.388ms,0.608ms,1.625ms,10.067ms,0
+v0.3.6 sprint,9,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,344400.06,0.858ms,2.697ms,4.263ms,6.106ms,0
+v0.3.6 sprint,9,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,191409.54,0.296ms,0.560ms,1.320ms,8.782ms,0
+v0.3.6 sprint,9,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,336386.98,0.822ms,2.422ms,5.864ms,9.856ms,0
+v0.3.6 steady,1,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,244964.60,0.316ms,0.522ms,2.844ms,4.629ms,0
+v0.3.6 steady,1,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,630187.00,0.767ms,1.144ms,2.801ms,6.133ms,0
+v0.3.6 steady,1,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,236089.20,0.330ms,0.541ms,2.868ms,4.225ms,0
+v0.3.6 steady,1,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,573183.00,0.845ms,1.270ms,2.665ms,6.020ms,0
+v0.3.6 steady,2,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,245493.00,0.313ms,0.522ms,2.853ms,6.318ms,0
+v0.3.6 steady,2,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,620165.00,0.781ms,1.164ms,2.788ms,4.556ms,0
+v0.3.6 steady,2,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,235422.00,0.332ms,0.538ms,2.876ms,5.502ms,0
+v0.3.6 steady,2,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,496008.00,0.950ms,1.414ms,2.970ms,195.411ms,0
+v0.3.6 steady,3,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,187984.50,0.369ms,0.908ms,3.166ms,14.096ms,0
+v0.3.6 steady,3,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,556492.00,0.827ms,1.512ms,3.583ms,12.384ms,0
+v0.3.6 steady,3,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,206014.60,0.371ms,0.647ms,2.922ms,15.606ms,0
+v0.3.6 steady,3,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,510995.00,0.957ms,1.418ms,2.902ms,6.837ms,0
+v0.3.6 steady,1,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,107892.50,0.557ms,2.467ms,4.858ms,11.248ms,0
+v0.3.6 steady,1,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,280133.70,1.918ms,4.348ms,7.235ms,16.700ms,0
+v0.3.6 steady,1,nginx,h1,windowsforum.com,/robots.txt,small,100,1,223641.50,0.387ms,0.743ms,1.295ms,21.863ms,0
+v0.3.6 steady,1,nginx,h2,windowsforum.com,/robots.txt,small,100,10,259957.50,2.253ms,4.917ms,8.227ms,21.259ms,0
+v0.3.6 steady,2,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,222836.30,0.387ms,0.721ms,1.177ms,271.614ms,0
+v0.3.6 steady,2,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,307416.00,1.955ms,5.263ms,6.767ms,12.560ms,0
+v0.3.6 steady,2,nginx,h1,windowsforum.com,/robots.txt,small,100,1,230440.00,0.368ms,0.756ms,1.101ms,82.306ms,0
+v0.3.6 steady,2,nginx,h2,windowsforum.com,/robots.txt,small,100,10,279868.70,3.186ms,5.161ms,7.241ms,312.246ms,0
+v0.3.6 steady,3,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,229116.20,0.295ms,0.887ms,1.142ms,146.902ms,0
+v0.3.6 steady,3,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,288839.90,2.353ms,6.221ms,6.983ms,12.480ms,0
+v0.3.6 steady,3,nginx,h1,windowsforum.com,/robots.txt,small,100,1,229374.80,0.304ms,0.850ms,1.130ms,196.883ms,0
+v0.3.6 steady,3,nginx,h2,windowsforum.com,/robots.txt,small,100,10,298683.50,2.681ms,5.261ms,6.135ms,245.325ms,0
+v0.3.6 steady,1,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,178295.90,0.417ms,0.978ms,2.716ms,19.535ms,0
+v0.3.6 steady,1,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,456929.00,1.281ms,3.040ms,5.115ms,12.847ms,0
+v0.3.6 steady,1,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,208344.40,0.354ms,0.869ms,2.252ms,7.190ms,0
+v0.3.6 steady,1,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,532609.00,1.007ms,2.571ms,4.263ms,10.658ms,0
+v0.3.6 steady,2,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,203432.40,0.398ms,0.794ms,2.010ms,6.974ms,0
+v0.3.6 steady,2,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,501259.00,1.086ms,2.685ms,4.467ms,11.561ms,0
+v0.3.6 steady,2,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,224279.40,0.340ms,0.789ms,1.959ms,7.433ms,0
+v0.3.6 steady,2,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,474441.00,1.146ms,2.966ms,5.491ms,15.457ms,0
+v0.3.6 steady,3,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,187559.60,0.416ms,0.915ms,2.182ms,12.075ms,0
+v0.3.6 steady,3,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,381179.00,1.611ms,3.687ms,6.378ms,15.095ms,0
+v0.3.6 steady,3,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,164106.00,0.363ms,1.219ms,3.761ms,19.182ms,0
+v0.3.6 steady,3,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,365986.00,1.651ms,3.981ms,7.349ms,18.968ms,0
+v0.3.6 sprint olsrules,1,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,215018.31,0.185ms,0.408ms,2.959ms,11.068ms,0
+v0.3.6 sprint olsrules,1,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,311507.07,0.721ms,1.138ms,3.071ms,13.539ms,0
+v0.3.6 sprint olsrules,1,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,178083.82,0.338ms,0.482ms,2.786ms,14.888ms,0
+v0.3.6 sprint olsrules,1,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,342114.27,0.774ms,1.267ms,2.933ms,10.644ms,0
+v0.3.6 sprint olsrules,2,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,173250.17,0.245ms,0.525ms,2.956ms,21.186ms,0
+v0.3.6 sprint olsrules,2,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,286210.38,0.786ms,1.244ms,2.845ms,3.595ms,0
+v0.3.6 sprint olsrules,2,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,167978.77,0.297ms,0.522ms,2.882ms,15.840ms,0
+v0.3.6 sprint olsrules,2,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,312431.66,1.002ms,1.447ms,3.023ms,11.985ms,0
+v0.3.6 sprint olsrules,3,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,173071.26,0.247ms,0.459ms,2.912ms,14.607ms,0
+v0.3.6 sprint olsrules,3,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,322455.82,0.761ms,1.241ms,2.867ms,9.232ms,0
+v0.3.6 sprint olsrules,3,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,159332.93,0.321ms,0.569ms,2.865ms,16.256ms,0
+v0.3.6 sprint olsrules,3,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,324981.31,0.906ms,1.343ms,2.486ms,3.196ms,0
+v0.3.6 sprint olsrules,4,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,200705.14,0.202ms,0.430ms,2.970ms,14.916ms,0
+v0.3.6 sprint olsrules,4,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,333325.93,0.693ms,1.160ms,2.865ms,3.728ms,0
+v0.3.6 sprint olsrules,4,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,165938.38,0.321ms,0.521ms,2.879ms,12.483ms,0
+v0.3.6 sprint olsrules,4,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,283008.19,0.867ms,1.452ms,2.787ms,3.718ms,0
+v0.3.6 sprint olsrules,5,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,193991.44,0.219ms,0.469ms,2.948ms,19.007ms,0
+v0.3.6 sprint olsrules,5,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,344839.48,0.731ms,1.109ms,2.854ms,3.576ms,0
+v0.3.6 sprint olsrules,5,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,164399.78,0.300ms,0.539ms,2.827ms,20.657ms,0
+v0.3.6 sprint olsrules,5,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,294863.48,0.883ms,1.346ms,2.511ms,13.572ms,0
+v0.3.6 sprint olsrules,6,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,193403.65,0.225ms,0.465ms,2.962ms,15.182ms,0
+v0.3.6 sprint olsrules,6,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,347556.10,0.708ms,1.244ms,2.998ms,9.842ms,0
+v0.3.6 sprint olsrules,6,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,188140.85,0.276ms,0.517ms,2.919ms,16.183ms,0
+v0.3.6 sprint olsrules,6,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,301765.33,0.908ms,1.347ms,2.670ms,3.421ms,0
+v0.3.6 sprint olsrules,7,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,170534.97,0.298ms,0.539ms,2.891ms,17.669ms,0
+v0.3.6 sprint olsrules,7,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,356828.51,0.776ms,1.587ms,2.979ms,4.168ms,0
+v0.3.6 sprint olsrules,7,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,169834.07,0.337ms,0.533ms,2.863ms,17.898ms,0
+v0.3.6 sprint olsrules,7,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,351074.29,0.781ms,1.175ms,2.709ms,3.692ms,0
+v0.3.6 sprint olsrules,8,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,170041.04,0.285ms,0.559ms,2.928ms,17.347ms,0
+v0.3.6 sprint olsrules,8,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,321884.96,0.842ms,1.304ms,3.073ms,15.835ms,0
+v0.3.6 sprint olsrules,8,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,156550.87,0.337ms,0.521ms,2.926ms,15.050ms,0
+v0.3.6 sprint olsrules,8,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,295188.43,0.858ms,1.453ms,2.813ms,14.647ms,0
+v0.3.6 sprint olsrules,9,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,180745.76,0.320ms,0.481ms,2.876ms,16.976ms,0
+v0.3.6 sprint olsrules,9,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,358808.75,0.722ms,1.140ms,2.638ms,3.896ms,0
+v0.3.6 sprint olsrules,9,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,181374.09,0.291ms,0.475ms,2.937ms,19.772ms,0
+v0.3.6 sprint olsrules,9,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,286938.56,0.845ms,1.409ms,3.106ms,8.019ms,0
+v0.3.6 sprint olsrules,1,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,135508.09,0.480ms,0.695ms,1.001ms,13.189ms,0
+v0.3.6 sprint olsrules,1,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,153223.05,4.369ms,5.148ms,6.395ms,7.835ms,0
+v0.3.6 sprint olsrules,1,nginx,h1,windowsforum.com,/robots.txt,small,100,1,130956.33,0.538ms,0.711ms,0.908ms,13.053ms,0
+v0.3.6 sprint olsrules,1,nginx,h2,windowsforum.com,/robots.txt,small,100,10,164731.98,3.907ms,5.015ms,6.254ms,9.786ms,0
+v0.3.6 sprint olsrules,2,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,150721.20,0.499ms,0.616ms,1.108ms,12.507ms,0
+v0.3.6 sprint olsrules,2,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,155037.16,3.876ms,5.393ms,6.146ms,6.793ms,0
+v0.3.6 sprint olsrules,2,nginx,h1,windowsforum.com,/robots.txt,small,100,1,119809.74,0.596ms,0.806ms,1.909ms,13.413ms,0
+v0.3.6 sprint olsrules,2,nginx,h2,windowsforum.com,/robots.txt,small,100,10,143656.83,5.485ms,6.479ms,11.749ms,13.716ms,0
+v0.3.6 sprint olsrules,3,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,118330.13,0.600ms,0.781ms,1.465ms,13.492ms,0
+v0.3.6 sprint olsrules,3,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,143572.27,4.974ms,6.155ms,8.899ms,12.510ms,0
+v0.3.6 sprint olsrules,3,nginx,h1,windowsforum.com,/robots.txt,small,100,1,129686.55,0.546ms,0.751ms,1.126ms,13.445ms,0
+v0.3.6 sprint olsrules,3,nginx,h2,windowsforum.com,/robots.txt,small,100,10,161618.77,4.069ms,4.952ms,6.174ms,7.619ms,0
+v0.3.6 sprint olsrules,4,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,126525.69,0.507ms,0.738ms,1.007ms,13.557ms,0
+v0.3.6 sprint olsrules,4,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,130063.25,5.099ms,6.757ms,8.237ms,12.722ms,0
+v0.3.6 sprint olsrules,4,nginx,h1,windowsforum.com,/robots.txt,small,100,1,128051.36,0.559ms,0.707ms,1.160ms,13.315ms,0
+v0.3.6 sprint olsrules,4,nginx,h2,windowsforum.com,/robots.txt,small,100,10,146508.70,4.626ms,6.231ms,9.163ms,11.969ms,0
+v0.3.6 sprint olsrules,5,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,129646.76,0.547ms,0.717ms,1.155ms,12.565ms,0
+v0.3.6 sprint olsrules,5,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,139971.73,4.946ms,5.973ms,8.857ms,11.934ms,0
+v0.3.6 sprint olsrules,5,nginx,h1,windowsforum.com,/robots.txt,small,100,1,125032.82,0.565ms,0.732ms,1.168ms,13.755ms,0
+v0.3.6 sprint olsrules,5,nginx,h2,windowsforum.com,/robots.txt,small,100,10,153845.36,4.769ms,6.163ms,8.598ms,9.964ms,0
+v0.3.6 sprint olsrules,6,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,130789.62,0.467ms,0.696ms,2.146ms,13.104ms,0
+v0.3.6 sprint olsrules,6,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,139653.75,5.158ms,6.378ms,8.864ms,12.226ms,0
+v0.3.6 sprint olsrules,6,nginx,h1,windowsforum.com,/robots.txt,small,100,1,131404.32,0.533ms,0.701ms,0.978ms,13.397ms,0
+v0.3.6 sprint olsrules,6,nginx,h2,windowsforum.com,/robots.txt,small,100,10,145021.41,5.204ms,6.349ms,9.655ms,13.000ms,0
+v0.3.6 sprint olsrules,7,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,121868.49,0.543ms,0.762ms,1.193ms,12.917ms,0
+v0.3.6 sprint olsrules,7,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,149553.58,4.238ms,5.498ms,8.143ms,9.937ms,0
+v0.3.6 sprint olsrules,7,nginx,h1,windowsforum.com,/robots.txt,small,100,1,126540.63,0.593ms,0.738ms,1.213ms,14.313ms,0
+v0.3.6 sprint olsrules,7,nginx,h2,windowsforum.com,/robots.txt,small,100,10,168244.43,3.717ms,5.182ms,6.016ms,9.882ms,0
+v0.3.6 sprint olsrules,8,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,128925.24,0.583ms,0.719ms,1.064ms,13.990ms,0
+v0.3.6 sprint olsrules,8,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,135541.15,4.986ms,5.892ms,8.396ms,12.230ms,0
+v0.3.6 sprint olsrules,8,nginx,h1,windowsforum.com,/robots.txt,small,100,1,119696.93,0.604ms,0.775ms,1.045ms,14.350ms,0
+v0.3.6 sprint olsrules,8,nginx,h2,windowsforum.com,/robots.txt,small,100,10,137042.62,5.120ms,6.835ms,11.921ms,13.888ms,0
+v0.3.6 sprint olsrules,9,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,108143.18,0.657ms,0.877ms,1.159ms,15.187ms,0
+v0.3.6 sprint olsrules,9,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,138395.53,5.328ms,6.783ms,10.862ms,12.915ms,0
+v0.3.6 sprint olsrules,9,nginx,h1,windowsforum.com,/robots.txt,small,100,1,114721.00,0.655ms,0.861ms,1.408ms,13.450ms,0
+v0.3.6 sprint olsrules,9,nginx,h2,windowsforum.com,/robots.txt,small,100,10,150264.47,4.764ms,5.836ms,9.654ms,12.036ms,0
+v0.3.6 sprint olsrules,1,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,180466.32,0.357ms,0.603ms,2.391ms,12.814ms,0
+v0.3.6 sprint olsrules,1,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,340789.04,0.784ms,2.981ms,5.547ms,8.405ms,0
+v0.3.6 sprint olsrules,1,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,138702.03,0.360ms,1.033ms,2.660ms,12.233ms,0
+v0.3.6 sprint olsrules,1,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,194688.89,2.617ms,4.550ms,7.530ms,15.059ms,0
+v0.3.6 sprint olsrules,2,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,178749.11,0.378ms,0.703ms,2.037ms,15.071ms,0
+v0.3.6 sprint olsrules,2,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,319084.44,0.923ms,2.988ms,4.615ms,9.411ms,0
+v0.3.6 sprint olsrules,2,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,111507.17,0.542ms,1.306ms,2.736ms,17.821ms,0
+v0.3.6 sprint olsrules,2,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,216805.30,2.530ms,4.479ms,7.137ms,9.463ms,0
+v0.3.6 sprint olsrules,3,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,154438.56,0.352ms,0.877ms,2.495ms,15.633ms,0
+v0.3.6 sprint olsrules,3,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,279163.25,1.036ms,3.421ms,5.372ms,8.002ms,0
+v0.3.6 sprint olsrules,3,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,124865.77,0.372ms,1.449ms,3.660ms,12.619ms,0
+v0.3.6 sprint olsrules,3,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,191377.79,2.577ms,5.744ms,9.720ms,15.273ms,0
+v0.3.6 sprint olsrules,4,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,170167.39,0.382ms,0.652ms,1.862ms,13.458ms,0
+v0.3.6 sprint olsrules,4,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,302727.58,0.997ms,3.115ms,5.653ms,10.470ms,0
+v0.3.6 sprint olsrules,4,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,159793.76,0.323ms,0.955ms,2.929ms,16.787ms,0
+v0.3.6 sprint olsrules,4,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,210839.99,2.279ms,4.684ms,8.378ms,11.173ms,0
+v0.3.6 sprint olsrules,5,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,185490.90,0.381ms,0.639ms,1.777ms,9.397ms,0
+v0.3.6 sprint olsrules,5,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,309150.87,0.903ms,2.824ms,4.730ms,7.033ms,0
+v0.3.6 sprint olsrules,5,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,139745.48,0.346ms,1.054ms,2.683ms,14.346ms,0
+v0.3.6 sprint olsrules,5,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,205037.08,2.435ms,4.692ms,7.966ms,12.809ms,0
+v0.3.6 sprint olsrules,6,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,173401.38,0.375ms,0.614ms,1.758ms,11.691ms,0
+v0.3.6 sprint olsrules,6,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,311788.73,0.837ms,2.733ms,4.731ms,6.187ms,0
+v0.3.6 sprint olsrules,6,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,149299.78,0.330ms,1.065ms,2.585ms,15.984ms,0
+v0.3.6 sprint olsrules,6,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,185132.62,2.676ms,5.405ms,10.529ms,19.898ms,0
+v0.3.6 sprint olsrules,7,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,176749.23,0.371ms,0.670ms,1.843ms,14.979ms,0
+v0.3.6 sprint olsrules,7,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,342012.86,0.823ms,2.916ms,4.495ms,7.893ms,0
+v0.3.6 sprint olsrules,7,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,147564.45,0.319ms,1.063ms,2.849ms,12.145ms,0
+v0.3.6 sprint olsrules,7,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,211336.07,2.638ms,4.695ms,7.681ms,12.578ms,0
+v0.3.6 sprint olsrules,8,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,167389.23,0.397ms,0.612ms,1.802ms,12.734ms,0
+v0.3.6 sprint olsrules,8,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,295243.63,0.909ms,2.967ms,5.231ms,6.724ms,0
+v0.3.6 sprint olsrules,8,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,124392.55,0.420ms,1.286ms,3.149ms,16.912ms,0
+v0.3.6 sprint olsrules,8,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,210059.03,2.800ms,5.008ms,8.346ms,13.762ms,0
+v0.3.6 sprint olsrules,9,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,158051.96,0.355ms,0.834ms,2.411ms,13.086ms,0
+v0.3.6 sprint olsrules,9,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,288803.10,1.047ms,3.107ms,5.465ms,12.165ms,0
+v0.3.6 sprint olsrules,9,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,131440.59,0.423ms,1.203ms,2.776ms,17.394ms,0
+v0.3.6 sprint olsrules,9,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,177934.89,2.386ms,5.022ms,9.094ms,14.366ms,0
+v0.3.6 steady olsrules,1,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,248535.80,0.306ms,0.518ms,2.841ms,44.446ms,0
+v0.3.6 steady olsrules,1,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,517068.00,0.872ms,1.801ms,3.931ms,13.634ms,0
+v0.3.6 steady olsrules,1,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,232519.10,0.338ms,0.549ms,2.860ms,6.086ms,0
+v0.3.6 steady olsrules,1,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,566971.00,0.853ms,1.295ms,2.772ms,6.238ms,0
+v0.3.6 steady olsrules,2,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,240661.90,0.323ms,0.537ms,2.838ms,6.746ms,0
+v0.3.6 steady olsrules,2,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,595719.00,0.812ms,1.214ms,2.875ms,6.465ms,0
+v0.3.6 steady olsrules,2,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,234503.90,0.339ms,0.543ms,2.848ms,4.074ms,0
+v0.3.6 steady olsrules,2,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,545368.00,0.867ms,1.342ms,3.055ms,13.079ms,0
+v0.3.6 steady olsrules,3,httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,249517.00,0.307ms,0.514ms,2.849ms,4.385ms,0
+v0.3.6 steady olsrules,3,httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,638982.00,0.754ms,1.132ms,2.798ms,5.343ms,0
+v0.3.6 steady olsrules,3,httpjet,h1,windowsforum.com,/robots.txt,small,100,1,226884.20,0.338ms,0.570ms,2.884ms,12.221ms,0
+v0.3.6 steady olsrules,3,httpjet,h2,windowsforum.com,/robots.txt,small,100,10,583486.00,0.828ms,1.264ms,2.690ms,4.692ms,0
+v0.3.6 steady olsrules,1,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,216820.80,0.355ms,0.861ms,1.622ms,8.229ms,0
+v0.3.6 steady olsrules,1,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,298331.10,2.491ms,5.698ms,7.068ms,120.524ms,0
+v0.3.6 steady olsrules,1,nginx,h1,windowsforum.com,/robots.txt,small,100,1,212003.60,0.422ms,0.838ms,1.137ms,5.745ms,0
+v0.3.6 steady olsrules,1,nginx,h2,windowsforum.com,/robots.txt,small,100,10,328239.00,1.871ms,4.636ms,5.900ms,12.789ms,0
+v0.3.6 steady olsrules,2,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,207246.20,0.350ms,0.892ms,1.348ms,51.121ms,0
+v0.3.6 steady olsrules,2,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,303230.50,2.366ms,5.964ms,6.867ms,15.334ms,0
+v0.3.6 steady olsrules,2,nginx,h1,windowsforum.com,/robots.txt,small,100,1,240501.00,0.309ms,0.733ms,1.079ms,6.166ms,0
+v0.3.6 steady olsrules,2,nginx,h2,windowsforum.com,/robots.txt,small,100,10,294451.60,2.727ms,4.122ms,5.685ms,336.081ms,0
+v0.3.6 steady olsrules,3,nginx,h1,mcp.windowsforum.com,/robots.txt,small,100,1,235741.50,0.382ms,0.766ms,0.997ms,6.578ms,0
+v0.3.6 steady olsrules,3,nginx,h2,mcp.windowsforum.com,/robots.txt,small,100,10,306113.40,2.419ms,5.629ms,6.748ms,14.264ms,0
+v0.3.6 steady olsrules,3,nginx,h1,windowsforum.com,/robots.txt,small,100,1,230931.70,0.345ms,0.716ms,1.404ms,15.046ms,0
+v0.3.6 steady olsrules,3,nginx,h2,windowsforum.com,/robots.txt,small,100,10,323277.30,2.370ms,3.721ms,5.196ms,11.540ms,0
+v0.3.6 steady olsrules,1,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,191791.20,0.407ms,0.850ms,2.362ms,13.782ms,0
+v0.3.6 steady olsrules,1,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,500091.00,1.113ms,2.781ms,4.472ms,10.806ms,0
+v0.3.6 steady olsrules,1,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,175035.40,0.455ms,1.040ms,2.028ms,7.707ms,0
+v0.3.6 steady olsrules,1,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,274482.00,3.046ms,5.292ms,8.658ms,23.227ms,0
+v0.3.6 steady olsrules,2,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,187397.20,0.407ms,0.930ms,2.336ms,8.173ms,0
+v0.3.6 steady olsrules,2,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,474725.00,1.107ms,2.763ms,4.459ms,570.723ms,0
+v0.3.6 steady olsrules,2,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,172099.40,0.459ms,1.076ms,2.129ms,7.652ms,0
+v0.3.6 steady olsrules,2,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,268014.00,3.079ms,5.614ms,9.792ms,36.873ms,0
+v0.3.6 steady olsrules,3,openlitespeed,h1,mcp.windowsforum.com,/robots.txt,small,100,1,199799.50,0.400ms,0.831ms,2.009ms,8.616ms,0
+v0.3.6 steady olsrules,3,openlitespeed,h2,mcp.windowsforum.com,/robots.txt,small,100,10,452404.00,1.155ms,2.810ms,4.531ms,473.596ms,0
+v0.3.6 steady olsrules,3,openlitespeed,h1,windowsforum.com,/robots.txt,small,100,1,171023.20,0.452ms,1.099ms,2.205ms,6.803ms,0
+v0.3.6 steady olsrules,3,openlitespeed,h2,windowsforum.com,/robots.txt,small,100,10,283835.00,2.975ms,4.963ms,8.009ms,18.588ms,0

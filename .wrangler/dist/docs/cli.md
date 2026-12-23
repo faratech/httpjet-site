@@ -9,14 +9,15 @@
 
 # CLI reference
 
-One binary, four subcommands. You set persistent policy in XML. You set operational overrides on the command line. The serve flags are checked against the shipped v0.2.8 binary. Rows for optional features apply to builds that enable them.
+One binary, five subcommands. You set persistent policy in `httpjet.toml` or LiteSpeed XML. You set operational overrides on the command line. The serve flags are checked against the shipped v0.3.7-5 binary. Rows for optional features apply to builds that enable them.
 
 ## Subcommands
 
-           **httpjet** [--root DIR] <subcommand>
+           **httpjet** [--root DIR | --config FILE] <subcommand>
 ```
-httpjet --root /abs/root check [--strict]     # parse + summary + lint; --strict exits non-zero on lint errors (deploy gate)
-httpjet --root /abs/root serve [flags…]       # bind the configured listeners and serve
+httpjet init [-o httpjet.toml] [--force]     # scaffold a clean, commented starter httpjet.toml
+httpjet --config httpjet.toml check [--strict] # parse + summary + lint; --strict exits non-zero on lint errors (deploy gate)
+httpjet --config httpjet.toml serve [flags…]   # bind the configured listeners and serve (or --root /abs/lsws for XML)
 httpjet --root /abs/root lsphp [flags…]       # run a standalone persistent lsphp pool (the PHP half of a zero-downtime deploy)
 httpjet lsphp-reload [flags…]                 # ask a running pool to replace its worker generation without closing the listener
 httpjet --version                             # prints the installed version
@@ -24,7 +25,11 @@ httpjet --version                             # prints the installed version
 
 | Subcommand · flag | Default | Meaning |
 
-| `--root ` (global) | `/usr/local/lsws` | Server root containing `conf/httpd_config.xml`. Use an absolute path. |
+| `--root ` (global) | `/usr/local/lsws` | Server root containing `conf/httpd_config.xml` (or a directory containing `httpjet.toml`). Use an absolute path. |
+
+| `--config ` (global) | — | Explicit path to a native `httpjet.toml` configuration file (takes precedence over `--root` XML discovery). |
+
+| `init [-o FILE] [--force]` | `httpjet.toml` | Write a clean, commented starter `httpjet.toml`; refuses to overwrite an existing file unless `--force` is set. |
 
 | `check --strict` | off | Hard-error on shared docroots, missing docroots, mapped vhosts whose config did not load, and an unloadable first TLS listener; warn (never fail) on vhosts without an exact `vhostMap` domain, apex-without-www, wildcard map patterns, TLS over UDS, PROXY protocol on public binds, inert LiteSpeed elements, generic CGI contexts, unsupported auth forms. Geo rules without a db fail `check` even without `--strict`. Plain `check` prints the same lint lines, `vhost-map-fingerprint` and fast-memo verdicts; `--strict` only makes errors exit non-zero. |
 
@@ -56,7 +61,7 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --workers   | — | Number of accept-loop workers (SO_REUSEPORT sockets). Defaults to CPUs |
 
-| --no-core-pinning | off | Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs the process may run on (its affinity mask); this flag is the kill switch if pinned placement worsens tail latency |
+| --no-core-pinning | off | Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs the process may run on (its affinity mask). A busy TLS worker waiting for its CPU may temporarily use a sibling or small local cluster. This flag disables both the initial pinning and that adaptive placement |
 
 | --uring-ring   | coop | Sets io_uring ring mode: `coop`, `legacy`, or `defer`. Measured: see Performance . |
 
@@ -66,19 +71,31 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --h3-engine   | legacy | HTTP/3 request engine. The accelerated engine tries the shared on-core cache path before dispatching misses through the io_uring bridge Values: `legacy`, `accelerated`, `auto`. |
 
-| --h3-gso-segments   | 10 or 20 | Maximum HTTP/3 datagrams per GSO transmit. Defaults to 20 for accelerated or auto mode on x86_64; otherwise 10. Values: `10`, `20`. |
+| --h3-gso-segments   | 10, 20 or 48 | Maximum HTTP/3 datagrams per GSO transmit. When you set the accelerated or auto engine, the default is 48 on x86_64 and 20 on aarch64; otherwise 10. Values: `10`, `20`, `32`, `48`. |
 
-| --h3-send-batch   | 1 or 4 | UDP messages per send syscall. Defaults to 4 for accelerated or auto mode on x86_64; otherwise 1 (scalar sends). Values: `1`, `4`, `8`, `16`. |
+| --h3-send-batch   | 1, 4 or 16 | UDP messages per send syscall. When you set the accelerated or auto engine, the default is 16 on x86_64 and 4 on aarch64; otherwise 1 (scalar sends). Values: `1`, `4`, `8`, `16`. |
 
-| --h3-ack-eliciting-threshold   | 0 | Ask HTTP/3 peers that support QUIC ACK_FREQUENCY to acknowledge every N ack-eliciting packets instead of every second one. 0 (default) asks nothing |
+| --h3-ack-eliciting-threshold   | 8 | Ask HTTP/3 peers that support QUIC ACK_FREQUENCY for an acknowledgement after more than N ack-eliciting packets (8 asks for one on the ninth). 0 asks nothing |
 
-| --h3-max-ack-delay-us   | 1000 | The max_ack_delay requested along with --h3-ack-eliciting-threshold |
+| --h3-max-ack-delay-us   | 500 | The max_ack_delay (microseconds) requested along with --h3-ack-eliciting-threshold |
 
 | --no-multishot-accept | off | Disable multishot accept: submit one accept SQE per connection (the pre-multishot behavior) instead of one armed SQE per listener |
 
 | --http-uds   | — | Additionally serve plain HTTP on this unix domain socket (H1 + h2c prior knowledge, one accept core). Peers have no address: ACLs and logs see fabricated loopback and the access log renders `unix:` — the socket file's mode/owner is the real access boundary. A socket-activated fd at the same path (socket unit) is adopted for zero-downtime restarts |
 
 | --ktls [ ] | auto | Controls kernel TLS: `auto`, `on`, or `off`. TLS 1.3 only; validate first. |
+
+| --listener-mode   | — | Listener bind mode: `xml` uses configured listener addresses by default; `legacy` retains the explicit first-pair `--http-addr`/`--https-addr` launch |
+
+| --h2-header-table-size   | 4096 | HTTP/2 `SETTINGS_HEADER_TABLE_SIZE` advertised to peers (HPACK dynamic table size, up to 65536) |
+
+| --h2-websockets | off | Enable RFC 8441 WebSocket Extended CONNECT on HTTP/2 connections |
+
+| --h3-cc   | cubic | HTTP/3 QUIC congestion controller. Values: `cubic`, `bbr` |
+
+| --grpc-shared-upstreams | off | Share one multiplexed upstream HTTP/2 connection per gRPC backend peer |
+
+| --proxy-first-byte-route   | — | Start sending a sized proxy GET to the client when its first body bytes stall for 1 ms, instead of waiting for more. Repeat the flag for each `VHOST=/path` prefix. If the upstream fails after that, the response is cut off |
 
 | Security & limits |
 
@@ -92,7 +109,9 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --trusted-proxy-idle-max-conns   | 6000 | Above this many open connections, certified connections fall back to the normal idle floor (bounds idle state during a connection surge) |
 
-| --tls-session-tickets   | 2 | TLS 1.3 session tickets issued per full handshake (rustls default 2). 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs: Cloudflare's origin pull never resumes (`httpjet_tls_handshakes_resumed_total` stays 0), so the tickets only cost two records per handshake plus a cached copy of its client-cert chain |
+| --tls-session-tickets   | 1 | TLS 1.3 session tickets issued per full handshake. The default is 1 on listeners without client verification; listeners that verify client certificates always issue none. 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs |
+
+| --tls-kx-classical | off | Use classical key exchange only (X25519, P-256, P-384) and leave out the hybrid post-quantum ML-KEM groups. Handshakes cost less CPU where post-quantum key exchange is not required |
 
 | --auth-user-file-roots   | (empty) | Extra directories (comma-separated) where a `.htaccess` AuthUserFile may live, besides the vhost docroot |
 
@@ -104,11 +123,17 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --php-socket   | /tmp/php8-httpjet.sock | Socket path for httpjet's OWN lsphp pool — deliberately separate from the production php8.sock so the two never contend |
 
+| --php-bin   | — | Override the lsphp binary path from the configuration, for isolated tests or a staged PHP build, without editing the LiteSpeed XML |
+
 | --lsphp-external   | — | EXTERNAL lsphp: connect to an lsphp master already listening on this socket (run by a separate `httpjet lsphp` process) instead of spawning one. Lets the web tier restart for a zero-downtime binary deploy without cold- starting PHP. Overrides --php-socket. Mutually exclusive with spawning |
 
 | --lsphp-generation-file   | — | Shared lsphp generation epoch used to invalidate pooled external connections after a supervisor reload or restart. When supplied with --lsphp-external, startup fails if the 16-byte mapping cannot be opened |
 
 | --php-max-process-time-ms   | — | Sets the PHP processing deadline. External pools return 504 only; workers stay wedged. |
+
+| --ack-first-paths   | (empty) | Comma-separated beacon PHP POST matchers (`PATH?PARAM` or segment-boundary `PATH`) answered `204` once written to PHP; response body/cookies/headers are discarded while script purges still execute |
+
+| --ack-first-max-inflight   | 32 | Maximum concurrent `--ack-first-paths` requests in flight; requests above the cap are served normally |
 
 | Page cache — you enable the tier, then size storage, then tune admission and vary rules. Most sites need only `--page-cache` plus memory sizing. |
 
@@ -170,6 +195,10 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --page-cache-stale-if-error-default-secs   | 0 | Stale-if-error window (seconds) applied when the app declares none: how long past freshness a public entry stays servable as a backend-5xx fallback (a brief lsphp/DB outage serves slightly-stale pages instead of error pages). 0 = off (the prior behavior: only an app-declared stale-if-error window arms the fallback) |
 
+| --page-cache-isolate-vhost-purges | off | Scope response `X-LiteSpeed-Purge` tags and `*` purges to the sending vhost (multi-tenant isolation; disables loopback `/__hj_cache_purge`) |
+
+| --esi-vhosts   | — | Comma-separated virtual host names allowed to assemble application LiteSpeed ESI templates |
+
 | XenForo capsules |
 
 | --xf-capsule | off | Enable XenForo public-shell capsules. Requires --page-cache; otherwise inert |
@@ -204,6 +233,8 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --buffered-work-min-bytes   | 0 | Encode a buffered response body of at least this many bytes in 64 KiB slices, yielding to other requests between slices so large encodings do not stall sibling connections on the worker. 0 disables slicing. |
 
+| --bridge-workers   | — | Tokio runtime threads for bridged requests (pipeline, LSAPI, proxy). Defaults to `--workers`; fewer threads reduce idle futex wake-ups on PHP-bound hosts |
+
 | Memory |
 
 | --mimalloc-trim-secs   | 120 | Interval (seconds) for the background mimalloc OS-trim that calls mi_collect(force) to hand retained/cold arena pages back to the OS (counters the swap retention seen in prod after a burst). 0 = disable |
@@ -227,6 +258,8 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 | --profile-token   | (empty) | Bearer secret required for profiling and sensitive metrics diagnostics. Empty disables those routes; ordinary metrics scraping stays available. Visible in /proc/*/cmdline; prefer `--profile-token-file` |
 
 | --profile-token-file   | — | File holding the --profile-token secret (single-link regular file owned by root or the serving user, no group/other permissions). Conflicts with `--profile-token`. |
+
+| --access-log-format   | — | Access log line format: `clf` (Apache/LiteSpeed Combined) or `json` (structured JSON Lines) |
 
 | Admin API |
 
@@ -253,6 +286,14 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 | --waf-concurrency   | 128 | Caps concurrent sidecar inspections. |
 
 | --waf-fail-open | off | Continue when the configured WAF sidecar is unavailable or malformed. Default is fail-closed (503); this weaker policy requires explicit opt-in |
+
+| --waf-modsecurity-library   | — | Absolute path to the native ModSecurity v3 shared library (`libmodsecurity.so`, GNU/libc builds) |
+
+| --waf-modsecurity-rules   | — | Absolute path to a ModSecurity v3 rule file (may include OWASP CRS) |
+
+| --waf-modsecurity-response | off | Run ModSecurity v3 response phases (requires bounded identity responses) |
+
+| --waf-response-body-max   | — | Maximum ModSecurity v3 response body inspected in bytes (default 65536, maximum 1048576) |
 
 | ACME (--features acme) |
 

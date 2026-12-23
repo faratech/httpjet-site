@@ -39,6 +39,19 @@ Put site files in `/var/www/httpjet`. Find configuration under `/etc/httpjet/con
         i   GitHub attribution
 Release files have GitHub Actions publication attestations. Verify the installer with `gh attestation verify ./install.sh --repo faratech/httpjet --signer-workflow faratech/httpjet/.github/workflows/installer-publish-now.yml`. The release's full distribution matrix was not completed.
 
+## Zero-XML quickstart with httpjet.toml
+
+Starting in v0.3.x, new deployments do not need a LiteSpeed XML tree. Scaffold a declarative `httpjet.toml`, validate it, and serve immediately:
+
+           **init** · native TOML config
+```
+httpjet init -o httpjet.toml
+httpjet --config httpjet.toml check --strict
+httpjet --config httpjet.toml serve --no-php
+```
+
+`httpjet.toml` compiles into the exact same `ServerConfig` IR as LiteSpeed XML and supports Day-1 middleware (`jwt_auth`, `forward_auth`, `basic_auth`, `cors`, per-route `rate_limit`, `spa_fallback`, `autoindex`, `health_path`, and `access_log_format = "json"`). See Native `httpjet.toml` configuration .
+
 ## Docker and Docker Desktop with WSL 2
 
 Run the published Linux image on Docker Engine. You can also use Docker Desktop with the WSL 2 backend. Docker's default seccomp profile blocks io_uring. Download the Compose file and supplied profile first:

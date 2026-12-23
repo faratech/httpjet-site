@@ -7,6 +7,23 @@ The [Rust server](https://github.com/faratech/httpjet) has a separate repository
 
 ## Latest benchmark results
 
+[HTTPJet 0.3.7-5](https://httpjet.net/performance/v0.3.7/) (`bb621ef3`) compares
+December 23, 2026 against v0.3.6 (`d328e0a0`) on a dedicated `c4-highmem-8` Spot VM
+across 17 workloads with ten interleaved pairs of runs (53.2M requests, zero errors),
+plus four same-build control pairs (21.28M requests). Throughput was level with 0.3.6.
+p99 fell 14.89% on empty H2, 9.32% on rewrite H2 and 4.44% on static 1 KiB H2, and H3
+used 2.32% to 3.83% less server CPU on three workloads. CPU per request rose 1.04% to
+2.74% on six H1 and H2 workloads and 2.33% on PHP H3.
+
+[HTTPJet 0.3.6](https://httpjet.net/performance/v0.3.6/) (`d328e0a0`) compares
+December 19, 2026 against v0.3.5 (`f4f9ab8c`) on a dedicated `c4-highmem-8` Spot VM
+across 17 workloads with ten interleaved pairs of runs (53.2M requests, zero errors),
+plus four same-build control pairs (21.28M requests). All four core HTTP/3 serving
+workloads won 10/10 pairs with +5.57% to +11.97% higher throughput and −13.70% to
+−15.25% lower server CPU/request (static 1 KiB H3 +11.97% to 468.9k req/s, rewrite
+H3 +7.09%, cached H3 +7.03%, cookied cache H3 +5.57%), 64 KiB H3 rose +4.80%
+(−14.30% p99), and cookied cache H2 p99 fell −12.04%.
+
 [HTTPJet v0.3.5](https://httpjet.net/performance/v0.3.5/) compares the
 December 13, 2026 release with v0.3.4. The dedicated x86-64 lab measured
 17 workloads with ten interleaved pairs of runs, plus four pairs of

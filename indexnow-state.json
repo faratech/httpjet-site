@@ -1,13 +1,38 @@
 {
  "https://httpjet.net/": {
-  "hash": "1bb9ee1bae5a5bb33e67f9a3a8cc52f3173187d04e4339b28d3db69613db7387",
-  "lastmod": "2026-12-04",
-  "submitted": "1bb9ee1bae5a5bb33e67f9a3a8cc52f3173187d04e4339b28d3db69613db7387"
+  "hash": "3ccceb522dff9ce3373bf9d2e2b2d75e820aed837e473177f4cf08b1a8f04ff2",
+  "lastmod": "2026-12-09",
+  "submitted": "3ccceb522dff9ce3373bf9d2e2b2d75e820aed837e473177f4cf08b1a8f04ff2"
  },
  "https://httpjet.net/benchmarks/": {
-  "hash": "e6891a3906302df02c00b7bd192f8d83f6ee122c77e9801fac767ba8d0e9ec56",
-  "lastmod": "2026-12-04",
-  "submitted": "e6891a3906302df02c00b7bd192f8d83f6ee122c77e9801fac767ba8d0e9ec56"
+  "hash": "c41f69433f850f5990a3a5232d7e3a03f7e30602e7bb783c893a7c327586320f",
+  "lastmod": "2026-12-09",
+  "submitted": "c41f69433f850f5990a3a5232d7e3a03f7e30602e7bb783c893a7c327586320f"
+ },
+ "https://httpjet.net/benchmarks/original/": {
+  "hash": "ea3fa2c4fad9f3ac52344ef0e27b514b1985ffc53b242a4291bc97addd012c5e",
+  "lastmod": "2026-12-23",
+  "submitted": "ea3fa2c4fad9f3ac52344ef0e27b514b1985ffc53b242a4291bc97addd012c5e"
+ },
+ "https://httpjet.net/benchmarks/original/2/": {
+  "hash": "eeb35a654ee2a1f20477cafe49c34b79e324d485253e7f0eb7b1a6cda5318ed2",
+  "lastmod": "2026-12-23",
+  "submitted": "eeb35a654ee2a1f20477cafe49c34b79e324d485253e7f0eb7b1a6cda5318ed2"
+ },
+ "https://httpjet.net/benchmarks/raw/": {
+  "hash": "731e2913be477bc1d837095d80509a529a9fa810ff8c7ea9fdf984282a96f9be",
+  "lastmod": "2026-12-23",
+  "submitted": "731e2913be477bc1d837095d80509a529a9fa810ff8c7ea9fdf984282a96f9be"
+ },
+ "https://httpjet.net/changelog/": {
+  "hash": "e6f758259e3b6bf8ca6714045cdaf8cc0ff8dfa121ee651876123bb75f881148",
+  "lastmod": "2026-12-23",
+  "submitted": "e6f758259e3b6bf8ca6714045cdaf8cc0ff8dfa121ee651876123bb75f881148"
+ },
+ "https://httpjet.net/compare/": {
+  "hash": "ae4bfd0c533b81ed9eb113c5b07427f686854ec311cf1d05c613954fdb2b6840",
+  "lastmod": "2026-12-23",
+  "submitted": "ae4bfd0c533b81ed9eb113c5b07427f686854ec311cf1d05c613954fdb2b6840"
  },
  "https://httpjet.net/docs/": {
   "hash": "83bb0d052c8968e1eac41052bacda56a76f03871061f6863c681155d2a85ca63",
@@ -19,99 +44,514 @@
   "lastmod": "2026-11-23",
   "submitted": "19186a3005477e1187fe42ecdb2489c292be142d71cbbe2c3de2e341ab6f65d7"
  },
+ "https://httpjet.net/docs/admin-api-internals": {
+  "hash": "2945ab0cdaf5f9119baa7cb243dc48aca11e9c0a2c3f0e8470aabd5c261a65bc",
+  "lastmod": "2026-12-23",
+  "submitted": "2945ab0cdaf5f9119baa7cb243dc48aca11e9c0a2c3f0e8470aabd5c261a65bc"
+ },
+ "https://httpjet.net/docs/admin-api-write": {
+  "hash": "4af9bf2ca84ee6de07bf8fbeeec8b3fd7fde977cc806c77858956ce412503c04",
+  "lastmod": "2026-12-23",
+  "submitted": "4af9bf2ca84ee6de07bf8fbeeec8b3fd7fde977cc806c77858956ce412503c04"
+ },
  "https://httpjet.net/docs/architecture": {
   "hash": "9bce146e6cc77cfa0a3c43d162046a30ec48e1fbc651c6a5c55dfcee666f71c2",
   "lastmod": "2026-11-27",
   "submitted": "9bce146e6cc77cfa0a3c43d162046a30ec48e1fbc651c6a5c55dfcee666f71c2"
+ },
+ "https://httpjet.net/docs/architecture-generations": {
+  "hash": "60218a092369a49b2a063d85f66a99a25ac45d1bb7f78e42beb033871d8a2133",
+  "lastmod": "2026-12-23",
+  "submitted": "60218a092369a49b2a063d85f66a99a25ac45d1bb7f78e42beb033871d8a2133"
+ },
+ "https://httpjet.net/docs/architecture-internals": {
+  "hash": "db885131171dcd987b9261dff661b586354e78eb31eec9f5f99533635b51a3ae",
+  "lastmod": "2026-12-23",
+  "submitted": "db885131171dcd987b9261dff661b586354e78eb31eec9f5f99533635b51a3ae"
+ },
+ "https://httpjet.net/docs/architecture-requests": {
+  "hash": "909fe4e35feb6a32c6370991a86ed11c51a0b19dffa27df466458c700b388320",
+  "lastmod": "2026-12-23",
+  "submitted": "909fe4e35feb6a32c6370991a86ed11c51a0b19dffa27df466458c700b388320"
+ },
+ "https://httpjet.net/docs/build-from-source": {
+  "hash": "f315ce1375927583a3c2c37cdb863c0ab27910a721fc0b79df16c5162774eb38",
+  "lastmod": "2026-12-23",
+  "submitted": "f315ce1375927583a3c2c37cdb863c0ab27910a721fc0b79df16c5162774eb38"
+ },
+ "https://httpjet.net/docs/build-php": {
+  "hash": "e76ed4e2a3598ae58a7b55c05999fce1075b72daee59f761b35aa537945bfb87",
+  "lastmod": "2026-12-23",
+  "submitted": "e76ed4e2a3598ae58a7b55c05999fce1075b72daee59f761b35aa537945bfb87"
  },
  "https://httpjet.net/docs/capabilities": {
   "hash": "c4c4b3b025b81accaedd8e023b936de667bba358f6fe1fc64321a0b027e53103",
   "lastmod": "2026-11-23",
   "submitted": "c4c4b3b025b81accaedd8e023b936de667bba358f6fe1fc64321a0b027e53103"
  },
+ "https://httpjet.net/docs/capabilities-bounds": {
+  "hash": "5ef5b163a436fe3806e0f465b09d209d45e285e6b9be78b3749dc709c012536b",
+  "lastmod": "2026-12-23",
+  "submitted": "5ef5b163a436fe3806e0f465b09d209d45e285e6b9be78b3749dc709c012536b"
+ },
+ "https://httpjet.net/docs/capabilities-unsupported": {
+  "hash": "505700eff9aa9791772226eb5bbed912e2f1bcc30248f9634f120930319d8be6",
+  "lastmod": "2026-12-23",
+  "submitted": "505700eff9aa9791772226eb5bbed912e2f1bcc30248f9634f120930319d8be6"
+ },
  "https://httpjet.net/docs/certificates": {
-  "hash": "331e0248d74adf52d9afef75ddb5519e4525ddccee11ece7cfed448d06c27e3e",
-  "lastmod": "2026-11-23",
-  "submitted": "331e0248d74adf52d9afef75ddb5519e4525ddccee11ece7cfed448d06c27e3e"
+  "hash": "67a3d733d669fb26ea1f363c23dd0d0a94e0861689c4b4466a7b90e8d8b4412a",
+  "lastmod": "2026-12-23",
+  "submitted": "67a3d733d669fb26ea1f363c23dd0d0a94e0861689c4b4466a7b90e8d8b4412a"
+ },
+ "https://httpjet.net/docs/certificates-acme": {
+  "hash": "453d8f1fb6b09856ac091b1f73fb501d13df065c7f881ef187a49cf6e59ba73c",
+  "lastmod": "2026-12-23",
+  "submitted": "453d8f1fb6b09856ac091b1f73fb501d13df065c7f881ef187a49cf6e59ba73c"
+ },
+ "https://httpjet.net/docs/certificates-ocsp": {
+  "hash": "6faaf9845669bce106c56ee8e6634dc447488e749f1e658d941c8e152ad4ff50",
+  "lastmod": "2026-12-23",
+  "submitted": "6faaf9845669bce106c56ee8e6634dc447488e749f1e658d941c8e152ad4ff50"
  },
  "https://httpjet.net/docs/cli": {
-  "hash": "44fac277a270e1cb62b969b55b09dc4d1626ba93bcdf770eee019c1c5cab54df",
-  "lastmod": "2026-11-27",
-  "submitted": "44fac277a270e1cb62b969b55b09dc4d1626ba93bcdf770eee019c1c5cab54df"
+  "hash": "d7b9d8731bd2eb567596569a2f10e1ab3aa020b201d6810de2259bca9cff66ef",
+  "lastmod": "2026-12-23",
+  "submitted": "d7b9d8731bd2eb567596569a2f10e1ab3aa020b201d6810de2259bca9cff66ef"
+ },
+ "https://httpjet.net/docs/cli-env": {
+  "hash": "6b39b0ed5a1aca77bef01918891bf35d0e77b6b0327dfb6f274f34afddbdf48e",
+  "lastmod": "2026-12-23",
+  "submitted": "6b39b0ed5a1aca77bef01918891bf35d0e77b6b0327dfb6f274f34afddbdf48e"
+ },
+ "https://httpjet.net/docs/cli-serve": {
+  "hash": "7d841411414917be4d5ea79a83f9b8490edf9b21ec1477077ce5d0a559863253",
+  "lastmod": "2026-12-23",
+  "submitted": "7d841411414917be4d5ea79a83f9b8490edf9b21ec1477077ce5d0a559863253"
  },
  "https://httpjet.net/docs/compression": {
   "hash": "ff4b3660330468865c3f86b4f532761414861ad7b950b679d1cc21586f5294e3",
   "lastmod": "2026-11-23",
   "submitted": "ff4b3660330468865c3f86b4f532761414861ad7b950b679d1cc21586f5294e3"
  },
+ "https://httpjet.net/docs/compression-request": {
+  "hash": "fb14da1e0ca3017ae53bde897739aa215ff44ab285dcf913e5a6c248174b9b7c",
+  "lastmod": "2026-12-23",
+  "submitted": "fb14da1e0ca3017ae53bde897739aa215ff44ab285dcf913e5a6c248174b9b7c"
+ },
  "https://httpjet.net/docs/configuration": {
-  "hash": "6489d2a64283d2af72aa5a7ab8b8ccc383fe9caeda079f38f0b5ac3e102885f7",
-  "lastmod": "2026-11-23",
-  "submitted": "6489d2a64283d2af72aa5a7ab8b8ccc383fe9caeda079f38f0b5ac3e102885f7"
+  "hash": "f203b5b97669615e12cc356a2c77a737a95df66d5693073d2691d013081d3a7b",
+  "lastmod": "2026-12-08",
+  "submitted": "f203b5b97669615e12cc356a2c77a737a95df66d5693073d2691d013081d3a7b"
+ },
+ "https://httpjet.net/docs/configuration-reference": {
+  "hash": "2cc47d6cac62207e8da49dae0dafa6e4f7103ec375b0a86db04ec2ff220ef2f8",
+  "lastmod": "2026-12-23",
+  "submitted": "2cc47d6cac62207e8da49dae0dafa6e4f7103ec375b0a86db04ec2ff220ef2f8"
+ },
+ "https://httpjet.net/docs/configuration-toml": {
+  "hash": "516b93a6fd71dc3c046e2624b243d96b0b2fb618299905139e696403ed38e659",
+  "lastmod": "2026-12-23",
+  "submitted": "516b93a6fd71dc3c046e2624b243d96b0b2fb618299905139e696403ed38e659"
+ },
+ "https://httpjet.net/docs/configuration-vhosts": {
+  "hash": "03b980e5cd93b1b213d4d72896c41d8da54207b04d0beca2f1d1402364173a35",
+  "lastmod": "2026-12-23",
+  "submitted": "03b980e5cd93b1b213d4d72896c41d8da54207b04d0beca2f1d1402364173a35"
  },
  "https://httpjet.net/docs/conformance": {
   "hash": "021c44e5a2a88cf220a4f091e2037c3f6424a110add7c9865f241e6514c6bacb",
   "lastmod": "2026-11-27",
   "submitted": "021c44e5a2a88cf220a4f091e2037c3f6424a110add7c9865f241e6514c6bacb"
  },
+ "https://httpjet.net/docs/conformance-testing": {
+  "hash": "b9914d4327ca1a6f5b0a7292ca6f5ce4c4d0d1677efe11a11b0d923ca6e5adfc",
+  "lastmod": "2026-12-23",
+  "submitted": "b9914d4327ca1a6f5b0a7292ca6f5ce4c4d0d1677efe11a11b0d923ca6e5adfc"
+ },
+ "https://httpjet.net/docs/docs-status": {
+  "hash": "a36868dda274424e2443549d0e9736cce93aca6afaeae1e92ec8aeacd2a2bf00",
+  "lastmod": "2026-12-23",
+  "submitted": "a36868dda274424e2443549d0e9736cce93aca6afaeae1e92ec8aeacd2a2bf00"
+ },
  "https://httpjet.net/docs/extensions": {
   "hash": "7b04f43969aae78375fc774bf855988c738401eee0a0577c1fc4b87f3ce3016b",
   "lastmod": "2026-11-23",
   "submitted": "7b04f43969aae78375fc774bf855988c738401eee0a0577c1fc4b87f3ce3016b"
+ },
+ "https://httpjet.net/docs/extensions-waf": {
+  "hash": "69f16a576e4221bbf7ef74ee436fc14a2855f1cc20f2d1105f95f4402ab2af68",
+  "lastmod": "2026-12-23",
+  "submitted": "69f16a576e4221bbf7ef74ee436fc14a2855f1cc20f2d1105f95f4402ab2af68"
  },
  "https://httpjet.net/docs/gateways": {
   "hash": "a8f4f8a12187f86a41a4332f09bda35151f13127558861be78ff7862556f2fce",
   "lastmod": "2026-11-23",
   "submitted": "a8f4f8a12187f86a41a4332f09bda35151f13127558861be78ff7862556f2fce"
  },
+ "https://httpjet.net/docs/gateways-fastcgi": {
+  "hash": "15e6a0ef87e3c9565914a6f72299d5e0f801085744166d746cb672bb0466df8d",
+  "lastmod": "2026-12-23",
+  "submitted": "15e6a0ef87e3c9565914a6f72299d5e0f801085744166d746cb672bb0466df8d"
+ },
+ "https://httpjet.net/docs/gateways-reference": {
+  "hash": "e7340df9ff248a3320f4a38049f34aadd146d0bf03d01f210be751ed3e92e7bb",
+  "lastmod": "2026-12-23",
+  "submitted": "e7340df9ff248a3320f4a38049f34aadd146d0bf03d01f210be751ed3e92e7bb"
+ },
+ "https://httpjet.net/docs/gateways-streaming": {
+  "hash": "7254e6e541ec963ac383ad1640392e68f7c988437fb792305ed92c13ab001999",
+  "lastmod": "2026-12-23",
+  "submitted": "7254e6e541ec963ac383ad1640392e68f7c988437fb792305ed92c13ab001999"
+ },
  "https://httpjet.net/docs/lsapi": {
   "hash": "a128ea59a5b9d83a6d84cdd1e1138550e906893a4576efeaa4e886883bd6f5a6",
   "lastmod": "2026-11-23",
   "submitted": "a128ea59a5b9d83a6d84cdd1e1138550e906893a4576efeaa4e886883bd6f5a6"
+ },
+ "https://httpjet.net/docs/lsapi-deploys": {
+  "hash": "884d1c2e9fb2d97a54cea649bf1de62d07241197d14b3eb284d66a34c1c69fd0",
+  "lastmod": "2026-12-23",
+  "submitted": "884d1c2e9fb2d97a54cea649bf1de62d07241197d14b3eb284d66a34c1c69fd0"
+ },
+ "https://httpjet.net/docs/lsapi-internals": {
+  "hash": "427da2011b5aadb3122d8e3e98b39e96819e8a120049022b336c78f600b0f7a8",
+  "lastmod": "2026-12-23",
+  "submitted": "427da2011b5aadb3122d8e3e98b39e96819e8a120049022b336c78f600b0f7a8"
  },
  "https://httpjet.net/docs/migration": {
   "hash": "990df13fa1a028ef7e3a8a07b4e2fb32ca9bf61c7a09144d64e61fd31a797e0c",
   "lastmod": "2026-11-23",
   "submitted": "990df13fa1a028ef7e3a8a07b4e2fb32ca9bf61c7a09144d64e61fd31a797e0c"
  },
+ "https://httpjet.net/docs/migration-cutover": {
+  "hash": "53e8f02616794b42ebd2fa05496a99bd944a82ac999d9d4b0f4b41ac5ff2ab35",
+  "lastmod": "2026-12-23",
+  "submitted": "53e8f02616794b42ebd2fa05496a99bd944a82ac999d9d4b0f4b41ac5ff2ab35"
+ },
  "https://httpjet.net/docs/observability": {
   "hash": "f7d6cc5dae1748652b5bdc08793823833e8c34f79c48b5f83f4bcac76d04bbce",
   "lastmod": "2026-11-23",
   "submitted": "f7d6cc5dae1748652b5bdc08793823833e8c34f79c48b5f83f4bcac76d04bbce"
+ },
+ "https://httpjet.net/docs/observability-metrics": {
+  "hash": "67f08afb47d9cfbb4528583b21ad18f260b39e8700fee21adb97c166ff655a68",
+  "lastmod": "2026-12-23",
+  "submitted": "67f08afb47d9cfbb4528583b21ad18f260b39e8700fee21adb97c166ff655a68"
+ },
+ "https://httpjet.net/docs/observability-metrics-backends": {
+  "hash": "69c8f88a594904696c3c0a6e4848fcf540a416b26effa0a30420bd9b1babfc1c",
+  "lastmod": "2026-12-23",
+  "submitted": "69c8f88a594904696c3c0a6e4848fcf540a416b26effa0a30420bd9b1babfc1c"
+ },
+ "https://httpjet.net/docs/observability-otel": {
+  "hash": "9a854e0819aee63aa4ad16ecc49ff6b136ab9daa8a86cc25b29e1a2f8c8b67ed",
+  "lastmod": "2026-12-23",
+  "submitted": "9a854e0819aee63aa4ad16ecc49ff6b136ab9daa8a86cc25b29e1a2f8c8b67ed"
  },
  "https://httpjet.net/docs/operations": {
   "hash": "27ca03ae107ca520ad9341172a6ab31823b55fac64525158607100d8e7ead68c",
   "lastmod": "2026-11-27",
   "submitted": "27ca03ae107ca520ad9341172a6ab31823b55fac64525158607100d8e7ead68c"
  },
+ "https://httpjet.net/docs/operations-advanced": {
+  "hash": "a8b9070963b6a39b6bf931dd263ff04eca7c9964a713fe582a11561d46167e04",
+  "lastmod": "2026-12-23",
+  "submitted": "a8b9070963b6a39b6bf931dd263ff04eca7c9964a713fe582a11561d46167e04"
+ },
+ "https://httpjet.net/docs/operations-reload": {
+  "hash": "5de4ac757c13e92b105d67599f158884067e87e1d773196c56f43d1f4314847e",
+  "lastmod": "2026-12-23",
+  "submitted": "5de4ac757c13e92b105d67599f158884067e87e1d773196c56f43d1f4314847e"
+ },
  "https://httpjet.net/docs/page-cache": {
   "hash": "019295ae42d41cfa69063cfc6b77e56c0e3839c0554295b201c746f558927444",
   "lastmod": "2026-11-23",
   "submitted": "019295ae42d41cfa69063cfc6b77e56c0e3839c0554295b201c746f558927444"
  },
+ "https://httpjet.net/docs/page-cache-internals": {
+  "hash": "029ef67aaed4eeda0ad4fb662ee6f41534bd80be8a7e1206ccfda8e0755526a7",
+  "lastmod": "2026-12-23",
+  "submitted": "029ef67aaed4eeda0ad4fb662ee6f41534bd80be8a7e1206ccfda8e0755526a7"
+ },
+ "https://httpjet.net/docs/page-cache-keys": {
+  "hash": "0351460c9b6d67797c3c0558ff0d41c92b8763330bd67086841bca4dbd2f607d",
+  "lastmod": "2026-12-23",
+  "submitted": "0351460c9b6d67797c3c0558ff0d41c92b8763330bd67086841bca4dbd2f607d"
+ },
+ "https://httpjet.net/docs/page-cache-lookup": {
+  "hash": "474fa149fa786cf6bfbe4b9e17ed5c328f781443f69f48e23b03b28fe18c087e",
+  "lastmod": "2026-12-23",
+  "submitted": "474fa149fa786cf6bfbe4b9e17ed5c328f781443f69f48e23b03b28fe18c087e"
+ },
+ "https://httpjet.net/docs/page-cache-microcache": {
+  "hash": "d749e510f17476f00087652f3ced43922c3209f1b4d5ac9541621e8cc64c35a5",
+  "lastmod": "2026-12-23",
+  "submitted": "d749e510f17476f00087652f3ced43922c3209f1b4d5ac9541621e8cc64c35a5"
+ },
+ "https://httpjet.net/docs/page-cache-operations": {
+  "hash": "eaaef8ddc0c0bebe98d62cee1369159f74a16de4be2e4ad76cadae0fd131e91a",
+  "lastmod": "2026-12-23",
+  "submitted": "eaaef8ddc0c0bebe98d62cee1369159f74a16de4be2e4ad76cadae0fd131e91a"
+ },
+ "https://httpjet.net/docs/page-cache-storage": {
+  "hash": "631d8a72a23e58a9ebf73ef764d0b9bf547ae3b15124db3f3ae5fc0ebce02824",
+  "lastmod": "2026-12-23",
+  "submitted": "631d8a72a23e58a9ebf73ef764d0b9bf547ae3b15124db3f3ae5fc0ebce02824"
+ },
+ "https://httpjet.net/docs/page-cache-store": {
+  "hash": "1b822ff9c561ba6883c9cb41984d71299397080ea1fcda71c748fa85f34c34ae",
+  "lastmod": "2026-12-23",
+  "submitted": "1b822ff9c561ba6883c9cb41984d71299397080ea1fcda71c748fa85f34c34ae"
+ },
  "https://httpjet.net/docs/performance": {
-  "hash": "a457eb62d769eda69700ed102155b7bd544fdce0716b13b6ffd94b420a4bff53",
-  "lastmod": "2026-12-04",
-  "submitted": "a457eb62d769eda69700ed102155b7bd544fdce0716b13b6ffd94b420a4bff53"
+  "hash": "dd23cb39028bad0432690bcb34b39d340dc9b11b069c2408e33b24f9e7262a68",
+  "lastmod": "2026-12-23",
+  "submitted": "dd23cb39028bad0432690bcb34b39d340dc9b11b069c2408e33b24f9e7262a68"
  },
  "https://httpjet.net/docs/protocols": {
-  "hash": "87ec543afce1b1ee2f874fb669328b5e4b41f6770806b04ea700a81950b1e709",
-  "lastmod": "2026-11-23",
-  "submitted": "87ec543afce1b1ee2f874fb669328b5e4b41f6770806b04ea700a81950b1e709"
+  "hash": "cd4d6a4029e41c0759ebd5166e2d1d3145e849ab05837246ddbcf9b5bb1ab290",
+  "lastmod": "2026-12-23",
+  "submitted": "cd4d6a4029e41c0759ebd5166e2d1d3145e849ab05837246ddbcf9b5bb1ab290"
+ },
+ "https://httpjet.net/docs/protocols-frontdoors": {
+  "hash": "c6b30516bc45b41fda3a84a591a263235324446a84bd3132dd950eb800fe7f06",
+  "lastmod": "2026-12-23",
+  "submitted": "c6b30516bc45b41fda3a84a591a263235324446a84bd3132dd950eb800fe7f06"
+ },
+ "https://httpjet.net/docs/protocols-http2": {
+  "hash": "bf8f2ec35358744c8dd4955530dda37a17e1a2ed7212c410b7e5dbb9a99ca59e",
+  "lastmod": "2026-12-23",
+  "submitted": "bf8f2ec35358744c8dd4955530dda37a17e1a2ed7212c410b7e5dbb9a99ca59e"
+ },
+ "https://httpjet.net/docs/protocols-internals": {
+  "hash": "1461e3d64ec2c2148d58070261a5b2b6e022383dded0685ff4eaef0fc5cf7255",
+  "lastmod": "2026-12-23",
+  "submitted": "1461e3d64ec2c2148d58070261a5b2b6e022383dded0685ff4eaef0fc5cf7255"
+ },
+ "https://httpjet.net/docs/protocols-optional": {
+  "hash": "5c597f7c419e53c3027ca49f7615bc4a0d49cae5e02fb6b9389c644599a42d87",
+  "lastmod": "2026-12-23",
+  "submitted": "5c597f7c419e53c3027ca49f7615bc4a0d49cae5e02fb6b9389c644599a42d87"
+ },
+ "https://httpjet.net/docs/protocols-sendfile": {
+  "hash": "c8fe16c07cd85b675533a760eba1cf3213c04f3a7c994721a82454e70f46a180",
+  "lastmod": "2026-12-23",
+  "submitted": "c8fe16c07cd85b675533a760eba1cf3213c04f3a7c994721a82454e70f46a180"
  },
  "https://httpjet.net/docs/quickstart": {
-  "hash": "93f3d6927cd1339992b230cc6d8ccb6c0a1c4922c1d2a7ef5f2f8ffcfd01236f",
-  "lastmod": "2026-11-23",
-  "submitted": "93f3d6927cd1339992b230cc6d8ccb6c0a1c4922c1d2a7ef5f2f8ffcfd01236f"
+  "hash": "e2c01f3d5f9e06d79eacfa792cb4de5ee6256114b9b2fa31c183a0b255484041",
+  "lastmod": "2026-12-08",
+  "submitted": "e2c01f3d5f9e06d79eacfa792cb4de5ee6256114b9b2fa31c183a0b255484041"
+ },
+ "https://httpjet.net/docs/quickstart-other": {
+  "hash": "143efe742ba2c9ba9a643f783ff4b102ae01727524190e06fc875b6858ab8fb2",
+  "lastmod": "2026-12-23",
+  "submitted": "143efe742ba2c9ba9a643f783ff4b102ae01727524190e06fc875b6858ab8fb2"
  },
  "https://httpjet.net/docs/rewrite": {
   "hash": "6b86971894c6f30ef649fa925ee2cf029c6231b364a8e89ddbe06b54923eaeca",
   "lastmod": "2026-11-23",
   "submitted": "6b86971894c6f30ef649fa925ee2cf029c6231b364a8e89ddbe06b54923eaeca"
  },
+ "https://httpjet.net/docs/rewrite-access": {
+  "hash": "aa7653d5eac4185c08813eace27d8e1496a3e31b2dc20871ce20eba03efe251b",
+  "lastmod": "2026-12-23",
+  "submitted": "aa7653d5eac4185c08813eace27d8e1496a3e31b2dc20871ce20eba03efe251b"
+ },
+ "https://httpjet.net/docs/rewrite-directives": {
+  "hash": "a25a23e9e8dbd2491d999cd22b68e31096b925a52653e5ffb031cebc44a67eee",
+  "lastmod": "2026-12-23",
+  "submitted": "a25a23e9e8dbd2491d999cd22b68e31096b925a52653e5ffb031cebc44a67eee"
+ },
+ "https://httpjet.net/docs/rewrite-internals": {
+  "hash": "5c249e64d6704de6e3bb00700800f45586e5b82b525e8163325d7d46b7be949f",
+  "lastmod": "2026-12-23",
+  "submitted": "5c249e64d6704de6e3bb00700800f45586e5b82b525e8163325d7d46b7be949f"
+ },
+ "https://httpjet.net/docs/rewrite-memo": {
+  "hash": "3c0051855d7f75fd3d002586dcd748c00f828fe4e6ca9ea6a1ad480cd1d12b16",
+  "lastmod": "2026-12-23",
+  "submitted": "3c0051855d7f75fd3d002586dcd748c00f828fe4e6ca9ea6a1ad480cd1d12b16"
+ },
  "https://httpjet.net/docs/security": {
-  "hash": "83e0e9930a9a51cb089a0ac0c8ca8ac5f4cba69fad1695d83e59121536f83e33",
-  "lastmod": "2026-11-27",
-  "submitted": "83e0e9930a9a51cb089a0ac0c8ca8ac5f4cba69fad1695d83e59121536f83e33"
+  "hash": "c044785d237aafba8effc2de41470e5e3d56e4f73ed6a867c3fe6a85fedb2b02",
+  "lastmod": "2026-12-08",
+  "submitted": "c044785d237aafba8effc2de41470e5e3d56e4f73ed6a867c3fe6a85fedb2b02"
+ },
+ "https://httpjet.net/docs/security-audits": {
+  "hash": "fc9d37f6dd586c2658df1d0d15f41269015084804808793cd1d817c0b2b255fb",
+  "lastmod": "2026-12-23",
+  "submitted": "fc9d37f6dd586c2658df1d0d15f41269015084804808793cd1d817c0b2b255fb"
+ },
+ "https://httpjet.net/docs/security-filtering": {
+  "hash": "1969653bcebdfa5d3bdcbea55bf17d96a1416d652258a17da7f4beeab212b702",
+  "lastmod": "2026-12-23",
+  "submitted": "1969653bcebdfa5d3bdcbea55bf17d96a1416d652258a17da7f4beeab212b702"
+ },
+ "https://httpjet.net/docs/security-reference": {
+  "hash": "4a055a02e687bbb49acad5195711f415493726373240814be6f2570f565ecbd0",
+  "lastmod": "2026-12-23",
+  "submitted": "4a055a02e687bbb49acad5195711f415493726373240814be6f2570f565ecbd0"
+ },
+ "https://httpjet.net/docs/security-throttle": {
+  "hash": "6c3357c965011237c6964bc7cc9a0ce7ac925fb8b959cbffe0d40339a8c7ecac",
+  "lastmod": "2026-12-23",
+  "submitted": "6c3357c965011237c6964bc7cc9a0ce7ac925fb8b959cbffe0d40339a8c7ecac"
+ },
+ "https://httpjet.net/download/": {
+  "hash": "c1c48424f337f4d1f39fe7e9013b6114ab3f977828a060ecbcd794631f19a72e",
+  "lastmod": "2026-12-23",
+  "submitted": "c1c48424f337f4d1f39fe7e9013b6114ab3f977828a060ecbcd794631f19a72e"
+ },
+ "https://httpjet.net/faq/": {
+  "hash": "3d0fa2a7bbb306a5ef5ae3c1360af870a8e2c02f0d1cc6441a6ff54e8df5c62e",
+  "lastmod": "2026-12-23",
+  "submitted": "3d0fa2a7bbb306a5ef5ae3c1360af870a8e2c02f0d1cc6441a6ff54e8df5c62e"
+ },
+ "https://httpjet.net/migrate/": {
+  "hash": "28c955bfc369fc249d73b031f3b6d69f15a5932a288ca9d36883fa044ec385f8",
+  "lastmod": "2026-12-23",
+  "submitted": "28c955bfc369fc249d73b031f3b6d69f15a5932a288ca9d36883fa044ec385f8"
+ },
+ "https://httpjet.net/performance/": {
+  "hash": "1dcdf8ae7fcc00164b92b59c4cd634eafd0bc368af85ef4d870d0feab68357c2",
+  "lastmod": "2026-12-23",
+  "submitted": "1dcdf8ae7fcc00164b92b59c4cd634eafd0bc368af85ef4d870d0feab68357c2"
+ },
+ "https://httpjet.net/performance/comparisons/": {
+  "hash": "88f3d443e358e0d25ea2e00b071aaa1052f5a081d5161e3d5f97eee4dcb33273",
+  "lastmod": "2026-12-23",
+  "submitted": "88f3d443e358e0d25ea2e00b071aaa1052f5a081d5161e3d5f97eee4dcb33273"
+ },
+ "https://httpjet.net/performance/explorer/": {
+  "hash": "e3b0b36b1782ac82213c6c76ce6b997be594a14893087cf08b9e5fd9d7588f2f",
+  "lastmod": "2026-12-23",
+  "submitted": "e3b0b36b1782ac82213c6c76ce6b997be594a14893087cf08b9e5fd9d7588f2f"
+ },
+ "https://httpjet.net/performance/ledger/": {
+  "hash": "9c7aef8229cb2a1947c80a88df6cbc1b46a275227547610beff026e492dc4814",
+  "lastmod": "2026-12-23",
+  "submitted": "9c7aef8229cb2a1947c80a88df6cbc1b46a275227547610beff026e492dc4814"
+ },
+ "https://httpjet.net/performance/method/": {
+  "hash": "901164ff26f0e53d5003b071cc25b28a4c788c4a36fe8d7862bfa2e81d19be3c",
+  "lastmod": "2026-12-23",
+  "submitted": "901164ff26f0e53d5003b071cc25b28a4c788c4a36fe8d7862bfa2e81d19be3c"
+ },
+ "https://httpjet.net/performance/releases/": {
+  "hash": "5fcdcb8f5f41991d5ecebcc297188f5e9c15e331222c7b196cc93c291af2b432",
+  "lastmod": "2026-12-23",
+  "submitted": "5fcdcb8f5f41991d5ecebcc297188f5e9c15e331222c7b196cc93c291af2b432"
+ },
+ "https://httpjet.net/performance/v0.1.10/": {
+  "hash": "a7969d9802f5ed6405577818404d87cccc5ea6868fae15de0b668c2485e5fc72",
+  "lastmod": "2026-12-23",
+  "submitted": "a7969d9802f5ed6405577818404d87cccc5ea6868fae15de0b668c2485e5fc72"
+ },
+ "https://httpjet.net/performance/v0.1.11/": {
+  "hash": "ce496c61efc619f352fd3ba88b4c5f9809eb5c94c2da46e2db2eb2aea060bdd9",
+  "lastmod": "2026-12-23",
+  "submitted": "ce496c61efc619f352fd3ba88b4c5f9809eb5c94c2da46e2db2eb2aea060bdd9"
+ },
+ "https://httpjet.net/performance/v0.1.12/": {
+  "hash": "ef578502ca921faf49d4073191020555679d94fdd1f4f12c0b95e04b6adb15a0",
+  "lastmod": "2026-12-23",
+  "submitted": "ef578502ca921faf49d4073191020555679d94fdd1f4f12c0b95e04b6adb15a0"
+ },
+ "https://httpjet.net/performance/v0.2.0/": {
+  "hash": "48009a6edc1f0f2780d299eccfdebf10370eed66ee3d5b9e7d18e3b841bd9e5d",
+  "lastmod": "2026-12-23",
+  "submitted": "48009a6edc1f0f2780d299eccfdebf10370eed66ee3d5b9e7d18e3b841bd9e5d"
+ },
+ "https://httpjet.net/performance/v0.2.2/": {
+  "hash": "37e81b2f3331f75514b4e38d5ff3676a7f6a8c76f5075e663209aa8a6231fa98",
+  "lastmod": "2026-12-23",
+  "submitted": "37e81b2f3331f75514b4e38d5ff3676a7f6a8c76f5075e663209aa8a6231fa98"
+ },
+ "https://httpjet.net/performance/v0.2.3/": {
+  "hash": "44a697ed2d35bdbfd8bb8178f5095c9825fdb559e82ac2b16b3cc8f9d9a7dd21",
+  "lastmod": "2026-12-23",
+  "submitted": "44a697ed2d35bdbfd8bb8178f5095c9825fdb559e82ac2b16b3cc8f9d9a7dd21"
+ },
+ "https://httpjet.net/performance/v0.2.4/": {
+  "hash": "92fd3e6929d865336b2af1ed22405425c79a4b974dfe27caf16851f93148441b",
+  "lastmod": "2026-12-23",
+  "submitted": "92fd3e6929d865336b2af1ed22405425c79a4b974dfe27caf16851f93148441b"
+ },
+ "https://httpjet.net/performance/v0.2.5/": {
+  "hash": "63d3550794f704da03014e19e44ef604cbc96d47ff4a69b179683afc0dd15863",
+  "lastmod": "2026-12-23",
+  "submitted": "63d3550794f704da03014e19e44ef604cbc96d47ff4a69b179683afc0dd15863"
+ },
+ "https://httpjet.net/performance/v0.2.6/": {
+  "hash": "c3dbabc1c59f492733aa5c4337cd830fc9c181a443a75ff5251d9247a29b4d7f",
+  "lastmod": "2026-12-23",
+  "submitted": "c3dbabc1c59f492733aa5c4337cd830fc9c181a443a75ff5251d9247a29b4d7f"
+ },
+ "https://httpjet.net/performance/v0.2.7/": {
+  "hash": "a3ce8d3a595ec50a61b106ece3b2eccb4f7c8a4d36d3030424570d782db258e5",
+  "lastmod": "2026-12-23",
+  "submitted": "a3ce8d3a595ec50a61b106ece3b2eccb4f7c8a4d36d3030424570d782db258e5"
+ },
+ "https://httpjet.net/performance/v0.2.8/": {
+  "hash": "5ad5b7d1467a390ff75a346ec8bfe09d549127712b56b448727ae1b993419d3d",
+  "lastmod": "2026-12-23",
+  "submitted": "5ad5b7d1467a390ff75a346ec8bfe09d549127712b56b448727ae1b993419d3d"
+ },
+ "https://httpjet.net/performance/v0.2.9/": {
+  "hash": "d5918b23edd32c93c9888c5fa1ac96008acd4c0f04e95a8a99bfb4f8456693df",
+  "lastmod": "2026-12-23",
+  "submitted": "d5918b23edd32c93c9888c5fa1ac96008acd4c0f04e95a8a99bfb4f8456693df"
+ },
+ "https://httpjet.net/performance/v0.3.0/": {
+  "hash": "22731de9684689f8677f7909856face63e85e25f95f944ee5b3462bb0651258a",
+  "lastmod": "2026-12-23",
+  "submitted": "22731de9684689f8677f7909856face63e85e25f95f944ee5b3462bb0651258a"
+ },
+ "https://httpjet.net/performance/v0.3.1/": {
+  "hash": "283542aebf62d71e8bd04d5112bc5e0668dd9e093959c354e088726808417a3b",
+  "lastmod": "2026-12-23",
+  "submitted": "283542aebf62d71e8bd04d5112bc5e0668dd9e093959c354e088726808417a3b"
+ },
+ "https://httpjet.net/performance/v0.3.2/": {
+  "hash": "894f06f5b06703cae9d48e7625f5bfd0d0c4cf0078f55289d09701247b5953b9",
+  "lastmod": "2026-12-23",
+  "submitted": "894f06f5b06703cae9d48e7625f5bfd0d0c4cf0078f55289d09701247b5953b9"
+ },
+ "https://httpjet.net/performance/v0.3.3/": {
+  "hash": "c880d73b6d85d9d3b545cb5fe6c9c38e5353e5e03a6b9ec04d763742ce238dcb",
+  "lastmod": "2026-12-23",
+  "submitted": "c880d73b6d85d9d3b545cb5fe6c9c38e5353e5e03a6b9ec04d763742ce238dcb"
+ },
+ "https://httpjet.net/performance/v0.3.4/": {
+  "hash": "72f904070b31f453779e9252a58d4897a2ac3d48a951fc720495b48add6c9a0b",
+  "lastmod": "2026-12-23",
+  "submitted": "72f904070b31f453779e9252a58d4897a2ac3d48a951fc720495b48add6c9a0b"
+ },
+ "https://httpjet.net/performance/v0.3.5/": {
+  "hash": "1559b07ab6ff98b7e70c0ce7d42952d4748349a2fe91f7e7742551ef9bcec232",
+  "lastmod": "2026-12-23",
+  "submitted": "1559b07ab6ff98b7e70c0ce7d42952d4748349a2fe91f7e7742551ef9bcec232"
+ },
+ "https://httpjet.net/performance/v0.3.6/": {
+  "hash": "e6eae02629ca6a555da04a020cc5e604386c53339b661085d9f568d01399dbc4",
+  "lastmod": "2026-12-23",
+  "submitted": "e6eae02629ca6a555da04a020cc5e604386c53339b661085d9f568d01399dbc4"
+ },
+ "https://httpjet.net/performance/v0.3.7/": {
+  "hash": "39256e7ac5547d6066c53dbd717970924b54a47fed1c363e5054b28c7ba7c93b",
+  "lastmod": "2026-12-23",
+  "submitted": "39256e7ac5547d6066c53dbd717970924b54a47fed1c363e5054b28c7ba7c93b"
+ },
+ "https://httpjet.net/product/": {
+  "hash": "03242afb0f82ce2a3810ce88be43b9e0fe2ebf89d3577cc85d63a65840f75ffe",
+  "lastmod": "2026-12-23",
+  "submitted": "03242afb0f82ce2a3810ce88be43b9e0fe2ebf89d3577cc85d63a65840f75ffe"
+ },
+ "https://httpjet.net/showcase/": {
+  "hash": "2b95f40c273b31c551492b0ba034dc7f9ddd27efc16a69a5b06900e2ed96f5b1",
+  "lastmod": "2026-12-23",
+  "submitted": "2b95f40c273b31c551492b0ba034dc7f9ddd27efc16a69a5b06900e2ed96f5b1"
  }
 }

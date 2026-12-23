@@ -5,7 +5,7 @@
   "use strict";
   var doc = document, root = doc.documentElement;
   var AUDIO_STORAGE_KEY = "hj_epic_audio_v1";
-  var DOCS_ASSET_VER = "20261213a";
+  var DOCS_ASSET_VER = "20261223a";
 
   var makeRng = function (seed) {
     return function () {
@@ -2892,8 +2892,254 @@
     "Rewrites that always select a fixed local path can reuse the decision while keeping the current query. Cached variants and byte ranges can reuse previous work.",
     "HTTP/3 p99 rose 38.84% for 64 KiB files in the short run and 5.11% in a longer repeat. PHP p99 rose 7.59% over HTTP/3. The largest rate drop was 1.63% for 1 KiB over HTTP/2."
   ]
+},
+{
+  "id": "b036",
+  "tag": "0.3.6",
+  "short": "Release",
+  "date": "2026-12-19",
+  "commit": "d328e0a0",
+  "era": 4,
+  "eraName": "0.3.x release series",
+  "regime": "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs",
+  "title": "0.3.6 · HTTP/3 +5.6% to +12.0% RPS (−13.7% to −15.3% CPU) & −12.0% cookied H2 p99",
+  "summary": "Includes the 2026-12-13 security review, all 19 Wave 7 bug fixes (B1–B19), Waves 8–10 optimizations, the on-core LSAPI concurrency fix, and Round-3 optimizations (vendored quinn-proto 0.11.19 O(1) SentPacketQueue + Send stream pooling, 64-shard H3 response state, TLS 1.3 ticket/close_notify coalescing, linear HPACK lookup, and routed prefix_memo). Across 53.2 million matched requests (0 errors), all four core HTTP/3 serving workloads won 10/10 pairs (+5.57% to +11.97% RPS, −13.70% to −15.25% CPU).",
+  "kpis": [
+    {
+      "v": "468.9k req/s",
+      "d": "+11.97% vs v0.3.5 · CPU −13.70% (10/10)",
+      "n": false,
+      "l": "H3 static 1 KiB"
+    },
+    {
+      "v": "228.6k req/s",
+      "d": "+7.09% vs v0.3.5 · CPU −14.98% (10/10)",
+      "n": false,
+      "l": "H3 rewrite rules"
+    },
+    {
+      "v": "207.7k req/s",
+      "d": "+7.03% vs v0.3.5 · CPU −15.25% (10/10)",
+      "n": false,
+      "l": "H3 cached page"
+    },
+    {
+      "v": "0.574 ms p99",
+      "d": "−12.04% p99 vs v0.3.5 · 1.57M req/s",
+      "n": false,
+      "l": "H2 cached page with cookie"
+    }
+  ],
+  "chart": {
+    "title": "v0.3.6 compared with v0.3.5",
+    "sub": "Dedicated Spot VM · 10 paired rounds · PGO builds (rustc 1.100.1)",
+    "unit": "k req/s",
+    "series": [
+      "0.3.5",
+      "0.3.6"
+    ],
+    "rows": [
+      ["H2 empty body", [2133.6, 2137.31]],
+      ["H2 static 1 KiB", [1833.42, 1819.91]],
+      ["H2 static 64 KiB", [169.97, 171.66]],
+      ["H2 rewrite rules", [1385.41, 1399.03]],
+      ["H2 cached page", [1582.25, 1584.62]],
+      ["H2 cached page with cookie", [1589.91, 1569.9]],
+      ["H1 static 1 KiB", [478.57, 475.54]],
+      ["H1 rewrite rules", [441.83, 439.45]],
+      ["H1 PHP", [81.02, 79.21]],
+      ["H2 PHP", [78.68, 77.73]],
+      ["H3 empty body", [574.46, 579.85]],
+      ["H3 static 1 KiB", [418.75, 468.86]],
+      ["H3 rewrite rules", [213.5, 228.65]],
+      ["H3 cached page", [194.09, 207.74]],
+      ["H3 cached page with cookie", [192.29, 203.01]],
+      ["H3 PHP", [48.87, 48.05]],
+      ["H3 static 64 KiB", [49.26, 51.63]]
+    ],
+    "foot": "December 19, 2026 matched Spot VM run (53.2M AB/BA requests, 21.28M AA controls, 0 errors). Compare 0.3.5 and 0.3.6 within this run."
+  },
+  "notes": [
+    "Wave 7 fixes B1–B19 (including per-request PreparedPrefix isolation, RFC 9204 QPACK EncodedRIC wrap-around, idle-aware WorkerPool stealing, and LSAPI keep-alive permit safety) plus the on-core LSAPI inflight>=4 deadlock fix.",
+    "Round-3 optimizations (d328e0a0): vendored quinn-proto 0.11.19 with O(1) SentPacketQueue and pooled Send streams, 64-shard ON_CORE_RESPONSES with lazy min_fin_at, TLS 1.3 NewSessionTicket + close_notify coalescing and turn-1 sendmsg, linear memcmp HPACK lookup, single-pass cookie joining with PublicPageHit shared H2 headers, and routed prefix_memo.",
+    "Honest slower rows: php-h1 fell −2.24% RPS, php-h3 fell −1.68%, cache-cookie-h2 fell −1.26% RPS (while p99 dropped −12.04%), and php-h2 fell −1.21%."
+  ]
+},
+{
+  "id": "b037",
+  "tag": "0.3.7-5",
+  "short": "Release",
+  "date": "2026-12-23",
+  "commit": "bb621ef3",
+  "era": 4,
+  "eraName": "0.3.x release series",
+  "regime": "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs",
+  "title": "0.3.7-5 · Throughput level with 0.3.6, H2 p99 −4.4% to −14.9% on three workloads",
+  "summary": "First public release of 0.3.7. Route logins and rate limits from httpjet.toml now also cover pages reached through an .htaccess rewrite, and serving threads use a shorter scheduler slice. Across 53.2 million matched requests (0 errors), throughput was level with 0.3.6. Tail latency fell on three HTTP/2 workloads, HTTP/3 used 2.3% to 3.8% less CPU on three workloads, and CPU per request rose 1.0% to 2.7% on six HTTP/1.1 and HTTP/2 workloads.",
+  "kpis": [
+    {
+      "v": "0.192 ms p99",
+      "d": "−14.89% vs v0.3.6 (10/10)",
+      "n": false,
+      "l": "H2 empty body"
+    },
+    {
+      "v": "0.180 ms p99",
+      "d": "−9.32% vs v0.3.6 (10/10)",
+      "n": false,
+      "l": "H2 rewrite rules"
+    },
+    {
+      "v": "77.2 µs CPU",
+      "d": "−3.83% vs v0.3.6 (10/10)",
+      "n": false,
+      "l": "H3 static 64 KiB"
+    },
+    {
+      "v": "19.1 µs CPU",
+      "d": "+2.74% vs v0.3.6 (higher in 10/10)",
+      "n": true,
+      "l": "H2 PHP"
+    }
+  ],
+  "chart": {
+    "title": "v0.3.7-5 compared with v0.3.6",
+    "sub": "Dedicated Spot VM · 10 paired rounds · PGO builds (rustc 1.100.1)",
+    "unit": "k req/s",
+    "series": [
+      "0.3.6",
+      "0.3.7-5"
+    ],
+    "rows": [
+      [
+        "H2 empty body",
+        [
+          1982.38,
+          1953.1
+        ]
+      ],
+      [
+        "H2 static 1 KiB",
+        [
+          1700.84,
+          1707.18
+        ]
+      ],
+      [
+        "H2 static 64 KiB",
+        [
+          160.11,
+          173.79
+        ]
+      ],
+      [
+        "H2 rewrite rules",
+        [
+          1297.71,
+          1299.73
+        ]
+      ],
+      [
+        "H2 cached page",
+        [
+          1514.5,
+          1505.29
+        ]
+      ],
+      [
+        "H2 cached page with cookie",
+        [
+          1496.44,
+          1493.48
+        ]
+      ],
+      [
+        "H1 static 1 KiB",
+        [
+          446.73,
+          447.3
+        ]
+      ],
+      [
+        "H1 rewrite rules",
+        [
+          414.57,
+          412.99
+        ]
+      ],
+      [
+        "H1 PHP",
+        [
+          81.69,
+          81.31
+        ]
+      ],
+      [
+        "H2 PHP",
+        [
+          80.67,
+          79.6
+        ]
+      ],
+      [
+        "H3 empty body",
+        [
+          541.25,
+          548.36
+        ]
+      ],
+      [
+        "H3 static 1 KiB",
+        [
+          442.8,
+          450.55
+        ]
+      ],
+      [
+        "H3 rewrite rules",
+        [
+          219.84,
+          221.25
+        ]
+      ],
+      [
+        "H3 cached page",
+        [
+          200.33,
+          199.21
+        ]
+      ],
+      [
+        "H3 cached page with cookie",
+        [
+          196.19,
+          195.81
+        ]
+      ],
+      [
+        "H3 PHP",
+        [
+          50.37,
+          51.03
+        ]
+      ],
+      [
+        "H3 static 64 KiB",
+        [
+          47.87,
+          47.13
+        ]
+      ]
+    ],
+    "foot": "December 23, 2026 matched Spot VM run (53.2M AB/BA requests, 21.28M AA controls, 0 errors). Compare 0.3.6 and 0.3.7-5 within this run."
+  },
+  "notes": [
+    "A change counts as clear when at least nine of ten pairs agree and it is larger than the usual difference between two runs of the same build. Only one throughput change passes: H3 PHP, +1.31%.",
+    "The 0.3.7 builds fix the route-login gap for .htaccess rewrites, HTTP/2 and HTTP/3 delivery for slow clients, certificate renewal after a stalled authority, and several httpjet.toml checks.",
+    "Clearly slower: CPU per request on H1 static (+1.04%), H1 rewrite rules (+1.23%), H1 PHP (+1.40%), H2 static 1 KiB (+2.21%), H3 PHP (+2.33%), H2 cached page with cookie (+2.41%) and H2 PHP (+2.74%)."
+  ]
 }
-    ];
+];
 
     var LENSES = [
       {
@@ -3190,7 +3436,7 @@
           id: "c-rewrite",
           name: "1 · Heavy .htaccess (H1 & H2 RPS)",
           title: "Release Speed Curve — Heavy .htaccess Static (/robots.txt, 806-line forum chain)",
-          sub: "/robots.txt through the full forum .htaccess chain · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 13, 2026",
+          sub: "/robots.txt through the full forum .htaccess chain · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 23, 2026",
           unit: "k rps",
           ystep: 250,
           pts: [
@@ -3219,20 +3465,22 @@
             {"idx": 28, "tag": "v0.3.2", "h2": 1185.1, "h1": 376.7, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.35% heavy-h2 vs matched 0.2.9; fat LTO + H3 direct write/batching + cookied cache +478.8%)", "separateRun": true},
             {"idx": 29, "tag": "v0.3.3", "h2": 1049.5, "h1": 338.2, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+1.83% heavy-h2, +45.22% cookied cache H2 to 1.14M, +17.63% PHP H1 to 70.8k, +19.55% PHP H2 to 67.2k)", "separateRun": true},
             {"idx": 30, "tag": "v0.3.4", "h2": 1002.1, "h1": 324.2, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.66% heavy-h2, +0.60% heavy-h1, +71.7% H3 64 KiB to 32.2k, H3 PHP p99 -28.5%)", "separateRun": true},
-            {"idx": 31, "tag": "v0.3.5", "h2": 1402.3, "h1": 452.4, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the rules-heavy site vs v0.3.4 on this VM were H2 +0.56% and H1 +0.64%.", "separateRun": true}
+            {"idx": 31, "tag": "v0.3.5", "h2": 1402.3, "h1": 452.4, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the rules-heavy site vs v0.3.4 on this VM were H2 +0.56% and H1 +0.64%.", "separateRun": true},
+            {"idx": 32, "tag": "v0.3.6", "h2": 1399.0, "h1": 439.5, "note": "December 19, 2026 · d328e0a0 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.5 on this VM were H2 +0.98% (7/10 pairs) and H1 −0.54% (p99 −3.11%, CPU −1.49%).", "separateRun": true},
+            {"idx": 33, "tag": "v0.3.7-5", "h2": 1299.7, "h1": 413.0, "note": "December 23, 2026 · bb621ef3 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.6 on this VM were H2 +0.16% (p99 −9.32%, 10/10 pairs) and H1 −0.38% (CPU +1.23%).", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
             { key: "h1", label: "httpjet HTTP/1.1 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.6 and v0.3.7-5, use the December 23 release results."
         },
         {
           id: "c-static",
           name: "2 · H2 & H1 Static Small-Object (RPS)",
           title: "Release Speed Curve — HTTP/2 & HTTP/1.1 Static 1 KiB",
-          sub: "1 KiB static file · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 13, 2026",
+          sub: "1 KiB static file · h2 c=32 m=10, h1 c=100 · k req/s · dedicated labs, November 21 to December 23, 2026",
           unit: "k rps",
           ystep: 300,
           pts: [
@@ -3261,20 +3509,22 @@
             {"idx": 28, "tag": "v0.3.2", "h2": 1556.6, "h1": 413.4, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (+3.09% static-h2, +1.33% static-h1 vs matched 0.2.9; fat LTO + H2 inline/backing + 15 KiB H1 wire)", "separateRun": true},
             {"idx": 29, "tag": "v0.3.3", "h2": 1379.8, "h1": 371.4, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (+0.58% static-h1, -3.3% static-h2 p99, +6.61% empty-h3 to 220.0k with p99 -30.2%, -29.1% static-h3 p99)", "separateRun": true},
             {"idx": 30, "tag": "v0.3.4", "h2": 1321.6, "h1": 337.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.61% static-h2, +0.75% static-h1 p99 -2.6%, +3.61% static-h3 p99 -13.0%, +71.7% H3 64 KiB)", "separateRun": true},
-            {"idx": 31, "tag": "v0.3.5", "h2": 1830.1, "h1": 489.2, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the 1 KiB file vs v0.3.4 on this VM were H2 −1.63% and H1 −0.51%.", "separateRun": true}
+            {"idx": 31, "tag": "v0.3.5", "h2": 1830.1, "h1": 489.2, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for the 1 KiB file vs v0.3.4 on this VM were H2 −1.63% and H1 −0.51%.", "separateRun": true},
+            {"idx": 32, "tag": "v0.3.6", "h2": 1819.9, "h1": 475.5, "note": "December 19, 2026 · d328e0a0 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.5 on this VM were H2 −0.74% and H1 −0.63% (p99 −3.73%), while H3 1 KiB rose +11.97% (CPU −13.70%).", "separateRun": true},
+            {"idx": 33, "tag": "v0.3.7-5", "h2": 1707.2, "h1": 447.3, "note": "December 23, 2026 · bb621ef3 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.6 on this VM were H2 +0.37% (p99 −4.44%, CPU +2.21%) and H1 +0.13% (CPU +1.04%).", "separateRun": true}
           ],
           series: [
             { key: "h2", label: "httpjet HTTP/2 (k rps)", color: "#22d3ee" },
             { key: "h1", label: "httpjet HTTP/1.1 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.6 and v0.3.7-5, use the December 23 release results."
         },
         {
           id: "c-php",
           name: "3 · PHP/LSAPI & Origin Page Cache (RPS)",
           title: "Release Speed Curve — PHP over LSAPI & Origin Page-Cache Hits",
-          sub: "PHP fixture over LSAPI (h1 c=40) and page-cache hits on a 37 KB PHP fixture page (h2 c=32 m=32) · k req/s · dedicated labs, November 21 to December 13, 2026",
+          sub: "PHP fixture over LSAPI (h1 c=40) and page-cache hits on a 37 KB PHP fixture page (h2 c=32 m=32) · k req/s · dedicated labs, November 21 to December 23, 2026",
           unit: "k rps",
           ystep: 250,
           pts: [
@@ -3303,14 +3553,16 @@
             {"idx": 28, "tag": "v0.3.2", "php": 69.2, "cache": 1314.8, "note": "Dec 3 dedicated c4-highmem-8 10-round matched lab (all-time-high 69.2k PHP H1, 64.9k PHP H2, 957.8k cookied cache H2 +478.8%, 217.0k empty H3 +55.5%)", "separateRun": true},
             {"idx": 29, "tag": "v0.3.3", "php": 70.8, "cache": 1207.1, "note": "Dec 7 0.3.3 (b03a6b33) dedicated c4-highmem-8 10-round matched lab (all-time-high 70.8k PHP H1 +17.6% p99 0.933 ms, 67.2k PHP H2 +19.6%, 1.14M cookied cache H2 +45.2%)", "separateRun": true},
             {"idx": 30, "tag": "v0.3.4", "php": 61.5, "cache": 1206.7, "note": "Dec 8 0.3.4 (a3462fb) dedicated c4-highmem-8 10-round matched lab (+0.69% PHP H2 p99 -2.1%, +1.85% PHP H3 p99 -28.5%, +0.39% cookied cache H2 p99 -1.3%; +60-67% member PHP in 6-leg A-B-B-A)", "separateRun": true},
-            {"idx": 31, "tag": "v0.3.5", "php": 82.7, "cache": 1618.0, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for PHP and the page cache vs v0.3.4 on this VM were PHP +0.51% and CACHE +1.13%.", "separateRun": true}
+            {"idx": 31, "tag": "v0.3.5", "php": 82.7, "cache": 1618.0, "note": "December 13, 2026 · f4f9ab8 · 10 pairs on a dedicated Spot VM. Changes for PHP and the page cache vs v0.3.4 on this VM were PHP +0.51% and CACHE +1.13%.", "separateRun": true},
+            {"idx": 32, "tag": "v0.3.6", "php": 79.2, "cache": 1584.6, "note": "December 19, 2026 · d328e0a0 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.5 on this VM were CACHE +0.15% (p99 −5.04%; cookied p99 −12.04%) and PHP H1 −2.24%.", "separateRun": true},
+            {"idx": 33, "tag": "v0.3.7-5", "php": 81.3, "cache": 1505.3, "note": "December 23, 2026 · bb621ef3 · 10 pairs on a dedicated Spot VM. Changes vs v0.3.6 on this VM were CACHE −0.61% and PHP H1 −0.46% (CPU +1.40%).", "separateRun": true}
           ],
           series: [
             { key: "php", label: "httpjet PHP/LSAPI H1 c=40 (k rps)", color: "#22d3ee" },
             { key: "cache", label: "httpjet page-cache hit H2 (k rps)", color: "#818cf8" }
           ],
           refs: [],
-          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.4 and v0.3.5, use the December 13 release results."
+          foot: "The November 21 sweep covered v0.0.1 through v0.2.4 on a single machine. Dashed lines join runs on separate machines. Select a point to open the corresponding build. For a direct comparison of v0.3.6 and v0.3.7-5, use the December 23 release results."
         }
       ];
 
@@ -3325,7 +3577,7 @@
       });
       var curCurve = 0;
       var curNorm = false;
-      /* Same-VM chained medians for v0.2.9 -> v0.3.5 anchored to v0.2.9 on the
+      /* Same-VM chained medians for v0.2.9 -> v0.3.7-5 anchored to v0.2.9 on the
          Dec 3 standard-harness c4-highmem-8 VM. Removes ~12-21% GCE VM-to-VM host
          placement drift while keeping every raw TSV receipt available via toggle. */
       var NORMALIZED_OVERRIDES = {
@@ -3336,7 +3588,9 @@
           "v0.3.2":     { h2: 1185.1, h1: 376.7 },
           "v0.3.3":     { h2: 1286.4, h1: 386.8 },
           "v0.3.4":     { h2: 1294.9, h1: 389.1 },
-          "v0.3.5":     { h2: 1302.2, h1: 391.6 }
+          "v0.3.5":     { h2: 1302.2, h1: 391.6 },
+          "v0.3.6":     { h2: 1315.0, h1: 389.5 },
+          "v0.3.7-5":   { h2: 1317.0, h1: 388.0 }
         },
         "c-static": {
           "v0.2.9":     { h2: 1509.9, h1: 407.9 },
@@ -3345,7 +3599,9 @@
           "v0.3.2":     { h2: 1556.6, h1: 413.4 },
           "v0.3.3":     { h2: 1534.9, h1: 421.7 },
           "v0.3.4":     { h2: 1544.3, h1: 424.9 },
-          "v0.3.5":     { h2: 1519.2, h1: 422.7 }
+          "v0.3.5":     { h2: 1519.2, h1: 422.7 },
+          "v0.3.6":     { h2: 1508.0, h1: 420.0 },
+          "v0.3.7-5":   { h2: 1513.6, h1: 420.5 }
         },
         "c-php": {
           "v0.2.9":     { php: 68.2, cache: 1318.3 },
@@ -3354,7 +3610,9 @@
           "v0.3.2":     { php: 69.2, cache: 1314.8 },
           "v0.3.3":     { php: 81.6, cache: 1360.0 },
           "v0.3.4":     { php: 79.2, cache: 1359.0 },
-          "v0.3.5":     { php: 79.6, cache: 1374.4 }
+          "v0.3.5":     { php: 79.6, cache: 1374.4 },
+          "v0.3.6":     { php: 77.8, cache: 1376.5 },
+          "v0.3.7-5":   { php: 77.4, cache: 1368.1 }
         }
       };
       function curvePointVal(curveId, pt, key) {
@@ -3390,7 +3648,7 @@
         h.push('</div>');
 
         var subText = curNorm
-          ? c.sub + " · Normalized estimates from matched ratios for v0.2.9 through v0.3.5"
+          ? c.sub + " · Normalized estimates from matched ratios for v0.2.9 through v0.3.7-5"
           : c.sub + " · Measured medians. Hardware placement differs across runs."
 
         h.push('<div class="chart" style="margin:6px 0 0">');

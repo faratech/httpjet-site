@@ -103,6 +103,20 @@ asn 13335 203.0.113.0/24</code></pre></div>
     </section>
 
     <section>
+      <h2 id="middleware-waf">Day-1 auth middleware &amp; ModSecurity v3 WAF</h2>
+      <p>In addition to LiteSpeed/Apache <code>.htaccess</code> auth and the HTTP WAF sidecar, httpjet ships built-in declarative edge authentication and native ModSecurity v3 inspection:</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Control</th><th>Configuration</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>JWT / JWKS auth</td><td><code>[[vhosts.jwt_auth]]</code> in <code>httpjet.toml</code></td><td>Verifies RS/ES/EdDSA/HS tokens against <code>jwks_uri</code> (auto-refreshed, bounded <code>jwks_max_stale_secs</code>) or <code>static_keys</code>, enforces <code>issuer</code>/<code>audience</code>/<code>require_exp</code>, and injects verified claims via <code>claim_headers</code>.</td></tr>
+          <tr><td>Forward auth</td><td><code>[[vhosts.forward_auth]]</code></td><td>Issues a bounded-timeout subrequest to an auth service and forwards approved <code>copy_headers</code> while rejecting non-2xx responses before reaching the backend.</td></tr>
+          <tr><td>Basic Auth &amp; CORS</td><td><code>[[vhosts.basic_auth]]</code> · <code>[[vhosts.cors]]</code></td><td>Path-scoped Basic Auth (with <code>exclude_prefixes</code> and <code>htpasswd_file</code>) and preflight-aware CORS policies, plus per-route <code>rate_limit</code>.</td></tr>
+          <tr><td>ModSecurity v3 (native)</td><td><code>--waf-modsecurity-library</code>, <code>--waf-modsecurity-rules</code>, <code>--waf-modsecurity-response</code>, <code>--waf-response-body-max</code></td><td>Dynamically loads <code>libmodsecurity.so</code> on GNU/libc Linux builds and evaluates OWASP CRS rules directly on request (and optional bounded identity response) phases without a separate HTTP sidecar hop.</td></tr>
+          <tr><td>Per-vhost purge isolation</td><td><code>--page-cache-isolate-vhost-purges</code></td><td>Scopes response <code>X-LiteSpeed-Purge</code> tags and <code>*</code> purges strictly to the sending vhost for multi-tenant deployments (and disables the server-wide loopback <code>/__hj_cache_purge</code> endpoint).</td></tr>
+        </tbody></table></div>
+    </section>
+
+    <section>
       <h2 id="audit">Audit posture</h2>
       <div class="tablewrap"><table>
         <thead><tr><th>Date</th><th>Scope</th><th>Headline</th></tr></thead>

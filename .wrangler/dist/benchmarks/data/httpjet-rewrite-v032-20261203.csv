@@ -1,0 +1,5 @@
+target,protocol,vhost,path,size,concurrency,keepalive,rps,p50,p90,p99,max,failed
+httpjet,h1,mcp.windowsforum.com,/robots.txt,small,100,1,165303.83,0.299ms,0.588ms,3.036ms,15.512ms,0
+httpjet,h2,mcp.windowsforum.com,/robots.txt,small,100,10,330669.61,0.756ms,2.308ms,3.372ms,17.387ms,0
+httpjet,h1,windowsforum.com,/robots.txt,small,100,1,171167.42,0.355ms,0.604ms,2.417ms,20.040ms,0
+httpjet,h2,windowsforum.com,/robots.txt,small,100,10,276265.99,0.923ms,1.443ms,3.299ms,14.428ms,0

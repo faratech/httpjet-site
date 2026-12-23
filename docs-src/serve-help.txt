@@ -6,25 +6,41 @@ Options:
       --ready-file <READY_FILE>
           Atomically publish this process's PID after worker activation. The absolute path must be fresh and its parent directory owned by root or this account
       --http-addr <HTTP_ADDR>
-          Address for the plain-HTTP listener [default: 127.0.0.1:8080]
+          Address for the plain-HTTP listener
       --https-addr <HTTPS_ADDR>
-          Address for the TLS listener. Empty to disable [default: 127.0.0.1:4443]
+          Address for the TLS listener. Empty to disable
+      --listener-mode <LISTENER_MODE>
+          XML addresses are used by default; explicit legacy address flags retain the first-pair launch [possible values: xml, legacy]
+      --grpc-shared-upstreams
+          Share one upstream HTTP/2 connection per gRPC backend peer
+      --h2-websockets
+          Enable WebSocket extended CONNECT on HTTP/2 connections
+      --esi-vhosts <ESI_VHOSTS>
+          Virtual host names allowed to assemble application ESI templates
       --workers <WORKERS>
           Number of accept-loop workers (SO_REUSEPORT sockets). Defaults to CPUs
+      --bridge-workers <BRIDGE_WORKERS>
+          Threads of the runtime that runs bridged requests (the pipeline, LSAPI, proxy). Defaults to `--workers`. Fewer threads than serving cores means fewer idle threads for a bridged request to wake: on a host whose cores are mostly waiting on PHP, every spare worker is a futex wake-up and a context switch per request
+      --h2-header-table-size <H2_HEADER_TABLE_SIZE>
+          HTTP/2 SETTINGS_HEADER_TABLE_SIZE this server advertises: the HPACK dynamic table the client (Cloudflare) may fill with request headers it repeats, so they arrive as one-byte indexes instead of literals. Default 4096 (the RFC default); at most 65536 [default: 4096]
       --h3-engine <H3_ENGINE>
           HTTP/3 request engine (default: auto). Auto and accelerated use the shared on-core cache path with bridge fallback. Legacy always bridges [possible values: legacy, accelerated, auto]
       --h3-gso-segments <H3_GSO_SEGMENTS>
-          HTTP/3 GSO segment cap. Explicit accelerated and auto modes default to 20 on x86_64 and aarch64. All other configurations default to 10 [possible values: 10, 20]
+          HTTP/3 GSO segment cap. Explicit accelerated and auto modes default to 48 on x86_64 and 20 on aarch64. All other configurations default to 10 [possible values: 10, 20, 32, 48]
       --h3-send-batch <H3_SEND_BATCH>
-          UDP messages per send syscall. Explicit accelerated and auto modes default to 4 on x86_64 and aarch64. All other configurations use 1 [possible values: 1, 4, 8, 16]
+          UDP messages per send syscall. Explicit accelerated and auto modes default to 16 on x86_64 and 4 on aarch64. All other configurations use 1 [possible values: 1, 4, 8, 16]
       --h3-ack-eliciting-threshold <H3_ACK_ELICITING_THRESHOLD>
-          Request an ACK from supporting HTTP/3 peers after more than N ack-eliciting packets (7 requests an ACK on the eighth). 0 disables the request [default: 0]
+          Request an ACK from supporting HTTP/3 peers after more than N ack-eliciting packets (8 requests an ACK on the ninth). 0 disables the request [default: 8]
       --h3-max-ack-delay-us <H3_MAX_ACK_DELAY_US>
-          The max_ack_delay requested along with --h3-ack-eliciting-threshold [default: 1000]
+          The max_ack_delay requested along with --h3-ack-eliciting-threshold [default: 500]
+      --h3-cc <H3_CC>
+          HTTP/3 QUIC congestion controller (default: cubic) [default: cubic] [possible values: cubic, bbr]
+      --access-log-format <ACCESS_LOG_FORMAT>
+          Access log line format (`clf` = Apache/LiteSpeed Combined, `json` = structured JSON Lines) [possible values: clf, json]
       --no-mtls
           Local testing / explicit rollback only: drop the mandatory Cloudflare client-cert requirement so TLS content can be tested locally without a Cloudflare-issued client cert. Without this flag, clientVerify=2 validates every presented certificate during TLS. A peer that presents none completes the handshake, then the request pipeline rejects it before dispatch (except the loopback exemption)
       --no-core-pinning
-          (#296) Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs the process may run on (its affinity mask); worker N then owns the mask's Nth CPU. This flag is the kill switch if pinned placement worsens tail latency
+          (#296) Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs allowed by the process affinity mask. A busy TLS worker waiting for its CPU may temporarily use a sibling or small local cluster. This flag disables both initial pinning and adaptive placement
       --no-cpu-steering
           Kill switch for listener CPU steering. Pinned TCP workers normally ask the kernel (SO_INCOMING_CPU) for the connections whose SYN arrived on their CPU, so RSS/RPS placement and the serving core coincide
       --trusted-proxy-idle-secs <TRUSTED_PROXY_IDLE_SECS>
@@ -32,7 +48,9 @@ Options:
       --trusted-proxy-idle-max-conns <TRUSTED_PROXY_IDLE_MAX_CONNS>
           Above this many open connections, certified connections fall back to the normal idle floor (bounds idle state during a connection surge) [default: 6000]
       --tls-session-tickets <TLS_SESSION_TICKETS>
-          TLS 1.3 session tickets issued per full handshake (rustls default 2). 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs: Cloudflare's origin pull never resumes (httpjet_tls_handshakes_resumed_total stays 0), so the tickets only cost two records per handshake plus a cached copy of its client-cert chain [default: 2]
+          TLS 1.3 session tickets issued per full handshake (default 1 for non-mTLS; mTLS listeners always emit 0). 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs [default: 1]
+      --tls-kx-classical
+          Opt-in classical-only TLS key exchange (X25519 / P-256 / P-384), excluding hybrid post-quantum ML-KEM groups for lower handshake CPU where PQ KX is not required
       --uring-ring <URING_RING>
           (#330) io_uring ring setup for the per-core transport runtimes. `coop` (default) = COOP_TASKRUN + SUBMIT_ALL. With the default response memo it measured +28% RPS / -27% CPU per cookieless H2 cache hit on x86 (2026-11-07); alone it was neutral on aarch64. `legacy` = flagless rings; `defer` (+SINGLE_ISSUER + DEFER_TASKRUN) measured ~-2% on the GCE guest. Ring size always stays default — ring memory is memlock-charged and bigger rings under the prod unit's LimitMEMLOCK bankrupt late runtimes (2026-08-27 crash-loop). Unsupported flags fall back to plain rings per-thread with a warning [default: coop] [possible values: legacy, coop, defer]
       --no-multishot-accept
@@ -51,10 +69,16 @@ Options:
           LSAPI worker children for the lsphp pool. 0 (default) = honor the lsws config's `PHP_LSAPI_CHILDREN` / `maxConns` (true drop-in). A value > 0 is an explicit override (e.g. to cap concurrency on a shared box); values below 2 are normalized to 2 for persistent supervision [default: 0]
       --php-socket <PHP_SOCKET>
           Socket path for httpjet's OWN lsphp pool — deliberately separate from the production php8.sock so the two never contend [default: /tmp/php8-httpjet.sock]
+      --php-bin <PHP_BIN>
+          Override the lsphp binary path from the config (for isolated testing or staged PGO binaries without editing LiteSpeed XML)
       --lsphp-external <LSPHP_EXTERNAL>
           (OPS7) EXTERNAL lsphp: connect to an lsphp master already listening on this socket (run by a separate `httpjet lsphp` process) instead of spawning one. Lets the web tier restart for a zero-downtime binary deploy without cold- starting PHP. Overrides --php-socket. Mutually exclusive with spawning
       --lsphp-generation-file <LSPHP_GENERATION_FILE>
           Shared lsphp generation epoch used to invalidate pooled external connections after a supervisor reload or restart. When supplied with --lsphp-external, startup fails if the 16-byte mapping cannot be opened
+      --ack-first-paths <ACK_FIRST_PATHS>
+          Small PHP POSTs whose response the client never reads (beacons), answered `204` as soon as the whole request is on the wire to PHP; the script's own response is read afterwards and discarded, except that purge headers the script itself sends are executed. Discarded: its body, its cookies (so a listed script must never start or end a session) and `.htaccess` header rules (the 204 carries none). A shutdown waits for listed requests still in flight within the connection drain's bound (15 s). Comma-separated matchers: `PATH?PARAM` (exact path whose query carries a non-empty `PARAM=`) or `PATH` (path prefix at a segment boundary); `/` is refused. Only POSTs of the on-core class qualify (buffered body up to 16 KiB). Empty = off [default: ""]
+      --ack-first-max-inflight <ACK_FIRST_MAX_INFLIGHT>
+          Listed requests in flight (waiting for a worker, being resent, or with the script running), at most; a listed request over the cap is served normally [default: 32]
       --page-cache
           Enable the LSCache-equivalent origin full-page cache (OFF by default; opt-in / R&D). Per-vhost `<cache><enableCache>` + `.htaccess CacheLookup` still gate each request, and the app must opt responses in via `X-LiteSpeed-Cache-Control`. With this flag absent the cache is inert
       --no-page-cache-response-memo
@@ -105,6 +129,8 @@ Options:
           (shared-paths) Comma-separated matchers for visitor-invariant endpoints that MEMBER (logged-in) requests may still read/populate on the PUBLIC cache tier — sharing one entry across guests and every member session instead of duplicating per session and re-rendering each member's first view through PHP. Two matcher forms: `PATH?PARAM` (path equals PATH exactly AND the query carries `PARAM=`, e.g. `proxy.php?image`) and `PATH` (path prefix, e.g. `/wf-unfurl/image`); a missing leading `/` is normalized on. ONLY list endpoints whose bytes are identical for every visitor (HMAC-gated image proxies) — never HTML pages. Malformed specs abort startup. Empty/absent = feature inert (kill switch; members keep today's private routing). GLOBAL like the other --page-cache-private-* knobs — not per-vhost — but a matching request still passes every per-vhost public gate (`vhost` cache policy, `.htaccess` CacheLookup) and every public-store guard before it is served or stored [default: ""]
       --page-cache-shared-paths-canary-percent <SHARED_PATHS_CANARY_PERCENT>
           (shared-paths) Deterministic percentage (0-100) of member requests matching --page-cache-shared-paths that actually route to the public tier; the rest keep today's private-tier behavior. Sticky per member (bucketed by a hash of the user/session cookie value, exactly like --xf-capsule-member-canary-percent), so one member never flickers between tiers. 100 = all matching requests [default: 100]
+      --page-cache-isolate-vhost-purges
+          Scope the purges a response asks for (`X-LiteSpeed-Purge`, from a backend or an `.htaccess` `Header set`) to the vhost that sent it: a tag names that vhost's entries only and `*` clears that vhost only. OFF by default: tags are then one namespace for the whole server, so any vhost can purge every vhost's cache, which is right when all vhosts have one owner. Turn it on when they do not. The loopback `/__hj_cache_purge` endpoint speaks for the server either way. With a file tier, changing this flag clears the cache once at the next start
       --page-cache-standard-vhosts <STANDARD_VHOSTS>
           Comma-separated vhost names put into "standards mode": they honor a standard `Cache-Control: public, max-age=N` as a cache opt-in (OpenLiteSpeed's `checkPublicCache` equivalent), get a default public cache policy when they declare no `<cache>` block, and default `CacheLookup` to on — so a non-LiteSpeed app (e.g. moon.example) caches like a standards-compliant shared cache. ALLOWLIST, not a global switch: a vhost not listed is unaffected (X-LiteSpeed opt-in only), so opting one content site in can't make an unrelated vhost (status/admin API) cache a response it merely marked public. All other guards (GET-only, Set-Cookie/private-cookie, vary, status, self-redirect) always apply [default: ""]
       --page-cache-stale-default-secs <STALE_DEFAULT_SECS>
@@ -147,6 +173,14 @@ Options:
           Allowed existing filesystem root for submitted resources; repeatable
       --waf-sidecar-addr <WAF_SIDECAR_ADDR>
           Opt-in HTTP request-inspection sidecar: `unix:/path` (its listener's uid is verified) or a loopback `ip:port` (unauthenticated). The sidecar must return 204 to allow or 403 to block; absent keeps the WAF seam inert
+      --waf-modsecurity-library <WAF_MODSECURITY_LIBRARY>
+          Absolute path to the ModSecurity v3 shared library (GNU/libc builds)
+      --waf-modsecurity-rules <WAF_MODSECURITY_RULES>
+          Absolute path to a ModSecurity rule file, which may include OWASP CRS
+      --waf-modsecurity-response
+          Run ModSecurity response phases. Requires bounded identity responses
+      --waf-response-body-max <WAF_RESPONSE_BODY_MAX>
+          Maximum ModSecurity response body in bytes (default 65536, maximum 1048576)
       --waf-sidecar-uid <WAF_SIDECAR_UID>
           The uid a `unix:` sidecar must run as. Default: root or this process's uid
       --waf-sidecar-path <WAF_SIDECAR_PATH>
@@ -158,7 +192,7 @@ Options:
       --waf-concurrency <WAF_CONCURRENCY>
           [default: 128]
       --waf-fail-open
-          Continue when the configured WAF sidecar is unavailable or malformed. Default is fail-closed (503); this weaker policy requires explicit opt-in
+          Continue after an inspection error. The default response is 503
       --request-decompression-extra <REQUEST_DECOMPRESSION_EXTRA>
           Additional request Content-Encoding values to decode before dispatch. Gzip remains enabled for compatibility; Brotli and zstd are opt-in. Accepted comma-separated values: br,zstd [default: ""]
       --telemetry-file <TELEMETRY_FILE>
@@ -175,6 +209,8 @@ Options:
           (obs) Echo the per-request correlation id (also in the access/error/php-slow logs) as an `X-Request-Id` response header, so a client/CDN can join a response to the server-side logs. Off by default
       --buffered-work-min-bytes <BUFFERED_WORK_MIN_BYTES>
           Encode a buffered response body of at least this many bytes in 64 KiB slices, yielding to other requests between them. Zero disables it [default: 0]
+      --proxy-first-byte-route <VHOST=/path>
+          Start sending a sized proxy GET when its first body bytes stall for 1 ms. Repeat for each VHOST=/path prefix. Late upstream errors abort the stream
       --mimalloc-trim-secs <MIMALLOC_TRIM_SECS>
           (mem) Interval (seconds) for the background mimalloc OS-trim that calls mi_collect(force) to hand retained/cold arena pages back to the OS (counters the swap retention seen in prod after a burst). 0 = disable [default: 120]
       --mimalloc-trim-threshold-mib <MIMALLOC_TRIM_THRESHOLD_MIB>

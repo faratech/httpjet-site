@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.environ.get('HTTPJET_SITE_ROOT') or os.path.dirname(HE
 DOCS = os.path.join(ROOT, 'docs')
 ASSETS = os.path.join(DOCS, 'assets')
 ESBUILD = os.path.join(HERE, 'node_modules', '.bin', 'esbuild')
-VERSION = '20261213a'
+VERSION = '20261223a'
 GA = 'G-ZR4WV214JT'
 SITE = 'https://httpjet.net'
 STATE_PATH = os.path.join(ROOT, 'indexnow-state.json')  # committed; NOT deployed (dist is allow-listed)
@@ -122,6 +122,14 @@ def diagram(m):
 # Horizontal grouped bar charts as inline SVG. {name: (title, subtitle, unit, series, rows, foot)}
 # rows = [(label, [v0, v1, ...])]; None = no bar (annotated).
 CHARTS = {
+ 'v037-loopback-servers': ('httpjet 0.3.7-5, nginx and OpenLiteSpeed on one host', 'December 23, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s', 'k req/s',
+   ['httpjet 0.3.7-5', 'nginx 1.30.4', 'OpenLiteSpeed'],
+   [('Heavy .htaccess H2 (c=100)', [343.1, 149.2, 347.8]), ('Static 1 KiB H2 (c=50)', [500.5, 171.3, 435.6]), ('Static 1 KiB H1 (c=50)', [228.8, 137.1, 216.5]), ('Static 64 KiB H2 (c=50)', [104.4, 31.7, 70.1]), ('Static 64 KiB H1 (c=50)', [84.7, 32.2, 71.2])],
+   'httpjet 0.3.7-5 reached 0.99x OpenLiteSpeed on Heavy .htaccess H2 (c=100), 1.15x OpenLiteSpeed on Static 1 KiB H2 (c=50), 1.06x OpenLiteSpeed on Static 1 KiB H1 (c=50), 1.49x OpenLiteSpeed on Static 64 KiB H2 (c=50), 1.19x OpenLiteSpeed on Static 64 KiB H1 (c=50). On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.'),
+ 'v036-loopback-servers': ('httpjet 0.3.6, nginx and OpenLiteSpeed on one host', 'December 19, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s', 'k req/s',
+   ['httpjet 0.3.6', 'nginx 1.30.4', 'OpenLiteSpeed'],
+   [('Heavy .htaccess H2 (c=100)', [306.8, 148.0, 320.5]), ('Static 1 KiB H2 (c=50)', [440.0, 148.3, 385.4]), ('Static 1 KiB H1 (c=50)', [211.5, 142.3, 198.4]), ('Static 64 KiB H2 (c=50)', [92.9, 31.6, 65.7]), ('Static 64 KiB H1 (c=50)', [79.3, 29.1, 68.7])],
+   'httpjet 0.3.6 reached 0.96x OpenLiteSpeed on Heavy .htaccess H2 (c=100), 1.14x OpenLiteSpeed on Static 1 KiB H2 (c=50), 1.07x OpenLiteSpeed on Static 1 KiB H1 (c=50), 1.41x OpenLiteSpeed on Static 64 KiB H2 (c=50), 1.15x OpenLiteSpeed on Static 64 KiB H1 (c=50). On the heavy row only httpjet applies the .htaccess rules. Raw files on the release page.'),
  'v035-loopback-servers': ('httpjet 0.3.5, nginx and OpenLiteSpeed on one host', 'December 13, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s', 'k req/s',
    ['httpjet 0.3.5', 'nginx 1.30.4', 'OpenLiteSpeed'],
    [('Heavy .htaccess H2 (c=100)', [305.9, 156.5, 307.0]), ('Static 1 KiB H2 (c=50)', [412.7, 186.6, 392.8]), ('Static 1 KiB H1 (c=50)', [191.5, 142.3, 200.2]), ('Static 64 KiB H2 (c=50)', [100.5, 35.4, 59.2]), ('Static 64 KiB H1 (c=50)', [81.1, 33.2, 70.3])],
@@ -255,6 +263,10 @@ def candidate_benchmark_charts():
         ("v034", "2026-12-08-v0.3.4", ("0908675b", "0.3.4"), 10, "0.3.3-2 (0908675b) vs 0.3.4",
          "Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors"),
         ("v035", "2026-12-13-v0.3.5", ("0.3.4", "0.3.5"), 10, "0.3.4 vs 0.3.5",
+         "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO"),
+        ("v036", "2026-12-19-v0.3.6", ("0.3.5", "0.3.6"), 10, "0.3.5 vs 0.3.6",
+         "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO"),
+        ("v037", "2026-12-23-v0.3.7-5", ("0.3.6", "0.3.7-5"), 10, "0.3.6 vs 0.3.7-5",
          "Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO"),
     ):
         for protocol, name in (("H1/H2", "h12"), ("H3", "h3")):
@@ -779,6 +791,8 @@ def main():
         '## Release and measurements',
         '',
         '- **Latest release and installation:** [GitHub Releases](https://github.com/faratech/httpjet/releases/latest). Linux io_uring is required. Check [capabilities](https://httpjet.net/docs/capabilities) for compatibility limits.',
+        '- [v0.3.7-5 results and raw data](https://httpjet.net/performance/v0.3.7/) compare 0.3.7-5 (bb621ef3) with v0.3.6 (d328e0a0) on December 23, 2026 across 17 Spot VM workloads (53.2M requests, 0 errors): throughput level with 0.3.6 (only PHP H3 changed clearly, +1.31% RPS), p99 −14.89% on empty H2, −9.32% on rewrite H2 and −4.44% on static 1 KiB H2, H3 CPU −2.32% to −3.83% on empty, static 1 KiB and 64 KiB files, and CPU +1.04% to +2.74% on six H1 and H2 workloads.',
+        '- [v0.3.6 results and raw data](https://httpjet.net/performance/v0.3.6/) compare 0.3.6 (d328e0a0) with v0.3.5 (f4f9ab8c) on December 19, 2026 across 17 Spot VM workloads (53.2M requests, 0 errors): static 1 KiB H3 +11.97% RPS (−13.70% CPU), rewrite H3 +7.09% RPS (−14.98% CPU), cached H3 +7.03% RPS (−15.25% CPU), cookied cache H3 +5.57% RPS (−14.18% CPU), 64 KiB H3 +4.80% RPS (−14.30% p99), and cookied cache H2 −12.04% p99.',
         '- [v0.3.5 results and raw data](https://httpjet.net/performance/v0.3.5/) compare the release tags on December 13, 2026. Dedicated-lab throughput stayed within 2% of v0.3.4 across 17 workloads. HTTP/3 p99 for 64 KiB files rose 38.84% in the short test and 5.11% in the longer test. A separate file-backed workload on x86-64 and ARM64 measured 30.59% higher throughput.',
         '- **v0.3.0 matched native-PGO (2026-12-02):** Embedded ModSecurity v3 WAF, LiteSpeed ESI assembly, multiplexed HTTP/2 gRPC & WebSockets, transactional TCP/Unix/QUIC listener reloads, opt-in ACME automatic HTTPS, on-core HTTP/3 LSAPI, and hot-path optimizations. On Voidrune aarch64 matched native-PGO (two chained 17.6M-request 8-workload runs vs v0.2.9, calibrated A/A + AB/BA): PHP/H1 +2.82% RPS, -4.63% CPU/req, -2.36% p50, -5.49% p99; static-h2 -2.58% CPU/req; heavy-h1 -4.81% CPU/req; cache-h2 -4.07% p50. [Method and results](https://httpjet.net/docs/performance#release-0-3-0).',
         '- **v0.2.8 lab (2026-11-27):** Dedicated c4-highmem-8 VMs, loopback, four server and four load-generator vCPUs, Unified PGO, 10 interleaved matched rounds vs v0.2.7: H2 empty 1,465.8k req/s (+6.6%), H2 static 1 KiB 1,316.4k req/s (+3.8%), H2 heavy .htaccess 1,029.2k req/s (+5.7%), H2 cookied guest cache 863.5k req/s (+658.5%), H1 PHP/LSAPI 52.1k req/s (+11.2%), H2 PHP/LSAPI 48.1k req/s (+10.2%), and HTTP/3 empty 145.0k req/s (+15.9%). These synthetic measurements are not production capacity. [Method and raw results](https://httpjet.net/docs/performance#release-0-2-8).',

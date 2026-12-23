@@ -158,6 +158,19 @@ Put site files in `/var/www/httpjet`. Find configuration under `/etc/httpjet/con
         i   GitHub attribution
 Release files have GitHub Actions publication attestations. Verify the installer with `gh attestation verify ./install.sh --repo faratech/httpjet --signer-workflow faratech/httpjet/.github/workflows/installer-publish-now.yml`. The release's full distribution matrix was not completed.
 
+## Zero-XML quickstart with httpjet.toml
+
+Starting in v0.3.x, new deployments do not need a LiteSpeed XML tree. Scaffold a declarative `httpjet.toml`, validate it, and serve immediately:
+
+           **init** · native TOML config
+```
+httpjet init -o httpjet.toml
+httpjet --config httpjet.toml check --strict
+httpjet --config httpjet.toml serve --no-php
+```
+
+`httpjet.toml` compiles into the exact same `ServerConfig` IR as LiteSpeed XML and supports Day-1 middleware (`jwt_auth`, `forward_auth`, `basic_auth`, `cors`, per-route `rate_limit`, `spa_fallback`, `autoindex`, `health_path`, and `access_log_format = "json"`). See Native `httpjet.toml` configuration .
+
 ## Docker and Docker Desktop with WSL 2
 
 Run the published Linux image on Docker Engine. You can also use Docker Desktop with the WSL 2 backend. Docker's default seccomp profile blocks io_uring. Download the Compose file and supplied profile first:
@@ -629,9 +642,90 @@ SUMMARY: Look up every setting in the XML reference.
 
 # Configuration reference
 
-httpjet is configured by a **LiteSpeed-compatible XML tree** selected with `--root`: `conf/httpd_config.xml`, the per-vhost files it references, and `conf/mime.properties`. For an existing LiteSpeed or OpenLiteSpeed tree, validate a copy and follow the migration checklist . On that base httpjet layers its own opt-in directives — marked httpjet — which LiteSpeed ignores. Operational overrides live on the command line , not in the XML.
+httpjet accepts either a **native declarative `httpjet.toml`** (via `--config`, scaffolded with `httpjet init`) or a **LiteSpeed-compatible XML tree** (via `--root`: `conf/httpd_config.xml`, per-vhost XML files, and `conf/mime.properties`). Both formats compile into the exact same `ServerConfig` intermediate representation, so every downstream transport, cache, proxy, and TLS crate behaves identically. Operational overrides live on the command line .
 
-## The configuration tree
+## Native httpjet.toml configuration httpjet
+
+Run `httpjet init -o httpjet.toml` to generate a commented starter file, then validate with `httpjet --config httpjet.toml check --strict`. All tables enforce strict schema validation (`deny_unknown_fields`) so typos fail fast at check/reload time.
+
+           **httpjet.toml** · listeners, vhost, proxy, and Day-1 middleware
+```
+[server]
+name = "edge-1"
+quic_enable = true
+health_path = "/healthz"
+access_log_format = "json"         # "clf" (default) or "json" (JSON Lines)
+trusted_proxies = ["10.0.0.0/8"]
+
+[tuning]
+max_connections = 65000
+per_ip_rate = 120
+per_ip_rate_window_secs = 1
+
+[[listeners]]
+name = "https"
+address = "0.0.0.0:443"
+secure = true
+tls = { cert = "/etc/httpjet/tls/fullchain.pem", key = "/etc/httpjet/tls/privkey.pem" }
+vhosts = [{ name = "app", domains = ["app.example.com"] }]
+
+[[vhosts]]
+name = "app"
+root = "/var/www/app"
+spa_fallback = "/index.html"
+autoindex = false
+force_https = true
+
+[[vhosts.routes]]
+path = "/api/"
+proxy = ["http://127.0.0.1:8081", "http://127.0.0.1:8082"]
+load_balance = "round_robin"
+strip_prefix = false
+rate_limit = 60
+rate_limit_window_secs = 1
+health_check = { mode = "http", path = "/health", interval_secs = 5, expected_status = 200 }
+
+[[vhosts.cors]]
+path_prefix = "/api/"
+allow_origins = ["https://app.example.com"]
+allow_methods = ["GET", "POST", "OPTIONS"]
+allow_headers = ["Authorization", "Content-Type"]
+allow_credentials = true
+
+[[vhosts.jwt_auth]]
+path_prefix = "/api/private/"
+jwks_uri = "https://auth.example.com/.well-known/jwks.json"
+issuer = "https://auth.example.com/"
+audience = "app-api"
+claim_headers = { sub = "X-Auth-Subject", email = "X-Auth-Email" }
+
+[[vhosts.forward_auth]]
+path_prefix = "/admin/"
+upstream = "http://127.0.0.1:9001"
+uri = "/verify"
+copy_headers = ["X-Forwarded-User", "X-Forwarded-Groups"]
+
+[[vhosts.basic_auth]]
+path_prefix = "/metrics-proxy/"
+realm = "Internal"
+htpasswd_file = "/etc/httpjet/conf/metrics.htpasswd"
+```
+
+| TOML table / key | Purpose |
+
+| `[server]` `health_path` · `access_log_format` | Built-in liveness/readiness endpoint (e.g. `/healthz`) and structured JSON Lines access logging (`"json"`, also selectable via `--access-log-format json`). |
+
+| `[[vhosts]]` `spa_fallback` · `autoindex` · `force_https` | Single-page app fallback URI for missing files, directory listing toggle, and automatic HTTP→HTTPS redirect. |
+
+| `[[vhosts.routes]]` `proxy` · `fastcgi` · `rate_limit` · `sub_filter` | Prefix routing to static locations, load-balanced HTTP/gRPC/WebSocket upstreams, FastCGI backends, per-route rate limits, response headers, and inline middleware overrides (`cors`, `basic_auth`, `forward_auth`, `jwt_auth`). |
+
+| `[[vhosts.jwt_auth]]` | Stateless JWT verification against remote `jwks_uri` (with background refresh and bounded stale tolerance) or `static_keys`, enforcing `issuer`/`audience`/`require_exp` and forwarding verified claims via `claim_headers`. |
+
+| `[[vhosts.forward_auth]]` | Delegates authorization to an upstream subrequest (`upstream` + `uri`, bounded `timeout_ms`) and copies approved identity headers onto the proxied request. |
+
+| `[[vhosts.cors]]` · `[[vhosts.basic_auth]]` · `[[vhosts.redirects]]` | Declarative CORS preflight/response handling, bcrypt/APR1/htpasswd Basic Auth with `exclude_prefixes`, and status-configurable redirects. |
+
+## The LiteSpeed XML configuration tree
 
 With no `--root`, httpjet uses `/usr/local/lsws`. You get LiteSpeed value semantics:
 
@@ -903,7 +997,7 @@ ACME and OCSP are default-off at build and runtime. Both publish into the same g
 
 - **TLS 1.3 suite.** TLS 1.3 offers exactly `TLS_AES_128_GCM_SHA256`; TLS 1.2 keeps its full set. Rustls negotiates by client order; the pin moves transcripts to hardware SHA-NI.
 
-- **Tickets.** Listeners without client verification (`clientVerify` 0) issue single-use, stateful TLS 1.3 tickets. `--tls-session-tickets` per full handshake (default 2; 0 shrinks the cache from 32,768 to 256 TLS 1.2 IDs); 0-RTT off everywhere.
+- **Tickets.** Listeners without client verification (`clientVerify` 0) issue single-use, stateful TLS 1.3 tickets. `--tls-session-tickets` per full handshake (default 1; 0 shrinks the cache from 32,768 to 256 TLS 1.2 IDs); 0-RTT off everywhere.
 
 - **Verified-client listeners.** `clientVerify` 1–3 issues no tickets and keeps no session cache. Every connection full-handshakes and re-verifies; resumption stays 0 there.
 
@@ -1151,6 +1245,22 @@ Configure suEXEC (` `, off by default; uid 0 always rejected), chroot (`chrootMo
 | LSAPI control and generation files | Root-only control socket. Web pools mmap the generation file read-only; parent must not be group-writable. |
 
 | ACME store · DNS token · integrity key · admin token | Owner and mode checks on the descriptor. No symlink following, bounded reads. |
+
+## Day-1 auth middleware & ModSecurity v3 WAF
+
+In addition to LiteSpeed/Apache `.htaccess` auth and the HTTP WAF sidecar, httpjet ships built-in declarative edge authentication and native ModSecurity v3 inspection:
+
+| Control | Configuration | Behavior |
+
+| JWT / JWKS auth | `[[vhosts.jwt_auth]]` in `httpjet.toml` | Verifies RS/ES/EdDSA/HS tokens against `jwks_uri` (auto-refreshed, bounded `jwks_max_stale_secs`) or `static_keys`, enforces `issuer`/`audience`/`require_exp`, and injects verified claims via `claim_headers`. |
+
+| Forward auth | `[[vhosts.forward_auth]]` | Issues a bounded-timeout subrequest to an auth service and forwards approved `copy_headers` while rejecting non-2xx responses before reaching the backend. |
+
+| Basic Auth & CORS | `[[vhosts.basic_auth]]` · `[[vhosts.cors]]` | Path-scoped Basic Auth (with `exclude_prefixes` and `htpasswd_file`) and preflight-aware CORS policies, plus per-route `rate_limit`. |
+
+| ModSecurity v3 (native) | `--waf-modsecurity-library`, `--waf-modsecurity-rules`, `--waf-modsecurity-response`, `--waf-response-body-max` | Dynamically loads `libmodsecurity.so` on GNU/libc Linux builds and evaluates OWASP CRS rules directly on request (and optional bounded identity response) phases without a separate HTTP sidecar hop. |
+
+| Per-vhost purge isolation | `--page-cache-isolate-vhost-purges` | Scopes response `X-LiteSpeed-Purge` tags and `*` purges strictly to the sending vhost for multi-tenant deployments (and disables the server-wide loopback `/__hj_cache_purge` endpoint). |
 
 ## Audit posture
 
@@ -1980,11 +2090,25 @@ An uncached `Body::File` keeps its pinned inode and byte range across the bridge
 Plaintext sendfile: 5,000 × 1 MiB at c=50 → **4,852 req/s**, 10.08 ms mean, zero failures. Software kTLS on a virtual GVE NIC: **2,999.7 req/s off vs 2,944.9 on**.
  loopback · 2026-09-09 · `bench-results/httpjet-sendfile-*.csv`, `httpjet-ktls-sendfile-*.csv`
 
+## v0.3.x protocol extensions
+
+| Feature | Flag / Config | Behavior |
+
+| HTTP/2 WebSockets (RFC 8441) | `--h2-websockets` | Advertises `SETTINGS_ENABLE_CONNECT_PROTOCOL=1` and upgrades HTTP/2 Extended CONNECT streams with `:protocol = websocket` to configured WebSocket upstreams alongside HTTP/1.1 upgrades. |
+
+| Shared gRPC HTTP/2 upstreams | `--grpc-shared-upstreams` | Multiplexes concurrent gRPC streams over a shared HTTP/2 connection per backend peer instead of opening a connection per call. |
+
+| QUIC BBR congestion control | `--h3-cc bbr` | Selects BBR (vs default `cubic`) for HTTP/3 QUIC connections, paired with configurable `ACK_FREQUENCY` (`--h3-ack-eliciting-threshold` default 8, `--h3-max-ack-delay-us` default 500) and fair 16 KiB round-robin stream pumping across concurrent H3 streams. |
+
+| LiteSpeed ESI assembly | `--esi-vhosts` | Assembles application ` ` templates for allowlisted virtual hosts while preserving page-cache isolation. |
+
+| Structured JSON access logs | `--access-log-format json` or `access_log_format = "json"` | Emits one JSON object per request (JSON Lines) for direct ingestion by log collectors, alongside default Apache/LiteSpeed Combined (`clf`). |
+
 ## TLS in one paragraph
 
 `hj-tls` builds one `rustls::ServerConfig` for TCP and QUIC, on aws-lc-rs. You map SNI directly to configured chains (no cert-name-match, like OLS), with dual ECDSA+RSA chains per name.
 
-Client verification uses the listener CA only, with CRL enforcement. Read TLS, ACME & OCSP for resumption (`--tls-session-tickets`, default 2; 0-RTT off) and reload.
+Client verification uses the listener CA only, with CRL enforcement. Read TLS, ACME & OCSP for resumption (`--tls-session-tickets`, default 1; 0-RTT off) and reload.
 
 ==============================================================================
 PAGE: Rewrite & .htaccess (https://httpjet.net/docs/rewrite)
@@ -2858,14 +2982,15 @@ SUMMARY: Every command, flag, and environment variable.
 
 # CLI reference
 
-One binary, four subcommands. You set persistent policy in XML. You set operational overrides on the command line. The serve flags are checked against the shipped v0.2.8 binary. Rows for optional features apply to builds that enable them.
+One binary, five subcommands. You set persistent policy in `httpjet.toml` or LiteSpeed XML. You set operational overrides on the command line. The serve flags are checked against the shipped v0.3.7-5 binary. Rows for optional features apply to builds that enable them.
 
 ## Subcommands
 
-           **httpjet** [--root DIR] <subcommand>
+           **httpjet** [--root DIR | --config FILE] <subcommand>
 ```
-httpjet --root /abs/root check [--strict]     # parse + summary + lint; --strict exits non-zero on lint errors (deploy gate)
-httpjet --root /abs/root serve [flags…]       # bind the configured listeners and serve
+httpjet init [-o httpjet.toml] [--force]     # scaffold a clean, commented starter httpjet.toml
+httpjet --config httpjet.toml check [--strict] # parse + summary + lint; --strict exits non-zero on lint errors (deploy gate)
+httpjet --config httpjet.toml serve [flags…]   # bind the configured listeners and serve (or --root /abs/lsws for XML)
 httpjet --root /abs/root lsphp [flags…]       # run a standalone persistent lsphp pool (the PHP half of a zero-downtime deploy)
 httpjet lsphp-reload [flags…]                 # ask a running pool to replace its worker generation without closing the listener
 httpjet --version                             # prints the installed version
@@ -2873,7 +2998,11 @@ httpjet --version                             # prints the installed version
 
 | Subcommand · flag | Default | Meaning |
 
-| `--root ` (global) | `/usr/local/lsws` | Server root containing `conf/httpd_config.xml`. Use an absolute path. |
+| `--root ` (global) | `/usr/local/lsws` | Server root containing `conf/httpd_config.xml` (or a directory containing `httpjet.toml`). Use an absolute path. |
+
+| `--config ` (global) | — | Explicit path to a native `httpjet.toml` configuration file (takes precedence over `--root` XML discovery). |
+
+| `init [-o FILE] [--force]` | `httpjet.toml` | Write a clean, commented starter `httpjet.toml`; refuses to overwrite an existing file unless `--force` is set. |
 
 | `check --strict` | off | Hard-error on shared docroots, missing docroots, mapped vhosts whose config did not load, and an unloadable first TLS listener; warn (never fail) on vhosts without an exact `vhostMap` domain, apex-without-www, wildcard map patterns, TLS over UDS, PROXY protocol on public binds, inert LiteSpeed elements, generic CGI contexts, unsupported auth forms. Geo rules without a db fail `check` even without `--strict`. Plain `check` prints the same lint lines, `vhost-map-fingerprint` and fast-memo verdicts; `--strict` only makes errors exit non-zero. |
 
@@ -2905,7 +3034,7 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --workers   | — | Number of accept-loop workers (SO_REUSEPORT sockets). Defaults to CPUs |
 
-| --no-core-pinning | off | Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs the process may run on (its affinity mask); this flag is the kill switch if pinned placement worsens tail latency |
+| --no-core-pinning | off | Do not pin the per-core io_uring transport threads to their CPU cores. Pinning is automatic (and only) when the worker count equals the number of CPUs the process may run on (its affinity mask). A busy TLS worker waiting for its CPU may temporarily use a sibling or small local cluster. This flag disables both the initial pinning and that adaptive placement |
 
 | --uring-ring   | coop | Sets io_uring ring mode: `coop`, `legacy`, or `defer`. Measured: see Performance . |
 
@@ -2915,19 +3044,31 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --h3-engine   | legacy | HTTP/3 request engine. The accelerated engine tries the shared on-core cache path before dispatching misses through the io_uring bridge Values: `legacy`, `accelerated`, `auto`. |
 
-| --h3-gso-segments   | 10 or 20 | Maximum HTTP/3 datagrams per GSO transmit. Defaults to 20 for accelerated or auto mode on x86_64; otherwise 10. Values: `10`, `20`. |
+| --h3-gso-segments   | 10, 20 or 48 | Maximum HTTP/3 datagrams per GSO transmit. When you set the accelerated or auto engine, the default is 48 on x86_64 and 20 on aarch64; otherwise 10. Values: `10`, `20`, `32`, `48`. |
 
-| --h3-send-batch   | 1 or 4 | UDP messages per send syscall. Defaults to 4 for accelerated or auto mode on x86_64; otherwise 1 (scalar sends). Values: `1`, `4`, `8`, `16`. |
+| --h3-send-batch   | 1, 4 or 16 | UDP messages per send syscall. When you set the accelerated or auto engine, the default is 16 on x86_64 and 4 on aarch64; otherwise 1 (scalar sends). Values: `1`, `4`, `8`, `16`. |
 
-| --h3-ack-eliciting-threshold   | 0 | Ask HTTP/3 peers that support QUIC ACK_FREQUENCY to acknowledge every N ack-eliciting packets instead of every second one. 0 (default) asks nothing |
+| --h3-ack-eliciting-threshold   | 8 | Ask HTTP/3 peers that support QUIC ACK_FREQUENCY for an acknowledgement after more than N ack-eliciting packets (8 asks for one on the ninth). 0 asks nothing |
 
-| --h3-max-ack-delay-us   | 1000 | The max_ack_delay requested along with --h3-ack-eliciting-threshold |
+| --h3-max-ack-delay-us   | 500 | The max_ack_delay (microseconds) requested along with --h3-ack-eliciting-threshold |
 
 | --no-multishot-accept | off | Disable multishot accept: submit one accept SQE per connection (the pre-multishot behavior) instead of one armed SQE per listener |
 
 | --http-uds   | — | Additionally serve plain HTTP on this unix domain socket (H1 + h2c prior knowledge, one accept core). Peers have no address: ACLs and logs see fabricated loopback and the access log renders `unix:` — the socket file's mode/owner is the real access boundary. A socket-activated fd at the same path (socket unit) is adopted for zero-downtime restarts |
 
 | --ktls [ ] | auto | Controls kernel TLS: `auto`, `on`, or `off`. TLS 1.3 only; validate first. |
+
+| --listener-mode   | — | Listener bind mode: `xml` uses configured listener addresses by default; `legacy` retains the explicit first-pair `--http-addr`/`--https-addr` launch |
+
+| --h2-header-table-size   | 4096 | HTTP/2 `SETTINGS_HEADER_TABLE_SIZE` advertised to peers (HPACK dynamic table size, up to 65536) |
+
+| --h2-websockets | off | Enable RFC 8441 WebSocket Extended CONNECT on HTTP/2 connections |
+
+| --h3-cc   | cubic | HTTP/3 QUIC congestion controller. Values: `cubic`, `bbr` |
+
+| --grpc-shared-upstreams | off | Share one multiplexed upstream HTTP/2 connection per gRPC backend peer |
+
+| --proxy-first-byte-route   | — | Start sending a sized proxy GET to the client when its first body bytes stall for 1 ms, instead of waiting for more. Repeat the flag for each `VHOST=/path` prefix. If the upstream fails after that, the response is cut off |
 
 | Security & limits |
 
@@ -2941,7 +3082,9 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --trusted-proxy-idle-max-conns   | 6000 | Above this many open connections, certified connections fall back to the normal idle floor (bounds idle state during a connection surge) |
 
-| --tls-session-tickets   | 2 | TLS 1.3 session tickets issued per full handshake (rustls default 2). 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs: Cloudflare's origin pull never resumes (`httpjet_tls_handshakes_resumed_total` stays 0), so the tickets only cost two records per handshake plus a cached copy of its client-cert chain |
+| --tls-session-tickets   | 1 | TLS 1.3 session tickets issued per full handshake. The default is 1 on listeners without client verification; listeners that verify client certificates always issue none. 0 stops minting them and shrinks the session cache to TLS 1.2 session IDs |
+
+| --tls-kx-classical | off | Use classical key exchange only (X25519, P-256, P-384) and leave out the hybrid post-quantum ML-KEM groups. Handshakes cost less CPU where post-quantum key exchange is not required |
 
 | --auth-user-file-roots   | (empty) | Extra directories (comma-separated) where a `.htaccess` AuthUserFile may live, besides the vhost docroot |
 
@@ -2953,11 +3096,17 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --php-socket   | /tmp/php8-httpjet.sock | Socket path for httpjet's OWN lsphp pool — deliberately separate from the production php8.sock so the two never contend |
 
+| --php-bin   | — | Override the lsphp binary path from the configuration, for isolated tests or a staged PHP build, without editing the LiteSpeed XML |
+
 | --lsphp-external   | — | EXTERNAL lsphp: connect to an lsphp master already listening on this socket (run by a separate `httpjet lsphp` process) instead of spawning one. Lets the web tier restart for a zero-downtime binary deploy without cold- starting PHP. Overrides --php-socket. Mutually exclusive with spawning |
 
 | --lsphp-generation-file   | — | Shared lsphp generation epoch used to invalidate pooled external connections after a supervisor reload or restart. When supplied with --lsphp-external, startup fails if the 16-byte mapping cannot be opened |
 
 | --php-max-process-time-ms   | — | Sets the PHP processing deadline. External pools return 504 only; workers stay wedged. |
+
+| --ack-first-paths   | (empty) | Comma-separated beacon PHP POST matchers (`PATH?PARAM` or segment-boundary `PATH`) answered `204` once written to PHP; response body/cookies/headers are discarded while script purges still execute |
+
+| --ack-first-max-inflight   | 32 | Maximum concurrent `--ack-first-paths` requests in flight; requests above the cap are served normally |
 
 | Page cache — you enable the tier, then size storage, then tune admission and vary rules. Most sites need only `--page-cache` plus memory sizing. |
 
@@ -3019,6 +3168,10 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --page-cache-stale-if-error-default-secs   | 0 | Stale-if-error window (seconds) applied when the app declares none: how long past freshness a public entry stays servable as a backend-5xx fallback (a brief lsphp/DB outage serves slightly-stale pages instead of error pages). 0 = off (the prior behavior: only an app-declared stale-if-error window arms the fallback) |
 
+| --page-cache-isolate-vhost-purges | off | Scope response `X-LiteSpeed-Purge` tags and `*` purges to the sending vhost (multi-tenant isolation; disables loopback `/__hj_cache_purge`) |
+
+| --esi-vhosts   | — | Comma-separated virtual host names allowed to assemble application LiteSpeed ESI templates |
+
 | XenForo capsules |
 
 | --xf-capsule | off | Enable XenForo public-shell capsules. Requires --page-cache; otherwise inert |
@@ -3053,6 +3206,8 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 
 | --buffered-work-min-bytes   | 0 | Encode a buffered response body of at least this many bytes in 64 KiB slices, yielding to other requests between slices so large encodings do not stall sibling connections on the worker. 0 disables slicing. |
 
+| --bridge-workers   | — | Tokio runtime threads for bridged requests (pipeline, LSAPI, proxy). Defaults to `--workers`; fewer threads reduce idle futex wake-ups on PHP-bound hosts |
+
 | Memory |
 
 | --mimalloc-trim-secs   | 120 | Interval (seconds) for the background mimalloc OS-trim that calls mi_collect(force) to hand retained/cold arena pages back to the OS (counters the swap retention seen in prod after a burst). 0 = disable |
@@ -3076,6 +3231,8 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 | --profile-token   | (empty) | Bearer secret required for profiling and sensitive metrics diagnostics. Empty disables those routes; ordinary metrics scraping stays available. Visible in /proc/*/cmdline; prefer `--profile-token-file` |
 
 | --profile-token-file   | — | File holding the --profile-token secret (single-link regular file owned by root or the serving user, no group/other permissions). Conflicts with `--profile-token`. |
+
+| --access-log-format   | — | Access log line format: `clf` (Apache/LiteSpeed Combined) or `json` (structured JSON Lines) |
 
 | Admin API |
 
@@ -3102,6 +3259,14 @@ Type to filter; click a group to narrow. Defaults are the binary's; *(empty)* me
 | --waf-concurrency   | 128 | Caps concurrent sidecar inspections. |
 
 | --waf-fail-open | off | Continue when the configured WAF sidecar is unavailable or malformed. Default is fail-closed (503); this weaker policy requires explicit opt-in |
+
+| --waf-modsecurity-library   | — | Absolute path to the native ModSecurity v3 shared library (`libmodsecurity.so`, GNU/libc builds) |
+
+| --waf-modsecurity-rules   | — | Absolute path to a ModSecurity v3 rule file (may include OWASP CRS) |
+
+| --waf-modsecurity-response | off | Run ModSecurity v3 response phases (requires bounded identity responses) |
+
+| --waf-response-body-max   | — | Maximum ModSecurity v3 response body inspected in bytes (default 65536, maximum 1048576) |
 
 | ACME (--features acme) |
 
@@ -3201,10 +3366,10 @@ SUMMARY: Measured speed and how it was measured.
 
 httpjet is fast — and these docs are strict about *where* the time goes. Every figure names its regime, because a **loopback benchmark** (synthetic, on-box, PGO build) is not the same thing as **production telemetry** (real CDN-fronted traffic). The historical production samples describe one site and traffic mix; they are not a prediction for every deployment.
 
-        1,465.8 k rps   0.2.8 H2 empty body, dedicated lab, 10-round matched (+6.6% vs 0.2.7)
-        145.0 k rps   0.2.8 HTTP/3 empty body, dedicated lab, 10-round matched (+15.9% vs 0.2.7)
-        +658.5 %   0.2.8 H2 cookied guest page-cache hit RPS vs 0.2.7 (863.5k req/s, p99 −76.9%)
-        52.1 k rps   0.2.8 PHP/LSAPI over H1, dedicated lab, 10-round matched (+11.2% vs 0.2.7)
+        1.95M  req/s   0.3.7-5 HTTP/2 empty response, p99 0.192 ms
+        548.4k  req/s   0.3.7-5 HTTP/3 empty response, p99 0.867 ms
+        1.49M  req/s   0.3.7-5 HTTP/2 cached page with a guest cookie, p99 0.617 ms
+        81.3k  req/s   0.3.7-5 HTTP/1.1 PHP over LSAPI, p99 0.775 ms
         40 ×   cache hit vs the same page through PHP
         0.2 %   httpjet's request phases, June 2026 production telemetry
         1.55 IPC   h2 hit path at saturation, June 2026 (hardware counters)
@@ -3220,9 +3385,9 @@ Loopback removes the external network and CDN, but a test may still include TLS 
 
 ## Performance across builds — interactive presentation
 
-The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5 through 0.3.2 runs on November 22–December 3. Dashed segments mark the boundary between runs.
+The **Release Speed Curve** shows the November 21 sweep and the separate 0.2.5 through 0.3.7-5 runs on November 22–December 23. Dashed segments mark the boundary between runs.
 
-Each run used a dedicated `c4-highmem-8` VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Explore the charts, build slides, or comparison view.
+Each run used a dedicated `c4-highmem-8` VM, loopback traffic, four vCPUs per side, the same workloads, and interleaved rounds. Raw medians come from each dated run. The normalized view chains changes measured on the same VM. Select a point to open its build in the explorer.
 
 ## Where the time actually goes
 
@@ -3316,6 +3481,640 @@ Memo alone, instructions/request, frozen non-PGO binary, SINGULARITY loopback, 1
 | H3 | 98,293 | 68,024 | **−30.8%** |
 
 Instructions show less native cache-hit work here. They count user-mode PMU over warmup plus measurement. They show no whole-machine CPU saving. Throughput and tails mixed under compiler load. The shipped claim therefore rests on the x86 ABBA. Source: `docs/pagecache-response-memo-experiment.md` in the source tree.
+
+## 0.3.7-5 (bb621ef3) · HTTP/1.1, HTTP/2 and HTTP/3 (December 23, 2026)
+
+HTTPJet `0.3.7-5` (commit `bb621ef3`) is the first public release of 0.3.7. It closes a security gap: `httpjet.toml` logins and rate limits now also apply to pages reached through an `.htaccess` rewrite. It also gives the serving threads a shorter scheduler slice so that they wait less behind busy PHP workers, and fixes HTTP/2 and HTTP/3 delivery, certificate renewal and `httpjet.toml` checks. These tests did not run PHP beside the other workloads, so they do not measure the slice change on a busy server.
+
+We trained v0.3.6 (`d328e0a0`) and v0.3.7-5 (`bb621ef3`) separately with 84,000 requests each on one `c4-highmem-8` Spot VM (`rustc 1.100.1`). Four vCPUs ran the server and four ran the clients over loopback TLS. We alternated the order of the builds in ten pairs per workload. The 17 workloads completed **53,200,000 requests without errors**. Medians exclude the four same-build control pairs (21,280,000 requests).
+
+Rates are medians across rounds. Arrows show 0.3.6 → 0.3.7-5. Lower latency and CPU time are better. CPU excludes PHP and the client. We call a change clear when it points the same way in at least nine of the ten pairs and is larger than the usual difference between two runs of the same build. This VM was slower than the one from December 19: the same 0.3.6 source reached 1.98M empty HTTP/2 responses per second here and 2.14M there. Compare versions only within one run.
+
+### HTTP/1.1 and HTTP/2 on the Spot VM
+
+Throughput was level with 0.3.6: none of the ten changes is clear. The largest, 64 KiB H2 at +8.55% with p99 down 21.27%, won only 8 of 10 pairs. Tail latency fell clearly on three H2 workloads: empty responses (p99 **−14.89%**), rewrite rules (**−9.32%**) and static 1 KiB files (**−4.44%**), each in 10 of 10 pairs. Server CPU per request rose clearly on six workloads: H1 static +1.04%, H1 rewrite rules +1.23%, H1 PHP +1.40%, H2 static 1 KiB +2.21%, H2 cached page with cookie +2.41% and H2 PHP +2.74%. Median latency rose by about 1 µs for empty and static 1 KiB H2 responses.
+
+| Workload | 0.3.6 req/s | 0.3.7-5 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H2 empty body | 1,982,379 | 1,953,101 | −1.48% | 0.077 → 0.078 | 0.225 → 0.192 | 0.96 → 0.97 |
+
+| H2 static 1 KiB | 1,700,845 | 1,707,182 | +0.37% | 0.089 → 0.090 | 0.248 → 0.237 | 1.18 → 1.20 |
+
+| H2 static 64 KiB | 160,112 | 173,794 | +8.55% | 0.951 → 0.886 | 2.210 → 1.740 | 16.22 → 16.33 |
+
+| H2 rewrite rules | 1,297,711 | 1,299,730 | +0.16% | 0.120 → 0.120 | 0.199 → 0.180 | 0.97 → 0.98 |
+
+| H2 cached page | 1,514,502 | 1,505,292 | −0.61% | 0.288 → 0.285 | 0.587 → 0.622 | 0.68 → 0.69 |
+
+| H2 cached page with cookie | 1,496,438 | 1,493,484 | −0.20% | 0.289 → 0.288 | 0.576 → 0.617 | 0.68 → 0.69 |
+
+| H1 static 1 KiB | 446,733 | 447,300 | +0.13% | 0.208 → 0.208 | 0.395 → 0.364 | 6.19 → 6.26 |
+
+| H1 rewrite rules | 414,569 | 412,993 | −0.38% | 0.225 → 0.225 | 0.360 → 0.380 | 6.28 → 6.36 |
+
+| H1 PHP | 81,687 | 81,308 | −0.46% | 0.457 → 0.466 | 0.773 → 0.775 | 19.64 → 19.92 |
+
+| H2 PHP | 80,666 | 79,597 | −1.33% | 1.540 → 1.565 | 1.910 → 1.945 | 18.55 → 19.05 |
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v037-h12-throughput — H1/H2 median throughput, 0.3.6 vs 0.3.7-5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v037-h12-p99 — H1/H2 median p99 latency, 0.3.6 vs 0.3.7-5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### HTTP/3 on the Spot VM
+
+We used the same Rust Quinn / Hyperium `h3` client as for 0.3.6 (4 threads, 96 connections, 4 streams each, one untimed warm-up request per connection, every body checked). Server CPU per request fell clearly for 64 KiB files (**−3.83%**), empty responses (**−2.56%**) and static 1 KiB files (**−2.32%**), each in 10 of 10 pairs. H3 PHP is the only workload with a clear throughput change: **+1.31%** (9 of 10 pairs) with p50 down 1.99%, but it used 2.33% more CPU. The other H3 changes are not clear.
+
+| Workload | 0.3.6 req/s | 0.3.7-5 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H3 empty body | 541,249 | 548,361 | +1.31% | 0.672 → 0.675 | 0.870 → 0.867 | 4.28 → 4.17 |
+
+| H3 static 1 KiB | 442,801 | 450,550 | +1.75% | 0.814 → 0.811 | 1.102 → 1.088 | 5.94 → 5.80 |
+
+| H3 rewrite rules | 219,836 | 221,246 | +0.64% | 1.699 → 1.700 | 2.122 → 2.043 | 6.38 → 6.27 |
+
+| H3 cached page | 200,325 | 199,213 | −0.56% | 1.874 → 1.881 | 2.247 → 2.269 | 6.83 → 6.74 |
+
+| H3 cached page with cookie | 196,188 | 195,810 | −0.19% | 1.904 → 1.905 | 2.298 → 2.294 | 6.85 → 6.72 |
+
+| H3 PHP | 50,369 | 51,029 | +1.31% | 7.587 → 7.436 | 9.310 → 9.344 | 46.46 → 47.54 |
+
+| H3 static 64 KiB | 47,873 | 47,132 | −1.55% | 7.005 → 6.986 | 15.615 → 15.410 | 80.31 → 77.23 |
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v037-h3-throughput — H3 median throughput, 0.3.6 vs 0.3.7-5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v037-h3-p99 — H3 median p99 latency, 0.3.6 vs 0.3.7-5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### Method and receipts
+
+Each server ran alone with four workers, 16 PHP children, and a RAM page cache. Every timed load followed two seconds of low server CPU (
+
+### Production-host loopback comparison (v0.3.7-5, 8 workers, PGO, December 23, 2026)
+
+| Workload | Shape | httpjet 0.3.7-5 | nginx 1.30.4 | OpenLiteSpeed |
+
+| Static 1 KiB H2 (`c=50`) | sprint | **500.5k req/s** (482–593k, 0.265 ms p50) | 171.3k req/s (154–206k, 2.256 ms p50) | 435.6k req/s (362–474k, 0.471 ms p50) |
+
+| Static 1 KiB H2 (`c=50`) | warmed | **898.7k req/s** (491–929k, 0.269 ms p50) | 304.1k req/s (283–305k, 1.335 ms p50) | 549.1k req/s (512–570k, 0.588 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | sprint | **228.8k req/s** (197–245k, 0.120 ms p50) | 137.1k req/s (129–163k, 0.265 ms p50) | 216.5k req/s (191–225k, 0.171 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | warmed | **290.2k req/s** (283–293k, 0.148 ms p50) | 237.9k req/s (202–240k, 0.200 ms p50) | 223.1k req/s (219–234k, 0.181 ms p50) |
+
+| Static 1 KiB H3 (`c=50`) | sprint | **86.9k req/s** (70–96k, 1.773 ms p50) | 76.5k req/s (72–87k, 2.072 ms p50) | not measured |
+
+| Static 64 KiB H2 (`c=50`) | sprint | **104.4k req/s** (93–113k, 1.894 ms p50) | 31.7k req/s (27–35k, 14 ms p50) | 70.1k req/s (63–73k, 4.170 ms p50) |
+
+| Static 64 KiB H2 (`c=50`) | warmed | **131.8k req/s** (132–134k, 1.939 ms p50) | 60.1k req/s (56–71k, 6.118 ms p50) | 79.1k req/s (78–81k, 4.106 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | sprint | **84.7k req/s** (76–93k, 0.451 ms p50) | 32.2k req/s (27–40k, 1.412 ms p50) | 71.2k req/s (63–74k, 0.568 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | warmed | **95.2k req/s** (92–97k, 0.460 ms p50) | 63.7k req/s (56–67k, 0.596 ms p50) | 74.7k req/s (73–75k, 0.589 ms p50) |
+
+| Static 64 KiB H3 (`c=50`) | sprint | **22.8k req/s** (21–23k, 7.809 ms p50) | 13.9k req/s (14–14k, 19 ms p50) | not measured |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | sprint | **405.2k req/s** (349–487k, 0.531 ms p50) | 157.3k req/s (131–173k, 4.309 ms p50) | 347.1k req/s (315–381k, 0.711 ms p50) |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | warmed | **738.9k req/s** (472–905k, 0.622 ms p50) | 287.7k req/s (283–295k, 3.139 ms p50) | 562.7k req/s (562–592k, 1.130 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | sprint | **199.2k req/s** (186–222k, 0.270 ms p50) | 128.7k req/s (112–143k, 0.530 ms p50) | 182.6k req/s (158–197k, 0.353 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | warmed | **260.2k req/s** (257–263k, 0.305 ms p50) | 198.8k req/s (195–258k, 0.383 ms p50) | 220.0k req/s (199–227k, 0.373 ms p50) |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | sprint | 343.1k req/s (293–379k, 0.670 ms p50) | 149.2k req/s (137–194k, 4.601 ms p50) † | **347.8k req/s** (285–403k, 0.751 ms p50) † |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | warmed | **669.4k req/s** (544–781k, 0.676 ms p50) | 340.6k req/s (289–359k, 2.052 ms p50) † | 535.5k req/s (460–537k, 1.241 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | sprint | **220.0k req/s** (164–232k, 0.310 ms p50) | 117.0k req/s (106–135k, 0.569 ms p50) † | 208.5k req/s (177–231k, 0.285 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | warmed | **249.8k req/s** (203–260k, 0.320 ms p50) | 241.6k req/s (219–257k, 0.420 ms p50) † | 221.3k req/s (218–247k, 0.318 ms p50) † |
+
+| New TLS connection per request, 1 KiB H1 (`c=50`) | sprint | **1.6k req/s** (1.5–1.6k, 31 ms p50) | 1.5k req/s (1.5–1.6k, 32 ms p50) | 1.1k req/s (1.0–1.1k, 47 ms p50) |
+
+> [Benchmark Chart: v037-loopback-servers — httpjet 0.3.7-5, nginx and OpenLiteSpeed on one host (December 23, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s)]
+
+The servers rotated order over 9 short rounds and 3 warmed rounds. Short runs use fresh TLS 1.3 connections and a fresh httpjet process. Warmed runs measure ten seconds after two seconds of warm-up. Each cell gives the median, range and median p50. Bold marks the highest rate.
+
+† On the heavy rows only httpjet reads the `.htaccess` rules. nginx serves a plain file and OpenLiteSpeed has rewriting disabled in this run.
+
+We repeated the heavy test with OpenLiteSpeed rewriting and access logs enabled. H2 sprint rates were 176.3k for OpenLiteSpeed and 306.4k for httpjet. H2 warmed rates were 286.6k for OpenLiteSpeed and 750.9k for httpjet. H1 sprint rates were 125.6k for OpenLiteSpeed and 167.6k for httpjet. H1 warmed rates were 170.8k for OpenLiteSpeed and 284.9k for httpjet.
+
+In the main run httpjet and nginx log requests. OpenLiteSpeed does not. httpjet issues one TLS ticket per connection. The others issue none.
+
+The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. The load generator and servers shared one host, so the results depend on local load.
+
+Two earlier runs the same day were set aside because of a fault in our test setup: a file watcher on the test host slowed the load generator’s own log. In a controlled test the same httpjet build served 417k and 433k small HTTP/2 files per second with the fault, and 687k and 950k without it. The set-aside results are run 1 (JSON) and run 2 (JSON) .
+
+Do not compare these rates with the 0.3.6 three-server table. That run probably had the same fault, and it used Linux 7.3.9 instead of 7.4.0.
+
+summary (JSON) · OpenLiteSpeed with rules on (JSON) · static rows, warmed (TSV) · static rows, sprint (TSV) · /robots.txt rows, warmed (TSV) · /robots.txt rows, sprint (TSV) · /robots.txt rows, sprint (rules on) (TSV) · /robots.txt rows, warmed (rules on) (TSV)
+
+## 0.3.6 (d328e0a0) · HTTP/1.1, HTTP/2 and HTTP/3 (December 19, 2026)
+
+HTTPJet `0.3.6` (commit `d328e0a0`) ships the 2026-12-13 security review remediation, all 19 Wave 7 bug fixes (`B1`–`B19`), Waves 8–10 transport/H2/H3/cache/LSAPI/proxy optimizations, the on-core LSAPI concurrency fix, and Round-3 performance improvements: vendored `quinn-proto 0.11.19` with an O(1) `SentPacketQueue` and pooled `Send` streams, 64-way sharded on-core H3 response state with lazy expiry tracking, TLS 1.3 `NewSessionTicket` and `close_notify` coalescing with turn-1 `sendmsg`, linear `memcmp` HPACK lookup, single-pass cookie joining with `PublicPageHit` shared H2 headers, and a routed `.htaccess` prefix memo.
+
+We trained v0.3.5 (`f4f9ab8c`) and `0.3.6` (`d328e0a0`) separately with 84,000 requests each on one `c4-highmem-8` Spot VM (`rustc 1.100.1`). Four vCPUs ran the server and four ran the clients over loopback TLS. We alternated the order of the builds in ten pairs per workload. The 17 workloads completed **53,200,000 requests without errors**. Medians exclude the four same-build control pairs (21,280,000 requests).
+
+Rates are medians across rounds. Arrows show 0.3.5 → 0.3.6. Lower latency and CPU time are better. CPU excludes PHP and the client.
+
+### HTTP/1.1 and HTTP/2 on the Spot VM
+
+HTTP/1.1 and HTTP/2 throughput stayed within ~1–2% of `v0.3.5` while tail latencies tightened across cookied cache H2 (**−12.04%** p99, 0.652 → 0.574 ms), 64 KiB H2 (**−7.73%** p99, −4.47% p50, +0.99% RPS), cached page H2 (**−5.04%** p99), and H1 static/rewrite (−3.73% and −3.11% p99). Rewrite-heavy H2 gained +0.98% RPS (7/10 pairs). PHP H1 (−2.24%), cookied cache H2 (−1.26%), and PHP H2 (−1.21%) were slightly slower on throughput.
+
+| Workload | 0.3.5 req/s | 0.3.6 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H2 empty body | 2,133,602 | 2,137,314 | +0.17% | 0.070 → 0.070 | 0.220 → 0.222 | 0.90 → 0.92 |
+
+| H2 static 1 KiB | 1,833,417 | 1,819,908 | −0.74% | 0.083 → 0.084 | 0.246 → 0.248 | 1.17 → 1.19 |
+
+| H2 static 64 KiB | 169,968 | 171,659 | +0.99% | 0.952 → 0.909 | 2.070 → 1.910 | 16.90 → 16.75 |
+
+| H2 rewrite rules | 1,385,412 | 1,399,034 | +0.98% | 0.113 → 0.112 | 0.198 → 0.195 | 0.97 → 0.97 |
+
+| H2 cached page | 1,582,245 | 1,584,621 | +0.15% | 0.268 → 0.266 | 0.625 → 0.593 | 0.70 → 0.70 |
+
+| H2 cached page with cookie | 1,589,910 | 1,569,898 | −1.26% | 0.269 → 0.269 | 0.652 → 0.574 | 0.69 → 0.70 |
+
+| H1 static 1 KiB | 478,573 | 475,541 | −0.63% | 0.192 → 0.193 | 0.375 → 0.361 | 6.03 → 5.99 |
+
+| H1 rewrite rules | 441,828 | 439,453 | −0.54% | 0.209 → 0.210 | 0.370 → 0.358 | 6.22 → 6.13 |
+
+| H1 PHP | 81,023 | 79,208 | −2.24% | 0.464 → 0.471 | 0.818 → 0.820 | 19.96 → 20.50 |
+
+| H2 PHP | 78,683 | 77,731 | −1.21% | 1.580 → 1.600 | 1.940 → 1.985 | 19.55 → 19.66 |
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v036-h12-throughput — H1/H2 median throughput, 0.3.5 vs 0.3.6 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v036-h12-p99 — H1/H2 median p99 latency, 0.3.5 vs 0.3.6 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### HTTP/3 on the Spot VM
+
+Measured with the canonical 4-thread, 96-socket Rust Quinn / Hyperium `h3` client (96 connections, 4 streams each, one warm-up per connection excluded from the timer, all bodies verified). All four core HTTP/3 serving workloads won **10 out of 10** paired rounds with **+5.57% to +11.97%** higher throughput and **−13.70% to −15.25%** lower server CPU per request: static 1 KiB H3 jumped 418,746 → 468,860 req/s (**+11.97%**, p50 −12.40%, p99 −11.27%), rewrite-heavy H3 rose +7.09% (−14.98% CPU), cached page H3 rose +7.03% (−15.25% CPU), and cookied cache H3 rose +5.57% (−14.18% CPU). 64 KiB H3 gained +4.80% RPS with p99 down −14.30%, empty H3 rose +0.94%, and PHP H3 was −1.68%.
+
+| Workload | 0.3.5 req/s | 0.3.6 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H3 empty body | 574,456 | 579,846 | +0.94% | 0.635 → 0.634 | 0.850 → 0.847 | 4.20 → 4.20 |
+
+| H3 static 1 KiB | 418,746 | 468,860 | +11.97% | 0.880 → 0.771 | 1.219 → 1.082 | 6.83 → 5.89 |
+
+| H3 rewrite rules | 213,504 | 228,650 | +7.09% | 1.760 → 1.635 | 2.158 → 2.023 | 7.47 → 6.35 |
+
+| H3 cached page | 194,087 | 207,737 | +7.03% | 1.925 → 1.797 | 2.391 → 2.239 | 7.93 → 6.72 |
+
+| H3 cached page with cookie | 192,290 | 203,010 | +5.57% | 1.956 → 1.832 | 2.427 → 2.300 | 7.92 → 6.79 |
+
+| H3 PHP | 48,869 | 48,046 | −1.68% | 7.815 → 7.938 | 9.520 → 9.697 | 48.66 → 49.47 |
+
+| H3 static 64 KiB | 49,264 | 51,628 | +4.80% | 6.082 → 6.576 | 17.487 → 14.985 | 77.39 → 74.86 |
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v036-h3-throughput — H3 median throughput, 0.3.5 vs 0.3.6 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v036-h3-p99 — H3 median p99 latency, 0.3.5 vs 0.3.6 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### Method and receipts
+
+Each server ran alone with four workers, 16 PHP children, and a RAM page cache. Every timed load followed two seconds of low server CPU (
+
+### Production-host loopback comparison (v0.3.6, 8 workers, PGO, December 19, 2026)
+
+| Workload | Shape | httpjet 0.3.6 | nginx 1.30.4 | OpenLiteSpeed |
+
+| Static 1 KiB H2 (`c=50`) | sprint | **440.0k req/s** (403–519k, 0.352 ms p50) | 148.3k req/s (132–195k, 2.609 ms p50) | 385.4k req/s (368–421k, 0.493 ms p50) |
+
+| Static 1 KiB H2 (`c=50`) | warmed | **581.6k req/s** (567–617k, 0.391 ms p50) | 235.7k req/s (198–278k, 1.567 ms p50) | 429.4k req/s (390–441k, 0.675 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | sprint | **211.5k req/s** (181–223k, 0.124 ms p50) | 142.3k req/s (122–167k, 0.263 ms p50) | 198.4k req/s (170–207k, 0.190 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | warmed | **233.1k req/s** (223–238k, 0.149 ms p50) | 176.1k req/s (120–213k, 0.235 ms p50) | 204.7k req/s (132–209k, 0.199 ms p50) |
+
+| Static 1 KiB H3 (`c=50`) | sprint | **86.5k req/s** (79–98k, 1.796 ms p50) | 74.7k req/s (73–88k, 2.038 ms p50) | not measured |
+
+| Static 64 KiB H2 (`c=50`) | sprint | **92.9k req/s** (92–99k, 2.244 ms p50) | 31.6k req/s (25–35k, 15 ms p50) | 65.7k req/s (32–69k, 4.115 ms p50) |
+
+| Static 64 KiB H2 (`c=50`) | warmed | **113.4k req/s** (112–115k, 2.358 ms p50) | 55.3k req/s (51–70k, 6.877 ms p50) | 74.7k req/s (73–76k, 4.158 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | sprint | **79.3k req/s** (77–88k, 0.437 ms p50) | 29.1k req/s (25–42k, 1.587 ms p50) | 68.7k req/s (57–72k, 0.581 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | warmed | **86.1k req/s** (82–86k, 0.435 ms p50) | 60.3k req/s (45–62k, 0.623 ms p50) | 72.4k req/s (71–73k, 0.615 ms p50) |
+
+| Static 64 KiB H3 (`c=50`) | sprint | **21.3k req/s** (21–23k, 8.304 ms p50) | 13.5k req/s (13–14k, 19 ms p50) | not measured |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | sprint | **352.6k req/s** (292–397k, 0.745 ms p50) | 140.1k req/s (121–169k, 4.603 ms p50) | 311.9k req/s (260–344k, 0.872 ms p50) |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | warmed | **620.2k req/s** (556–630k, 0.781 ms p50) | 288.8k req/s (280–307k, 1.955 ms p50) | 456.9k req/s (381–501k, 1.281 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | sprint | 174.6k req/s (160–211k, 0.248 ms p50) | 107.8k req/s (98–133k, 0.672 ms p50) | **176.2k req/s** (164–193k, 0.379 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | warmed | **245.0k req/s** (188–245k, 0.316 ms p50) | 222.8k req/s (108–229k, 0.387 ms p50) | 187.6k req/s (178–203k, 0.416 ms p50) |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | sprint | 306.8k req/s (274–335k, 0.887 ms p50) | 148.0k req/s (128–171k, 4.529 ms p50) † | **320.5k req/s** (279–346k, 0.858 ms p50) † |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | warmed | **511.0k req/s** (496–573k, 0.950 ms p50) | 279.9k req/s (260–299k, 2.681 ms p50) † | 474.4k req/s (366–533k, 1.146 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | sprint | 167.9k req/s (162–193k, 0.321 ms p50) | 109.2k req/s (100–128k, 0.683 ms p50) † | **193.1k req/s** (163–205k, 0.323 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | warmed | **235.4k req/s** (206–236k, 0.332 ms p50) | 229.4k req/s (224–230k, 0.368 ms p50) † | 208.3k req/s (164–224k, 0.354 ms p50) † |
+
+| New TLS connection per request, 1 KiB H1 (`c=50`) | sprint | 1.5k req/s (1.5–1.5k, 33 ms p50) | **1.5k req/s** (1.4–1.6k, 31 ms p50) | 1.1k req/s (1.0–1.1k, 47 ms p50) |
+
+> [Benchmark Chart: v036-loopback-servers — httpjet 0.3.6, nginx and OpenLiteSpeed on one host (December 19, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s)]
+
+The servers rotated order over 9 short rounds and 3 warmed rounds. Short runs use fresh TLS 1.3 connections and a fresh httpjet process. Warmed runs measure ten seconds after two seconds of warm-up. Each cell gives the median, range and median p50. Bold marks the highest rate.
+
+† On the heavy rows only httpjet reads the `.htaccess` rules. nginx serves a plain file and OpenLiteSpeed has rewriting disabled in this run.
+
+We repeated the heavy test with OpenLiteSpeed rewriting and access logs enabled. H2 sprint rates were 205.0k for OpenLiteSpeed and 301.8k for httpjet. H2 warmed rates were 274.5k for OpenLiteSpeed and 567.0k for httpjet. H1 sprint rates were 138.7k for OpenLiteSpeed and 168.0k for httpjet. H1 warmed rates were 172.1k for OpenLiteSpeed and 232.5k for httpjet.
+
+In the main run httpjet and nginx log requests. OpenLiteSpeed does not. httpjet issues one TLS ticket per connection. The others issue none.
+
+The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. The load generator and servers shared one host, so the results depend on local load.
+
+Added December 23: a file watcher on the test host probably slowed the load generator in this run, so the rates for small files may be too low for every server.
+
+summary (JSON) · OpenLiteSpeed with rules on (JSON) · static rows, warmed (TSV) · static rows, sprint (TSV) · /robots.txt rows, warmed (TSV) · /robots.txt rows, sprint (TSV) · /robots.txt rows, sprint (rules on) (TSV) · /robots.txt rows, warmed (rules on) (TSV)
+
+## 0.3.5 (f4f9ab8) · HTTP/1.1, HTTP/2 and HTTP/3 (December 13, 2026)
+
+For 64 KiB HTTP/3 responses, p50 fell 5.08% while p99 rose 38.84%. A longer repeat narrowed the p99 increase to 5.11%. The file-backed tests below show how the workload mix affects throughput.
+
+We trained v0.3.4 and v0.3.5 separately with 84,000 requests each on one `c4-highmem-8` Spot VM. Four vCPUs ran the server and four ran the clients over loopback TLS. The portable packages use different compiler settings.
+
+We alternated the order of the builds in ten pairs per workload. The 17 workloads completed **53,200,000 requests without errors**. Medians exclude the four same-build control pairs (21,280,000 requests).
+
+Rates are medians across rounds. Arrows show v0.3.4 → v0.3.5. Lower latency and CPU time are better. p50 is the median. At p99, 99% of requests have finished. CPU excludes PHP and the client.
+
+### HTTP/1.1 and HTTP/2 on the Spot VM
+
+HTTP/2 served 2.20 million empty responses per second, up 1.72%. With a 1 KiB file, HTTP/2 throughput fell 1.63% and p99 fell 4.89%. For a 64 KiB file the median HTTP/2 p99 fell 13.48%, but only five of ten pairs improved. The same-build controls varied by a similar amount.
+
+| Workload | 0.3.4 req/s | 0.3.5 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H2 empty body | 2,160,597 | 2,197,697 | +1.72% | 0.069 → 0.069 | 0.230 → 0.226 | 0.90 → 0.89 |
+
+| H2 static 1 KiB | 1,860,375 | 1,830,095 | −1.63% | 0.082 → 0.082 | 0.245 → 0.234 | 1.15 → 1.12 |
+
+| H2 static 64 KiB | 175,603 | 178,195 | +1.48% | 0.918 → 0.837 | 1.855 → 1.605 | 16.37 → 16.22 |
+
+| H2 rewrite rules | 1,394,434 | 1,402,312 | +0.56% | 0.111 → 0.111 | 0.196 → 0.192 | 0.93 → 0.92 |
+
+| H2 cached page | 1,599,937 | 1,618,036 | +1.13% | 0.265 → 0.267 | 0.584 → 0.594 | 0.67 → 0.66 |
+
+| H2 cached page with cookie | 1,595,490 | 1,612,145 | +1.04% | 0.267 → 0.268 | 0.583 → 0.589 | 0.66 → 0.66 |
+
+| H1 static 1 KiB | 491,724 | 489,204 | −0.51% | 0.188 → 0.189 | 0.361 → 0.379 | 5.93 → 5.94 |
+
+| H1 rewrite rules | 449,495 | 452,351 | +0.64% | 0.205 → 0.205 | 0.369 → 0.348 | 6.11 → 6.05 |
+
+| H1 PHP | 82,312 | 82,733 | +0.51% | 0.449 → 0.455 | 0.828 → 0.797 | 19.49 → 19.59 |
+
+| H2 PHP | 79,876 | 80,664 | +0.99% | 1.565 → 1.550 | 1.905 → 1.900 | 18.95 → 18.94 |
+
+We used `h2load` on fresh connections and checked status counts and byte totals. Separate probes verified bodies and cache hits. The 37 KB cached page was public, including requests with a guest cookie.
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v035-h12-throughput — H1/H2 median throughput, 0.3.4 vs 0.3.5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v035-h12-p99 — H1/H2 median p99 latency, 0.3.4 vs 0.3.5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### HTTP/3 on the Spot VM
+
+The p99 for 64 KiB files rose in eight of ten pairs. PHP p99 rose in all ten. The 1 KiB test changed little.
+
+| Workload | 0.3.4 req/s | 0.3.5 req/s | Change | p50 (ms) | p99 (ms) | CPU ( µs /req) |
+
+| H3 empty body | 591,111 | 594,773 | +0.62% | 0.625 → 0.626 | 0.837 → 0.841 | 4.10 → 4.11 |
+
+| H3 static 1 KiB | 429,676 | 428,279 | −0.33% | 0.863 → 0.864 | 1.135 → 1.124 | 6.57 → 6.59 |
+
+| H3 rewrite rules | 218,634 | 218,859 | +0.10% | 1.722 → 1.725 | 2.115 → 2.117 | 7.18 → 7.21 |
+
+| H3 cached page | 198,989 | 198,217 | −0.39% | 1.886 → 1.892 | 2.309 → 2.332 | 7.66 → 7.69 |
+
+| H3 cached page with cookie | 196,551 | 195,095 | −0.74% | 1.920 → 1.921 | 2.375 → 2.381 | 7.68 → 7.68 |
+
+| H3 PHP | 50,927 | 50,451 | −0.93% | 7.486 → 7.598 | 8.565 → 9.214 | 47.22 → 47.00 |
+
+| H3 static 64 KiB | 51,024 | 51,413 | +0.76% | 6.633 → 6.296 | 11.453 → 15.901 | 75.56 → 76.12 |
+
+Both tags used the same rebuilt Quinn and Hyperium h3 client. The timer started after one warm-up on each of 96 connections with four streams apiece. We verified every response body. CPU includes warm-up and connection handling.
+
+**Longer 64 KiB test.** Increasing the measured requests per build per round from 8,000 to 80,000 reduced the p99 difference from +38.84% to +5.11% (10.195 → 10.716 ms). Eight of ten pairs still had a higher p99. The median absolute difference between identical builds was 7.12%. All 28 repeat measurements (TSV)
+
+Medians (TSV) · All ten pairs (TSV)
+
+> [Benchmark Chart: v035-h3-throughput — H3 median throughput, 0.3.4 vs 0.3.5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+> [Benchmark Chart: v035-h3-p99 — H3 median p99 latency, 0.3.4 vs 0.3.5 (Dedicated c4-highmem-8 Spot VM · 10 interleaved pairs · 4 server and 4 client vCPUs · PGO)]
+
+### Native x86-64 and ARM64 builds
+
+Two origin hosts ran each version on private loopback listeners using one worker, private PHP pools and file-backed caches. Thirteen workloads ran over all three protocols with one or eight requests in flight. The hosts continued serving normal traffic.
+
+| Scope | Requests per build | Throughput | Typical p50 | Typical p99 | CPU/request |
+
+| Both hosts | 2,808,000 | +30.59% | −16.91% | −16.34% | −35.07% |
+
+| x86-64 | 1,404,000 | +23.52% | −17.53% | −18.10% | −35.03% |
+
+| ARM64 | 1,404,000 | +33.45% | −15.82% | −15.01% | −35.08% |
+
+| HTTP/1.1 | 936,000 | +32.99% | −17.53% | −17.03% | −35.84% |
+
+| HTTP/2 | 936,000 | +26.34% | −12.30% | −14.72% | −29.88% |
+
+| HTTP/3 | 936,000 | +32.16% | −20.76% | −19.01% | −37.89% |
+
+Each configuration ran ten pairs of 1,800 requests. Throughput uses summed time. Each latency delta is the median of the paired changes per configuration, then the median across configurations. Resampling whole rounds 5,000 times gave a 95% interval of +29.78% to +31.39% for combined throughput.
+
+Throughput rose 94.4% for a rewritten static file and 88.3% for a 16 KiB range. A small file at a fixed URL gained just 0.5%. The lab above used a RAM cache and more concurrency.
+
+Totals and intervals (TSV) · Native measurements and controls (TSV)
+
+### How to read the differences
+
+The largest rate changes were +1.72% for empty HTTP/2 responses and −1.63% for 1 KiB HTTP/2 files. Median absolute differences between identical builds were 2.64% and 1.99% respectively. Compare tags within this run because VM placement and clients can change.
+
+Each server ran alone with four workers, 16 PHP children and a RAM page cache. Each timed load followed two seconds of low server activity. The downloads include connection counts, streams, build hashes and control runs.
+
+Same-build controls (TSV) · Changes by workload (TSV) · Build and measurement details (JSON) · Filter the raw data
+
+### Production-host loopback comparison (v0.3.5, 8 workers, PGO, December 13, 2026)
+
+| Workload | Shape | httpjet 0.3.5 | nginx 1.30.4 | OpenLiteSpeed |
+
+| Static 1 KiB H2 (`c=50`) | sprint | **412.7k req/s** (278–462k, 0.354 ms p50) | 186.6k req/s (150–232k, 1.880 ms p50) | 392.8k req/s (179–423k, 0.505 ms p50) |
+
+| Static 1 KiB H2 (`c=50`) | warmed | **596.0k req/s** (569–606k, 0.374 ms p50) | 260.3k req/s (243–280k, 1.208 ms p50) | 445.2k req/s (445–456k, 0.672 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | sprint | 191.5k req/s (132–207k, 0.157 ms p50) | 142.3k req/s (104–176k, 0.264 ms p50) | **200.2k req/s** (88–212k, 0.187 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | warmed | **251.4k req/s** (251–259k, 0.160 ms p50) | 193.4k req/s (191–223k, 0.146 ms p50) | 187.5k req/s (176–195k, 0.202 ms p50) |
+
+| Static 1 KiB H3 (`c=50`) | sprint | **81.2k req/s** (62–93k, 1.829 ms p50) | 74.9k req/s (61–90k, 2.013 ms p50) | not measured |
+
+| Static 64 KiB H2 (`c=50`) | sprint | **100.5k req/s** (61–121k, 2.178 ms p50) | 35.4k req/s (30–44k, 13 ms p50) | 59.2k req/s (42–68k, 4.447 ms p50) |
+
+| Static 64 KiB H2 (`c=50`) | warmed | **110.9k req/s** (97–115k, 2.289 ms p50) | 56.1k req/s (50–57k, 5.985 ms p50) | 65.7k req/s (63–67k, 4.847 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | sprint | **81.1k req/s** (52–85k, 0.468 ms p50) | 33.2k req/s (31–41k, 1.347 ms p50) | 70.3k req/s (42–73k, 0.577 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | warmed | **84.7k req/s** (80–87k, 0.477 ms p50) | 59.2k req/s (50–63k, 0.652 ms p50) | 62.6k req/s (63–63k, 0.676 ms p50) |
+
+| Static 64 KiB H3 (`c=50`) | sprint | **20.6k req/s** (14–23k, 8.593 ms p50) | 13.6k req/s (10–14k, 20 ms p50) | not measured |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | sprint | **337.0k req/s** (176–372k, 0.760 ms p50) | 147.2k req/s (131–163k, 4.503 ms p50) | 292.2k req/s (248–343k, 0.899 ms p50) |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | warmed | **584.5k req/s** (573–613k, 0.804 ms p50) | 266.9k req/s (220–329k, 1.923 ms p50) | 496.9k req/s (479–519k, 1.097 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | sprint | 170.2k req/s (90–180k, 0.307 ms p50) | 120.5k req/s (106–155k, 0.545 ms p50) | **175.6k req/s** (155–188k, 0.359 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | warmed | **245.4k req/s** (237–268k, 0.329 ms p50) | 232.3k req/s (222–234k, 0.362 ms p50) | 205.1k req/s (160–210k, 0.398 ms p50) |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | sprint | 305.9k req/s (265–343k, 0.915 ms p50) | 156.5k req/s (129–168k, 4.303 ms p50) † | **307.0k req/s** (276–340k, 0.865 ms p50) † |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | warmed | 491.0k req/s (486–517k, 0.926 ms p50) | 325.4k req/s (306–325k, 1.969 ms p50) † | **524.1k req/s** (520–524k, 1.014 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | sprint | 169.3k req/s (147–179k, 0.333 ms p50) | 123.4k req/s (98–147k, 0.550 ms p50) † | **205.8k req/s** (174–218k, 0.309 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | warmed | 235.3k req/s (204–241k, 0.346 ms p50) | 231.8k req/s (221–235k, 0.413 ms p50) † | **235.6k req/s** (230–250k, 0.340 ms p50) † |
+
+| New TLS connection per request, 1 KiB H1 (`c=50`) | sprint | 1.3k req/s (1.1–1.4k, 38 ms p50) | **1.5k req/s** (1.3–1.6k, 31 ms p50) | 1.1k req/s (1.0–1.1k, 47 ms p50) |
+
+> [Benchmark Chart: v035-loopback-servers — httpjet 0.3.5, nginx and OpenLiteSpeed on one host (December 13, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s)]
+
+The servers rotated order over 9 short rounds and 3 warmed rounds. Short runs use fresh TLS 1.3 connections and a fresh httpjet process. Warmed runs measure ten seconds after two seconds of warm-up. Each cell gives the median, range and median p50. Bold marks the highest rate.
+
+† On the heavy rows only httpjet reads the `.htaccess` rules. nginx serves a plain file and OpenLiteSpeed has rewriting disabled in this run.
+
+We repeated the heavy test with OpenLiteSpeed rewriting and access logs enabled. H2 sprint rates were 182.3k for OpenLiteSpeed and 304.5k for httpjet. H2 warmed rates were 218.7k for OpenLiteSpeed and 552.8k for httpjet. H1 sprint rates were 128.3k for OpenLiteSpeed and 177.4k for httpjet. H1 warmed rates were 172.8k for OpenLiteSpeed and 254.1k for httpjet.
+
+In the main run httpjet and nginx log requests. OpenLiteSpeed does not. httpjet issues two TLS tickets per connection. The others issue none.
+
+The HTTP/3 client uses libcurl. Skipped OpenLiteSpeed measurements have no rate. The load generator and servers shared one host, so the results depend on local load.
+
+summary (JSON) · OpenLiteSpeed with rules on (JSON) · static rows, warmed (TSV) · static rows, sprint (TSV) · /robots.txt rows, warmed (TSV) · /robots.txt rows, sprint (TSV) · /robots.txt rows, sprint (rules on) (TSV) · /robots.txt rows, warmed (rules on) (TSV)
+
+## 0.3.4 (a3462fb) · Dedicated lab & 6-leg A–B–B–A PHP/LSAPI (December 8, 2026)
+
+`0.3.4` focuses on **end-to-end PHP/LSAPI throughput and tail latency** alongside multi-core HTTP/3 cBPF steering, H2 multi-frame direct-emit, H1 `write_fixed`, coalesced dynamic-HPACK `Cookie` templates (up to `2048 B`), inline `103 Early Hints` replay, lock-free thread-local `TlsParams` caching, and single-read cold tmpfs page-cache hits. On the PHP/LSAPI path, `0.3.4` adds member-cohort `script_memo`, `cookie_fingerprint` in `FAST_SCRIPT_ROUTE_MEMO`, on-core `3xx`/`4xx` `POST` finalization (`HJ_ONCORE_FINISH`), two-tier query-agnostic route promotion, pre-encoded static CGI env tails, non-blocking unframed buffered LSAPI inline completion (up to `256 KiB`), unsplit `drain_unsplit_tail`, `--php-bin`, and optional `packaging/lsphp/` SAPI/THP patches (`lsapilib-perf.patch` + `opcache-litespeed-hugepages.patch`).
+
+### Dedicated lab · HTTP/1.1 & HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)
+
+Ten interleaved rounds on one dedicated GCE `c4-highmem-8` VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO builds comparing `0.3.4` at `a3462fb` against `0.3.3-2` at `0908675b` with the standard lab harness; all **340 runs completed 53,200,000 requests with 0 errors**).
+
+| Workload | 0.3.3-2 (0908675b) req/s | 0.3.4 req/s | Change | 0.3.3-2 p99 (ms) | 0.3.4 p99 (ms) |
+
+| H2 empty body | 1,490,520 | **1,509,725** | **+1.29%** | 0.221 | 0.247 |
+
+| H2 static 1 KiB | 1,313,551 | **1,321,563** | **+0.61%** | 0.297 | 0.300 |
+
+| H2 static 64 KiB | 130,700 | 130,536 | −0.13% | 3.385 | 3.580 |
+
+| H2 heavy .htaccess | 995,511 | **1,002,075** | **+0.66%** | 0.256 | 0.257 |
+
+| H2 page-cache hit | 1,207,572 | 1,206,661 | −0.08% | 0.673 | 0.675 |
+
+| H2 cookied cache | 1,064,560 | **1,068,746** | **+0.39%** | 5.315 | **5.245** (−1.3%) |
+
+| H1 static 1 KiB | 335,172 | **337,700** | **+0.75%** | 0.567 | **0.552** (−2.6%) |
+
+| H1 heavy .htaccess | 322,251 | **324,175** | **+0.60%** | 0.481 | **0.475** (−1.2%) |
+
+| H1 PHP/LSAPI | 63,309 | 61,470 | −2.91% | 1.140 | 1.175 |
+
+| H2 PHP/LSAPI | 60,189 | **60,603** | **+0.69%** | 2.645 | **2.590** (−2.1%) |
+
+> [Benchmark Chart: v034-h12-throughput — H1/H2 median throughput, 0.3.3-2 (0908675b) vs 0.3.4 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+> [Benchmark Chart: v034-h12-p99 — H1/H2 median p99 latency, 0.3.3-2 (0908675b) vs 0.3.4 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+Median H1/H2 results (TSV) · All H1/H2 rounds (TSV)
+
+### Dedicated lab · HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)
+
+Native Rust `quinn` + Hyperium `h3` client (96 connections, 4 streams/conn, 4 load threads, full body verification) on the same VM. `0.3.4` jumps **H3 static 64 KiB +71.72% to 32,191 req/s** (p50 **20.068 → 10.745 ms, −46.5%**; p99 **−16.5%**), cuts **H3 PHP/LSAPI p99 −28.5%** (**15.613 → 11.160 ms**, throughput **+1.85%**), and lifts **H3 static 1 KiB +3.61%** (**186,744 req/s**, p99 **−13.0%**).
+
+| Workload | 0.3.3-2 (0908675b) req/s | 0.3.4 req/s | Change | 0.3.3-2 p99 (ms) | 0.3.4 p99 (ms) |
+
+| H3 empty body | 215,895 | 200,501 | −7.13% | 2.124 | 2.136 |
+
+| H3 static 1 KiB | 180,242 | **186,744** | **+3.61%** | 2.619 | **2.279** (−13.0%) |
+
+| H3 heavy .htaccess | 109,975 | 99,655 | −9.38% | 3.921 | 4.329 |
+
+| H3 page-cache hit | 106,885 | 99,931 | −6.51% | 4.077 | 4.367 |
+
+| H3 cookied cache | 105,954 | 98,438 | −7.09% | 4.098 | 4.507 |
+
+| H3 PHP/LSAPI | 38,123 | **38,830** | **+1.85%** | 15.613 | **11.160** (−28.5%) |
+
+| H3 static 64 KiB | 18,746 | **32,191** | **+71.72%** | 26.832 | **22.409** (−16.5%) |
+
+> [Benchmark Chart: v034-h3-throughput — H3 median throughput, 0.3.3-2 (0908675b) vs 0.3.4 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+> [Benchmark Chart: v034-h3-p99 — H3 median p99 latency, 0.3.3-2 (0908675b) vs 0.3.4 (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO · 0 errors)]
+
+Median H3 results (TSV) · All H3 rounds (TSV)
+
+### 6-leg interleaved A–B–B–A PHP/LSAPI & unframed inline gains (0 errors)
+
+| Workload | Before req/s | 0.3.4 req/s | Change | p50 Δ | p99 Δ |
+
+| Member PHP H1 (on-core) | 32,523 | **54,318** | **+67.0%** | **−43.1%** | **−42.5%** |
+
+| Member PHP H2 (on-core) | 34,961 | **56,178** | **+60.7%** | **−39.3%** | **−49.3%** |
+
+| Front-controller POST H2 | 41,405 | **57,912** | **+39.9%** | **−29.5%** | **−28.3%** |
+
+| Unframed 80 KiB PHP (inline) | 13,901 | **14,670** | **+5.5%** | **−6.6%** | **−2.6%** (streamed −86.6%) |
+
+| Deferred-`RESP_END` 24 KiB | 18,490 | **18,575** | **+0.5%** | +0.6% | **−13.5%** (2.74 → 2.37 ms) |
+
+> [Benchmark Chart: v034-php-throughput — PHP/LSAPI throughput: before vs 0.3.4 (6-leg interleaved A-B-B-A) (Production-host loopback · Dec 8, 2026 · 0 errors across all 6 legs · k req/s)]
+
+> [Benchmark Chart: v034-php-p99 — PHP/LSAPI p99 latency: before vs 0.3.4 (lower is better) (Production-host loopback · Dec 8, 2026 · 6-leg interleaved A-B-B-A · ms)]
+
+### Production-host loopback comparison (v0.3.4, 8 workers, PGO, December 10, 2026)
+
+| Workload | Shape | httpjet 0.3.4 | nginx 1.30.4 | OpenLiteSpeed |
+
+| Static 1 KiB H2 (`c=50`) | sprint | **449.1k req/s** (418–486k, 0.366 ms p50) | 178.3k req/s (150–207k, 1.904 ms p50) | 415.1k req/s (371–469k, 0.453 ms p50) |
+
+| Static 1 KiB H2 (`c=50`) | warmed | **613.5k req/s** (408–640k, 0.367 ms p50) | 274.3k req/s (242–315k, 0.948 ms p50) | 463.2k req/s (433–559k, 0.619 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | sprint | **211.2k req/s** (198–222k, 0.139 ms p50) | 169.7k req/s (120–192k, 0.221 ms p50) | 203.5k req/s (163–225k, 0.174 ms p50) |
+
+| Static 1 KiB H1 (`c=50`) | warmed | **279.2k req/s** (275–286k, 0.145 ms p50) | 217.1k req/s (199–253k, 0.182 ms p50) | 185.3k req/s (159–217k, 0.194 ms p50) |
+
+| Static 1 KiB H3 (`c=50`) | sprint | **91.5k req/s** (79–101k, 1.637 ms p50) | 80.6k req/s (74–95k, 1.923 ms p50) | not measured |
+
+| Static 64 KiB H2 (`c=50`) | sprint | **113.2k req/s** (86–147k, 1.991 ms p50) | 36.3k req/s (33–51k, 12 ms p50) | 69.2k req/s (64–73k, 3.972 ms p50) |
+
+| Static 64 KiB H2 (`c=50`) | warmed | **118.6k req/s** (109–124k, 2.149 ms p50) | 66.7k req/s (59–71k, 5.313 ms p50) | 80.4k req/s (76–83k, 3.947 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | sprint | **89.3k req/s** (68–101k, 0.425 ms p50) | 33.2k req/s (30–39k, 1.392 ms p50) | 74.5k req/s (71–79k, 0.554 ms p50) |
+
+| Static 64 KiB H1 (`c=50`) | warmed | **86.4k req/s** (83–92k, 0.476 ms p50) | 62.0k req/s (60–74k, 0.610 ms p50) | 76.3k req/s (71–78k, 0.581 ms p50) |
+
+| Static 64 KiB H3 (`c=50`) | sprint | **23.6k req/s** (21–26k, 7.707 ms p50) | 14.5k req/s (14–15k, 18 ms p50) | not measured |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | sprint | **334.5k req/s** (272–379k, 0.736 ms p50) | 154.2k req/s (124–185k, 4.292 ms p50) | 293.3k req/s (218–306k, 1.082 ms p50) |
+
+| Light site `/robots.txt` H2 (`c=100, m=10`) | warmed | **636.1k req/s** (498–645k, 0.744 ms p50) | 331.6k req/s (329–335k, 1.595 ms p50) | 502.5k req/s (474–540k, 1.073 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | sprint | **175.1k req/s** (161–196k, 0.294 ms p50) | 123.3k req/s (114–142k, 0.580 ms p50) | 167.5k req/s (144–183k, 0.349 ms p50) |
+
+| Light site `/robots.txt` H1 (`c=100`) | warmed | **280.7k req/s** (275–287k, 0.290 ms p50) | 234.9k req/s (230–249k, 0.304 ms p50) | 215.6k req/s (207–218k, 0.373 ms p50) |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | sprint | **302.1k req/s** (242–317k, 0.928 ms p50) | 176.3k req/s (143–196k, 3.484 ms p50) † | 285.4k req/s (265–355k, 0.950 ms p50) † |
+
+| Heavy `.htaccess` H2 (`c=100, m=10`) | warmed | 533.4k req/s (525–555k, 0.874 ms p50) | 328.4k req/s (294–359k, 2.101 ms p50) † | **546.0k req/s** (544–585k, 0.952 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | sprint | 178.9k req/s (167–190k, 0.311 ms p50) | 125.5k req/s (107–143k, 0.606 ms p50) † | **186.9k req/s** (156–212k, 0.307 ms p50) † |
+
+| Heavy `.htaccess` H1 (`c=100`) | warmed | 249.7k req/s (247–259k, 0.324 ms p50) | 239.0k req/s (236–246k, 0.309 ms p50) † | **253.5k req/s** (181–263k, 0.322 ms p50) † |
+
+| New TLS connection per request, 1 KiB H1 (`c=50`) | sprint | 1.4k req/s (1.3–1.5k, 37 ms p50) | **1.7k req/s** (1.6–1.7k, 30 ms p50) | 1.1k req/s (1.1–1.1k, 46 ms p50) |
+
+> [Benchmark Chart: v034-loopback-servers — Production-host loopback comparison: httpjet 0.3.4 vs nginx vs OpenLiteSpeed (December 10, 2026 · sprint rows · median of 9 rotated rounds · 8 workers · PGO · k req/s)]
+
+Median of 9 rounds (sprint) or 3 (warmed), the servers taking turns in a different order each round; brackets give the lowest and highest round and the median p50. Sprint: the row's fixed number of requests on fresh TLS 1.3 connections to a freshly started httpjet. Warmed: the same requests for 10 s after 2 s of warm-up. Bold marks the server that led the row.
+
+† On the heavy rows only httpjet applies the site's `.htaccess` rules: nginx cannot, and OpenLiteSpeed's test site has rewrite off, so both serve a plain file.
+
+Heavy rows with rewrite and `.htaccess` loading switched on for OpenLiteSpeed: H2 sprint OpenLiteSpeed 182.6k, httpjet 305.4k; H2 warmed OpenLiteSpeed 298.8k, httpjet 549.6k; H1 sprint OpenLiteSpeed 150.8k, httpjet 187.0k; H1 warmed OpenLiteSpeed 186.6k, httpjet 257.9k.
+
+A second run of the sprint rows the same day gave medians within 6% for httpjet and 6% for OpenLiteSpeed on all 11 rows; single rounds differ far more.
+
+Also not alike: OpenLiteSpeed's test sites write no access log (httpjet and nginx log every request), and httpjet issues two TLS session tickets per new connection (the others none).
+
+HTTP/3 uses a different load tool (libcurl), which could not finish a run against OpenLiteSpeed. One machine, no real network, load generator on the same CPUs: this ranks the servers on this host, not on yours.
+
+Raw files: summary (JSON) · OpenLiteSpeed with rules on (JSON) · repeat run (JSON) · every round: static rows, warmed (TSV) · every round: static rows, sprint (TSV) · every round: /robots.txt rows, warmed (TSV) · every round: /robots.txt rows, sprint (TSV) · every round: /robots.txt rows, sprint (rules on) (TSV) · every round: /robots.txt rows, warmed (rules on) (TSV) · every round: static rows, sprint (repeat run) (TSV) · every round: /robots.txt rows, sprint (repeat run) (TSV)
+
+**Corrected December 10, 2026.** This table first showed one run per server from December 8, in a fixed order with httpjet first (1 KiB H2: httpjet 292.9k, OpenLiteSpeed 422.5k). One run cannot rank servers on a shared host: in the nine rounds above, single runs of that row ranged from 418k to 486k for httpjet and 371k to 469k for OpenLiteSpeed.
+
+### Page-cache hits on the same host (httpjet only)
+
+| Workload | httpjet 0.3.4 |
+
+| Page-cache H2 hit (`/help/cookies/`) | **111.7k req/s** (3.952 ms p50) |
+
+| Page-cache H1 hit (`/help/cookies/`) | **94.0k req/s** (0.646 ms p50) |
+
+One run each on December 8, 2026 (`v034-20261208`). Raw CSVs and interactive charts are published at `/benchmarks/` .
+
+## 0.3.3 (b03a6b33) · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 7, 2026)
+
+Ten interleaved rounds on one dedicated GCE `c4-highmem-8` VM (loopback, 4 server vCPUs / 4 load-generator vCPUs, fresh Unified PGO + fat LTO builds comparing `0.3.3` at `b03a6b33` against the prior `23f87323` checkpoint with the exact December 3 lab harness). All **340 runs completed 53,200,000 requests with 0 errors** (48.8M H1/H2 via `h2load` + 4.4M H3 via native Rust `quinn`+`h3` checking status and full body). `0.3.3` sets **four all-time-high dedicated-lab records** on the same VM — jumping **H2 cookied cache +45.22% to 1,144,008 req/s** (p50 **−31.4%** to **0.354 ms**, p99 **−33.6%** to **3.175 ms**), **H2 PHP/LSAPI +19.55% to 67,207 req/s** (p50 **−16.2%**, p99 **−17.4%** to **2.275 ms**), **H1 PHP/LSAPI +17.63% to 70,787 req/s** (p50 **−15.3%**, sub-millisecond p99 **0.933 ms**, **−17.1%**), and **H3 empty body +6.61% to 220,046 req/s** (p99 **−30.2%** to **2.080 ms**; **H3 static 1 KiB p99 −29.1%** to **2.569 ms**), alongside **H2 heavy `.htaccess` +1.83%** (**1,049,517 req/s**) and **H2 page-cache hit +0.82%** (**1,207,097 req/s**, p99 **−7.7%**) — via dynamic-HPACK `≤ 3 KiB` borrowed-head retention, a 16-shard cache-line-padded `monoio_idle` LSAPI pool with `MSG_DONTWAIT` optimistic reads and zero-alloc stack CGI assembly, a 64-slot 1-second pre-rewrite `FAST_SCRIPT_ROUTE_MEMO`, on-core `fast_memo` `304 Not Modified` / `.htaccess` `301–308` / `404` replay with status-aware `SharedHeaderBlock` HPACK wire replay, synchronous H2 `stage_from_outqueue` (`−1,064 B` connection `Future`), zero-copy borrowed-slice H1 TLS staging, and zero-syscall H3 `reap_completions()` CQ reaping.
+
+### HTTP/1.1 & HTTP/2 (10 interleaved rounds, 48.8M requests, 0 errors)
+
+| Workload | 23f87323 req/s | 0.3.3 (b03a6b33) req/s | Change | 23f87323 p99 (ms) | 0.3.3 p99 (ms) |
+
+| H2 empty body | 1,621,768 | 1,592,615 | −1.80% | 0.274 | **0.273** (−0.4%) |
+
+| H2 static 1 KiB | 1,384,971 | 1,379,784 | −0.37% | 0.304 | **0.294** (−3.3%) |
+
+| H2 static 64 KiB | 134,588 | **134,765** | **+0.13%** | 2.080 | 2.390 |
+
+| H2 heavy .htaccess | 1,030,641 | **1,049,517** | **+1.83%** | 0.237 | 0.237 |
+
+| H2 page-cache hit | 1,197,277 | **1,207,097** | **+0.82%** | 0.954 | **0.881** (−7.7%) |
+
+| H2 cookied cache | 787,790 | **1,144,008** | **+45.22%** | 4.780 | **3.175** (−33.6%) |
+
+| H1 static 1 KiB | 369,272 | **371,409** | **+0.58%** | 0.508 | **0.499** (−1.8%) |
+
+| H1 heavy .htaccess | 339,099 | 338,214 | −0.26% | 0.457 | 0.457 |
+
+| H1 PHP/LSAPI | 60,177 | **70,787** | **+17.63%** | 1.125 | **0.933** (−17.1%) |
+
+| H2 PHP/LSAPI | 56,216 | **67,207** | **+19.55%** | 2.755 | **2.275** (−17.4%) |
+
+> [Benchmark Chart: v033-h12-throughput — H1/H2 median throughput, 23f87323 vs 0.3.3 (b03a6b33) (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+> [Benchmark Chart: v033-h12-p99 — H1/H2 median p99 latency, 23f87323 vs 0.3.3 (b03a6b33) (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+Median H1/H2 results (TSV) · All H1/H2 rounds (TSV)
+
+### HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)
+
+Native Rust `quinn` + Hyperium `h3` client (96 connections, 4 streams/conn, 4 load threads, full body verification) on the same VM.
+
+| Workload | 23f87323 req/s | 0.3.3 (b03a6b33) req/s | Change | 23f87323 p99 (ms) | 0.3.3 p99 (ms) |
+
+| H3 empty body | 206,401 | **220,046** | **+6.61%** | 2.982 | **2.080** (−30.2%) |
+
+| H3 static 1 KiB | 183,782 | 183,064 | −0.39% | 3.623 | **2.569** (−29.1%) |
+
+| H3 heavy .htaccess | 93,811 | 89,541 | −4.55% | 27.886 | 29.212 |
+
+| H3 page-cache hit | 99,113 | **99,249** | **+0.14%** | 26.007 | **25.878** (−0.5%) |
+
+| H3 cookied cache | 99,080 | 96,881 | −2.22% | 26.739 | **26.634** (−0.4%) |
+
+| H3 PHP/LSAPI | 40,465 | **40,522** | **+0.14%** | 15.214 | **14.626** (−3.9%) |
+
+| H3 static 64 KiB | 19,154 | 18,731 | −2.21% | 53.684 | 64.815 |
+
+> [Benchmark Chart: v033-h3-throughput — H3 median throughput, 23f87323 vs 0.3.3 (b03a6b33) (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+> [Benchmark Chart: v033-h3-p99 — H3 median p99 latency, 23f87323 vs 0.3.3 (b03a6b33) (Dedicated c4-highmem-8 VM · 10 interleaved rounds · 4 server / 4 client vCPUs · Unified PGO + fat LTO · 0 errors)]
+
+Median H3 results (TSV) · All H3 rounds (TSV)
+
+### Minor page-fault elimination under MIMALLOC_PURGE_DELAY=0 (production-host perf stat)
+
+> [Benchmark Chart: v033-minor-faults — Minor page faults under MIMALLOC_PURGE_DELAY=0: 0.3.2 vs 0.3.3 (lower is better) (Production-host loopback · Dec 7, 2026 · perf stat -e minor-faults · 8 workers · PGO)]
 
 ## 0.3.2 vs 0.2.9 · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 3, 2026)
 

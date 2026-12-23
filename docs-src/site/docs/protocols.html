@@ -72,7 +72,7 @@
         <tbody>
           <tr><td>HTTP/2 WebSockets (RFC 8441)</td><td><code>--h2-websockets</code></td><td>Advertises <code>SETTINGS_ENABLE_CONNECT_PROTOCOL=1</code> and upgrades HTTP/2 Extended CONNECT streams with <code>:protocol = websocket</code> to configured WebSocket upstreams alongside HTTP/1.1 upgrades.</td></tr>
           <tr><td>Shared gRPC HTTP/2 upstreams</td><td><code>--grpc-shared-upstreams</code></td><td>Multiplexes concurrent gRPC streams over a shared HTTP/2 connection per backend peer instead of opening a connection per call.</td></tr>
-          <tr><td>QUIC BBR congestion control</td><td><code>--h3-cc bbr</code></td><td>Selects BBR (vs default <code>cubic</code>) for HTTP/3 QUIC connections, paired with configurable <code>ACK_FREQUENCY</code> (<code>--h3-ack-eliciting-threshold</code> default 2, <code>--h3-max-ack-delay-us</code> default 500) and fair 16 KiB round-robin stream pumping across concurrent H3 streams.</td></tr>
+          <tr><td>QUIC BBR congestion control</td><td><code>--h3-cc bbr</code></td><td>Selects BBR (vs default <code>cubic</code>) for HTTP/3 QUIC connections, paired with configurable <code>ACK_FREQUENCY</code> (<code>--h3-ack-eliciting-threshold</code> default 8, <code>--h3-max-ack-delay-us</code> default 500) and fair 16 KiB round-robin stream pumping across concurrent H3 streams.</td></tr>
           <tr><td>LiteSpeed ESI assembly</td><td><code>--esi-vhosts</code></td><td>Assembles application <code>&lt;esi:include&gt;</code> templates for allowlisted virtual hosts while preserving page-cache isolation.</td></tr>
           <tr><td>Structured JSON access logs</td><td><code>--access-log-format json</code> or <code>access_log_format = "json"</code></td><td>Emits one JSON object per request (JSON Lines) for direct ingestion by log collectors, alongside default Apache/LiteSpeed Combined (<code>clf</code>).</td></tr>
         </tbody></table></div>
@@ -84,7 +84,7 @@
       <ul>
         <li><strong>Certificates.</strong> SNI (the site name the browser sends) maps directly to the configured chains, with no cert-name-match, like OLS. Each name can have dual ECDSA+RSA chains.</li>
         <li><strong>Client certificates.</strong> Verification uses the listener CA only, with CRL enforcement.</li>
-        <li><strong>Resumption and reload.</strong> See <a href="certificates.html#tls">TLS, ACME &amp; OCSP</a> for <code>--tls-session-tickets</code> (default 2; 0-RTT off) and reload.</li>
+        <li><strong>Resumption and reload.</strong> See <a href="certificates.html#tls">TLS, ACME &amp; OCSP</a> for <code>--tls-session-tickets</code> (default 1; 0-RTT off) and reload.</li>
       </ul>
     </section>
 

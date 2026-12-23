@@ -1,7 +1,38 @@
 {
  "source": "github.com/faratech/httpjet release tags and commit messages",
- "generated": "2026-12-13",
+ "generated": "2026-12-23",
  "releases": [
+  {
+   "version": "0.3.7-5",
+   "tag": "v0.3.7-5",
+   "date": "2026-12-23",
+   "commits": 1,
+   "rebuilds": [],
+   "changes": [
+    "Security: httpjet.toml logins (basic_auth, jwt_auth, forward_auth) and route rate limits now apply to every path an .htaccess rewrite leads to or passes through, and those pages stay out of the public cache. This affects 0.3.2 to 0.3.6-2 when route rules and rewrites are used together. Clear the page cache after upgrading if you use it with route logins.",
+    "Serving threads no longer wait behind busy PHP workers for a full scheduler slice, which lowers tail latency beside PHP. HJ_SERVING_SLICE_US=0 turns this off.",
+    "httpjet.toml: health checks without a mode work, route headers carry their own names, and the configuration check warns about password files that can never work. Requests with two Authorization headers are refused.",
+    "Slow HTTP/2 clients, and clients that stop sending, get their complete response. Large HTTP/3 uploads keep their last packet.",
+    "Certificate renewal resumes after the certificate authority stalls, and the current certificate stays in use while names are added.",
+    "On the dedicated c4-highmem-8 Spot VM (17 workloads, 10 interleaved pairs, 53.2M requests, 0 errors), throughput was level with 0.3.6. p99 fell 14.89% on empty H2, 9.32% on rewrite H2 and 4.44% on static 1 KiB H2. H3 CPU per request fell 2.32% to 3.83% on three workloads. CPU per request rose 1.04% to 2.74% on six H1 and H2 workloads and 2.33% on PHP H3."
+   ]
+  },
+  {
+   "version": "0.3.6",
+   "tag": "v0.3.6",
+   "date": "2026-12-19",
+   "commits": 3,
+   "rebuilds": [
+    "v0.3.6-2"
+   ],
+   "changes": [
+    "Remediated the Wave 7 correctness and security audit (B1–B19), including per-request PreparedPrefix isolation, RFC 9204 QPACK EncodedRIC wrap-around, idle-aware WorkerPool stealing, and LSAPI keep-alive permit safety.",
+    "Waves 8–10 and Round-3 optimizations: vendored quinn-proto 0.11.19 with O(1) SentPacketQueue and Send stream pooling, 64-way sharded on-core H3 response state with lazy expiry, TLS 1.3 NewSessionTicket/close_notify coalescing and turn-1 sendmsg, linear memcmp HPACK lookup, single-pass cookie joining with PublicPageHit shared H2 headers, and routed .htaccess prefix memo.",
+    "Fixed an on-core LSAPI concurrency bounce that could stall PHP requests behind exhausted keep-alive children.",
+    "On the dedicated c4-highmem-8 Spot VM (17 workloads, 10 interleaved pairs, 53.2M requests, 0 errors): all four core HTTP/3 serving workloads won 10/10 pairs with +5.57% to +11.97% RPS and −13.70% to −15.25% CPU (static 1 KiB H3 +11.97% to 468.9k req/s, rewrite H3 +7.09%, cached H3 +7.03%, cookied cache H3 +5.57%), 64 KiB H3 rose +4.80% (−14.30% p99), and cookied cache H2 p99 fell −12.04% vs v0.3.5.",
+    "Rebuild v0.3.6-2 (December 19): fixes HTTP/3 connections that could close with QPACK_DECODER_STREAM_ERROR while a browser downloaded several files over one connection"
+   ]
+  },
   {
    "version": "0.3.5",
    "tag": "v0.3.5",

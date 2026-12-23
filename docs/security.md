@@ -129,6 +129,22 @@ Configure suEXEC (` `, off by default; uid 0 always rejected), chroot (`chrootMo
 
 | ACME store · DNS token · integrity key · admin token | Owner and mode checks on the descriptor. No symlink following, bounded reads. |
 
+## Day-1 auth middleware & ModSecurity v3 WAF
+
+In addition to LiteSpeed/Apache `.htaccess` auth and the HTTP WAF sidecar, httpjet ships built-in declarative edge authentication and native ModSecurity v3 inspection:
+
+| Control | Configuration | Behavior |
+
+| JWT / JWKS auth | `[[vhosts.jwt_auth]]` in `httpjet.toml` | Verifies RS/ES/EdDSA/HS tokens against `jwks_uri` (auto-refreshed, bounded `jwks_max_stale_secs`) or `static_keys`, enforces `issuer`/`audience`/`require_exp`, and injects verified claims via `claim_headers`. |
+
+| Forward auth | `[[vhosts.forward_auth]]` | Issues a bounded-timeout subrequest to an auth service and forwards approved `copy_headers` while rejecting non-2xx responses before reaching the backend. |
+
+| Basic Auth & CORS | `[[vhosts.basic_auth]]` · `[[vhosts.cors]]` | Path-scoped Basic Auth (with `exclude_prefixes` and `htpasswd_file`) and preflight-aware CORS policies, plus per-route `rate_limit`. |
+
+| ModSecurity v3 (native) | `--waf-modsecurity-library`, `--waf-modsecurity-rules`, `--waf-modsecurity-response`, `--waf-response-body-max` | Dynamically loads `libmodsecurity.so` on GNU/libc Linux builds and evaluates OWASP CRS rules directly on request (and optional bounded identity response) phases without a separate HTTP sidecar hop. |
+
+| Per-vhost purge isolation | `--page-cache-isolate-vhost-purges` | Scopes response `X-LiteSpeed-Purge` tags and `*` purges strictly to the sending vhost for multi-tenant deployments (and disables the server-wide loopback `/__hj_cache_purge` endpoint). |
+
 ## Audit posture
 
 | Date | Scope | Headline |

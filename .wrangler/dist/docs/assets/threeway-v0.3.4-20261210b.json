@@ -1,0 +1,461 @@
+{
+ "name": "v0.3.4-20261210b",
+ "started_utc": "2026-12-10T04:00:58Z",
+ "host": {
+  "kernel": "7.3.8-gce",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+  "logical_cpus": 8,
+  "note": "production host, loopback only, load generator on the same CPUs"
+ },
+ "httpjet": {
+  "version": "0.3.4",
+  "sha256": "b2bedd35ffd55b0973739152d8ed293c849f5ea3ba89c450f238d56827ca5f6a"
+ },
+ "nginx": "nginx/1.30.4 (Ubuntu)",
+ "openlitespeed": "LiteSpeed/1.9.0 Open (BUILD built: Thu May  7 15:34:11 UTC 2026) ",
+ "method": {
+  "sprint": "fixed request count on fresh TLS 1.3 connections (20,000 per static row, 30,000 per rewrite row, 5,000 new connections per cold row); httpjet restarted before each of its runs",
+  "steady": "h2load -D 10 --warm-up-time 2 on the same rows",
+  "rounds": "server order rotates every round; each figure is the median round",
+  "load": "h2load, 4 threads; HTTP/1.1 keepalive rows use h2load --h1; cold rows use ab"
+ },
+ "comparator_notes": [
+  "OpenLiteSpeed's bench vhosts define no access log, so it writes none; httpjet and nginx log every request.",
+  "Rewrite is off in OpenLiteSpeed's bench vhosts and nginx has no .htaccess support: on the heavy-vhost rows only httpjet applies the site's .htaccess rules (a URL they redirect is 301 from httpjet and 404 from the other two).",
+  "The httpjet bench instance issues two TLS 1.3 session tickets per handshake (--no-mtls); nginx and OpenLiteSpeed are configured to issue none.",
+  "nginx ends a connection after 1,000 requests (keepalive_requests, set for parity with httpjet's HTTP/1.1 limit) in the sprint shape; the steady shape lifts it, because h2load cannot resume an HTTP/2 connection nginx has ended."
+ ],
+ "rows": [
+  {
+   "protocol": "h1",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/1k.bin",
+   "size": "1k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 208242.2,
+     "rps_min": 194131.4,
+     "rps_max": 223678.6,
+     "p50_ms": 0.14,
+     "p99_ms": 2.339
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 150351.1,
+     "rps_min": 135111.4,
+     "rps_max": 157372.5,
+     "p50_ms": 0.238,
+     "p99_ms": 0.679
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 210475.4,
+     "rps_min": 177132.2,
+     "rps_max": 221533.0,
+     "p50_ms": 0.182,
+     "p99_ms": 0.75
+    }
+   }
+  },
+  {
+   "protocol": "h2",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/1k.bin",
+   "size": "1k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 465235.3,
+     "rps_min": 434291.7,
+     "rps_max": 507820.4,
+     "p50_ms": 0.326,
+     "p99_ms": 2.767
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 185776.9,
+     "rps_min": 155517.4,
+     "rps_max": 220155.2,
+     "p50_ms": 1.778,
+     "p99_ms": 3.513
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 405605.5,
+     "rps_min": 371685.0,
+     "rps_max": 440480.1,
+     "p50_ms": 0.478,
+     "p99_ms": 2.468
+    }
+   }
+  },
+  {
+   "protocol": "h3",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/1k.bin",
+   "size": "1k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 89807.6,
+     "rps_min": 82577.2,
+     "rps_max": 102289.8,
+     "p50_ms": 1.712,
+     "p99_ms": 13.675
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 83936.1,
+     "rps_min": 77377.9,
+     "rps_max": 92037.5,
+     "p50_ms": 1.831,
+     "p99_ms": 12.581
+    },
+    "openlitespeed": {
+     "status": "SKIPPED",
+     "rounds": 0
+    }
+   }
+  },
+  {
+   "protocol": "h1",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/1k.bin",
+   "size": "1k",
+   "concurrency": "50",
+   "keepalive": "0",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 1367.0,
+     "rps_min": 1269.1,
+     "rps_max": 1441.5,
+     "p50_ms": 37.0,
+     "p99_ms": 50.0
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 1617.4,
+     "rps_min": 1498.5,
+     "rps_max": 1731.4,
+     "p50_ms": 30.0,
+     "p99_ms": 40.0
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 1060.9,
+     "rps_min": 1047.7,
+     "rps_max": 1073.1,
+     "p50_ms": 46.0,
+     "p99_ms": 56.0
+    }
+   }
+  },
+  {
+   "protocol": "h1",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/64k.bin",
+   "size": "64k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 87490.2,
+     "rps_min": 76525.4,
+     "rps_max": 92880.3,
+     "p50_ms": 0.441,
+     "p99_ms": 2.536
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 33793.3,
+     "rps_min": 30356.1,
+     "rps_max": 46049.2,
+     "p50_ms": 1.294,
+     "p99_ms": 1.886
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 75766.8,
+     "rps_min": 61127.5,
+     "rps_max": 85282.0,
+     "p50_ms": 0.525,
+     "p99_ms": 1.683
+    }
+   }
+  },
+  {
+   "protocol": "h2",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/64k.bin",
+   "size": "64k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 105913.1,
+     "rps_min": 91577.6,
+     "rps_max": 125979.5,
+     "p50_ms": 2.161,
+     "p99_ms": 8.341
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 32679.8,
+     "rps_min": 30212.6,
+     "rps_max": 40388.6,
+     "p50_ms": 14.272,
+     "p99_ms": 18.507
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 70289.6,
+     "rps_min": 56606.9,
+     "rps_max": 74739.0,
+     "p50_ms": 3.938,
+     "p99_ms": 14.192
+    }
+   }
+  },
+  {
+   "protocol": "h3",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/__hjbench/64k.bin",
+   "size": "64k",
+   "concurrency": "50",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "quick",
+   "rounds_file": "compare-quick-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 22643.4,
+     "rps_min": 21093.8,
+     "rps_max": 23931.7,
+     "p50_ms": 8.043,
+     "p99_ms": 30.902
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 14335.3,
+     "rps_min": 13887.6,
+     "rps_max": 14921.5,
+     "p50_ms": 18.239,
+     "p99_ms": 49.147
+    },
+    "openlitespeed": {
+     "status": "SKIPPED",
+     "rounds": 0
+    }
+   }
+  },
+  {
+   "protocol": "h1",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/robots.txt",
+   "size": "small",
+   "concurrency": "100",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "rewrite",
+   "rounds_file": "compare-rewrite-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 185130.3,
+     "rps_min": 165019.2,
+     "rps_max": 215271.4,
+     "p50_ms": 0.276,
+     "p99_ms": 2.864
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 138765.5,
+     "rps_min": 111299.1,
+     "rps_max": 157564.7,
+     "p50_ms": 0.499,
+     "p99_ms": 1.165
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 170145.2,
+     "rps_min": 127048.1,
+     "rps_max": 192618.9,
+     "p50_ms": 0.342,
+     "p99_ms": 2.509
+    }
+   }
+  },
+  {
+   "protocol": "h2",
+   "vhost": "mcp.windowsforum.com",
+   "path": "/robots.txt",
+   "size": "small",
+   "concurrency": "100",
+   "keepalive": "10",
+   "shape": "sprint",
+   "mode": "rewrite",
+   "rounds_file": "compare-rewrite-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 332933.8,
+     "rps_min": 180909.2,
+     "rps_max": 406201.3,
+     "p50_ms": 0.713,
+     "p99_ms": 3.001
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 156962.9,
+     "rps_min": 144173.9,
+     "rps_max": 181932.9,
+     "p50_ms": 4.172,
+     "p99_ms": 7.902
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 281833.0,
+     "rps_min": 223575.3,
+     "rps_max": 341312.5,
+     "p50_ms": 1.008,
+     "p99_ms": 5.651
+    }
+   }
+  },
+  {
+   "protocol": "h1",
+   "vhost": "windowsforum.com",
+   "path": "/robots.txt",
+   "size": "small",
+   "concurrency": "100",
+   "keepalive": "1",
+   "shape": "sprint",
+   "mode": "rewrite",
+   "rounds_file": "compare-rewrite-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 180981.3,
+     "rps_min": 76120.5,
+     "rps_max": 194653.5,
+     "p50_ms": 0.311,
+     "p99_ms": 2.589
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 122538.0,
+     "rps_min": 118625.8,
+     "rps_max": 164265.6,
+     "p50_ms": 0.586,
+     "p99_ms": 1.107
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 198439.0,
+     "rps_min": 113558.9,
+     "rps_max": 209928.2,
+     "p50_ms": 0.305,
+     "p99_ms": 1.8
+    }
+   }
+  },
+  {
+   "protocol": "h2",
+   "vhost": "windowsforum.com",
+   "path": "/robots.txt",
+   "size": "small",
+   "concurrency": "100",
+   "keepalive": "10",
+   "shape": "sprint",
+   "mode": "rewrite",
+   "rounds_file": "compare-rewrite-v0.3.4-20261210b.rounds.tsv",
+   "servers": {
+    "httpjet": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 294527.7,
+     "rps_min": 150935.8,
+     "rps_max": 325626.8,
+     "p50_ms": 0.872,
+     "p99_ms": 2.563
+    },
+    "nginx": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 171933.6,
+     "rps_min": 152077.4,
+     "rps_max": 217643.6,
+     "p50_ms": 3.877,
+     "p99_ms": 7.429
+    },
+    "openlitespeed": {
+     "status": "ok",
+     "rounds": 9,
+     "rps_median": 302084.4,
+     "rps_min": 217028.0,
+     "rps_max": 372559.7,
+     "p50_ms": 0.915,
+     "p99_ms": 5.03
+    }
+   }
+  }
+ ],
+ "openlitespeed_setup": "bench install as configured"
+}

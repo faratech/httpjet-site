@@ -1,0 +1,54 @@
+{
+  "releases": {
+    "0.3.5": "f4f9ab8c1c783a2efae211a22b4fc8856a2289e2",
+    "0.3.6": "db37687a46dd8b9c050ecb901e6ee30053ab0ce3"
+  },
+  "measured_utc": "2026-12-19",
+  "machine": "c4-highmem-8",
+  "provisioning": "SPOT",
+  "cpu": "Intel Emerald Rapids",
+  "region": "us-east1-b",
+  "worker_cores": "0-3",
+  "client_cores": "4-7",
+  "workers": 4,
+  "threads": 4,
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "training_requests_per_build": 84000,
+  "page_cache": "RAM, public, initialized before each group",
+  "php_children": 16,
+  "order": [
+    "aa",
+    "ab",
+    "ba",
+    "ab",
+    "ba",
+    "aa",
+    "ab",
+    "ba",
+    "aa",
+    "ab",
+    "ba",
+    "ab",
+    "ba",
+    "aa"
+  ],
+  "timed": {
+    "AA": 21280000,
+    "AB": 53200000
+  },
+  "failed": 0,
+  "tcp": "h2load with new connections, HTTP status counts and byte count checks. Decoded bodies verified separately.",
+  "quic": "Rust Quinn and Hyperium h3, 96 connections and four streams each. One warmup per connection excluded from the timer. All bodies verified.",
+  "checks": "Same release comparisons (aa) are controls, excluded from release medians. Every measured cell follows two seconds of HTTPJet CPU use below 1 percent.",
+  "warmup_h3_per_trial": 96,
+  "client_sha256": "6c6abdafb49023da0a70f416c2550ef0dca752c6d5073e448ca0559edc954809",
+  "measurement_driver_sha256": "8663374e1e43a5b886dcc30d2df4f7df1c84ef2df48bdceed53b93643b9a7918",
+  "h2load": "h2load nghttp2/1.70.0",
+  "h2load_sha256": "edc57b493918eafe491c5cd26bd77528b989c0346cf9ca6b439ed8212597d3fb",
+  "server_binary_sha256": {
+    "v0.3.5": "aacebf44fc690e5d8b1f47d7ba756b7a8cbbac418abab65a4ed97f2b4f996bfc",
+    "v0.3.6": "6025b0b5b1c3721856fd4fafad9e48aecd078c7ccc5f1c99b4acd81d0cf24820"
+  },
+  "cpu_us": "HTTPJet process time per request, excluding PHP and client. Includes connection processing, the 96 warmups per H3 trial and shutdown of the client connection. The throughput timer excludes H3 connection setup and waits for complete bodies.",
+  "changes": "100 x (new median / old median - 1). Paired columns use median per-round changes. AA median absolute change describes repeatability, not a confidence interval."
+}

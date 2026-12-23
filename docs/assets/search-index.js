@@ -43,6 +43,11 @@ window.DOCS_INDEX = [
     "kw": "httpjet --init none http: SERVER-IP https: var www etc conf log keyFile certFile httpd_config.xml --root check --strict"
    },
    {
+    "id": "toml-quickstart",
+    "t": "Zero-XML quickstart with httpjet.toml",
+    "kw": "httpjet.toml ServerConfig jwt_auth forward_auth basic_auth cors rate_limit spa_fallback autoindex health_path access_log_format json"
+   },
+   {
     "id": "docker",
     "t": "Docker and Docker Desktop with WSL 2",
     "kw": "http: localhost:8080 https: localhost:8443"
@@ -185,8 +190,13 @@ window.DOCS_INDEX = [
   "blurb": "Look up every setting in the XML reference.",
   "headings": [
    {
+    "id": "toml",
+    "t": "Native httpjet.toml configuration httpjet",
+    "kw": "httpjet init httpjet.toml --config check --strict deny_unknown_fields server health_path access_log_format healthz json --access-log-format vhosts spa_fallback autoindex force_https vhosts.routes proxy fastcgi rate_limit sub_filter cors basic_auth forward_auth jwt_auth vhosts.jwt_auth jwks_uri static_keys issuer audience require_exp claim_headers vhosts.forward_auth upstream uri timeout_ms vhosts.cors vhosts.basic_auth vhosts.redirects exclude_prefixes"
+   },
+   {
     "id": "config-tree",
-    "t": "The configuration tree",
+    "t": "The LiteSpeed XML configuration tree",
     "kw": "--root usr local lsws SERVER_ROOT HOSTNAME VH_ROOT VH_NAME DOC_ROOT VH_DOMAIN setUIDMode chrootMode true allowOverride clientVerify phpIniOverride enableHotlinkCtrl forceStrictOwnership httpd_config.xml virtualHostConfig context htaccess MemoClass httpjet check"
    },
    {
@@ -323,6 +333,11 @@ window.DOCS_INDEX = [
     "id": "control-surfaces",
     "t": "Control surfaces",
     "kw": "__hj_cache_purge __hj_cache_ready Allow unix: --metrics-addr metrics cache-entries __mimalloc-stats __alloc-count debug pprof profile --profile-token-file --profile-token --admin-addr status --admin-write-addr revision config validate If-Match"
+   },
+   {
+    "id": "middleware-waf",
+    "t": "Day-1 auth middleware & ModSecurity v3 WAF",
+    "kw": "htaccess vhosts.jwt_auth httpjet.toml jwks_uri jwks_max_stale_secs static_keys issuer audience require_exp claim_headers vhosts.forward_auth copy_headers vhosts.basic_auth vhosts.cors exclude_prefixes htpasswd_file rate_limit --waf-modsecurity-library --waf-modsecurity-rules --waf-modsecurity-response --waf-response-body-max libmodsecurity.so --page-cache-isolate-vhost-purges X-LiteSpeed-Purge __hj_cache_purge"
    },
    {
     "id": "audit",
@@ -576,6 +591,11 @@ window.DOCS_INDEX = [
     "id": "sendfile",
     "t": "File egress: sendfile & kTLS",
     "kw": "Body::File sendfile Content-Length connTimeout --features ktls --ktls auto off tls-hw-tx-offload bench-results httpjet-sendfile- csv httpjet-ktls-sendfile-"
+   },
+   {
+    "id": "modern-protocols",
+    "t": "v0.3.x protocol extensions",
+    "kw": "--h2-websockets SETTINGS_ENABLE_CONNECT_PROTOCOL protocol websocket --grpc-shared-upstreams --h3-cc bbr cubic ACK_FREQUENCY --h3-ack-eliciting-threshold --h3-max-ack-delay-us --esi-vhosts esi:include --access-log-format json access_log_format clf"
    },
    {
     "id": "tls",
@@ -900,12 +920,12 @@ window.DOCS_INDEX = [
    {
     "id": "subcommands",
     "t": "Subcommands",
-    "kw": "--root ROOT usr local lsws conf httpd_config.xml check --strict vhostMap vhost-map-fingerprint lsphp --php-socket tmp php8-httpjet.sock serve --lsphp-external --php-children PHP_LSAPI_CHILDREN maxConns --control-socket php-socket control lsphp-reload --generation-file generation run httpjet lsphp-control.sock --timeout-secs"
+    "kw": "--root ROOT usr local lsws conf httpd_config.xml httpjet.toml --config FILE init --force check --strict vhostMap vhost-map-fingerprint lsphp --php-socket tmp php8-httpjet.sock serve --lsphp-external --php-children PHP_LSAPI_CHILDREN maxConns --control-socket php-socket control lsphp-reload --generation-file generation run httpjet lsphp-control.sock --timeout-secs"
    },
    {
     "id": "serve",
     "t": "serve flags",
-    "kw": "--http-addr --https-addr --workers --no-core-pinning --uring-ring --no-cpu-steering --ready-file --h3-engine --h3-gso-segments --h3-send-batch --h3-ack-eliciting-threshold --h3-max-ack-delay-us --no-multishot-accept --http-uds --ktls --no-mtls --per-ip-rate --request-decompression-extra --trusted-proxy-idle-secs --trusted-proxy-idle-max-conns --tls-session-tickets --auth-user-file-roots --no-php --php-children --php-socket --lsphp-external --lsphp-generation-file --php-max-process-time-ms --page-cache --page-cache-mem --page-cache-disk-mem --page-cache-store-path --page-cache-integrity-key --page-cache-integrity-required --page-cache-hot-mem --page-cache-dict --page-cache-dict-vhost --page-cache-dict-level --page-cache-vary-default --page-cache-opt-in-status --page-cache-303-prefixes --page-cache-stream-fill-vhosts --page-cache-stream-fill-second-sighting-vhosts --page-cache-egress-at-rest-vhosts --page-cache-admit-threshold --page-cache-vary-cookies --page-cache-private-cookies --page-cache-private --page-cache-private-session-cookie --page-cache-private-user-cookie --page-cache-shared-paths --page-cache-shared-paths-canary-percent --page-cache-standard-vhosts --page-cache-stale-default-secs --page-cache-stale-max-secs --page-cache-stale-if-error-max-secs --page-cache-stale-if-error-default-secs --xf-capsule --xf-capsule-vhosts --xf-capsule-paths --xf-capsule-safe-get-mode --xf-capsule-stale-secs --xf-capsule-canary-percent --xf-capsule-members --xf-capsule-member-canary-percent --no-fast-memo --no-page-cache-response-memo --fast-early-bridge --cf-send-zstd --rewrite-outcome-ttl-ms --rewrite-ua-classify --buffered-work-min-bytes --mimalloc-trim-secs --mimalloc-trim-threshold-mib --metrics-addr --telemetry-file --telemetry-flush-secs --php-slow-log --php-slow-threshold-ms --request-id-header --profile-token --profile-token-file --admin-addr --admin-write-addr --admin-token-file --admin-resource-root --waf-sidecar-addr --waf-sidecar-uid --waf-sidecar-path --waf-timeout-ms --waf-body-max --waf-concurrency --waf-fail-open --acme-directory --acme-domains --acme-store --acme-accept-terms --acme-bootstrap --acme-reconcile-order --acme-dns-webhook --acme-dns-zones --acme-dns-token-file --acme-test-mode --acme-test-ca-root --acme-test-issuer-root --acme-dns-test-root --ocsp-responder --ocsp-required --ocsp-test-mode --xf-capsule-dedicated-store --root coop legacy defer accelerated auto unix: off perIpRate httpjet_tls_handshakes_resumed_total htaccess PHP_LSAPI_CHILDREN maxConns httpjet lsphp cache enableCache CacheLookup X-LiteSpeed-Cache-Control vhost path level name value xf_style_id X-LiteSpeed-Cache-Control: public whats-new X-LiteSpeed-Vary: cookie private max-age prefixes all-get-classified pipeline::fast_memo HJ_FAST_MEMO --page-cache-response-memo scripts shadow HJ_FAST_EARLY_BRIDGE path_cacheable X-Request-Id ip:port --cache-peer --cache-peer-fill --cache-purge-secret-file --io-uring --io-uring-h3"
+    "kw": "--http-addr --https-addr --workers --no-core-pinning --uring-ring --no-cpu-steering --ready-file --h3-engine --h3-gso-segments --h3-send-batch --h3-ack-eliciting-threshold --h3-max-ack-delay-us --no-multishot-accept --http-uds --ktls --listener-mode --h2-header-table-size --h2-websockets --h3-cc --grpc-shared-upstreams --proxy-first-byte-route --no-mtls --per-ip-rate --request-decompression-extra --trusted-proxy-idle-secs --trusted-proxy-idle-max-conns --tls-session-tickets --tls-kx-classical --auth-user-file-roots --no-php --php-children --php-socket --php-bin --lsphp-external --lsphp-generation-file --php-max-process-time-ms --ack-first-paths --ack-first-max-inflight --page-cache --page-cache-mem --page-cache-disk-mem --page-cache-store-path --page-cache-integrity-key --page-cache-integrity-required --page-cache-hot-mem --page-cache-dict --page-cache-dict-vhost --page-cache-dict-level --page-cache-vary-default --page-cache-opt-in-status --page-cache-303-prefixes --page-cache-stream-fill-vhosts --page-cache-stream-fill-second-sighting-vhosts --page-cache-egress-at-rest-vhosts --page-cache-admit-threshold --page-cache-vary-cookies --page-cache-private-cookies --page-cache-private --page-cache-private-session-cookie --page-cache-private-user-cookie --page-cache-shared-paths --page-cache-shared-paths-canary-percent --page-cache-standard-vhosts --page-cache-stale-default-secs --page-cache-stale-max-secs --page-cache-stale-if-error-max-secs --page-cache-stale-if-error-default-secs --page-cache-isolate-vhost-purges --esi-vhosts --xf-capsule --xf-capsule-vhosts --xf-capsule-paths --xf-capsule-safe-get-mode --xf-capsule-stale-secs --xf-capsule-canary-percent --xf-capsule-members --xf-capsule-member-canary-percent --no-fast-memo --no-page-cache-response-memo --fast-early-bridge --cf-send-zstd --rewrite-outcome-ttl-ms --rewrite-ua-classify --buffered-work-min-bytes --bridge-workers --mimalloc-trim-secs --mimalloc-trim-threshold-mib --metrics-addr --telemetry-file --telemetry-flush-secs --php-slow-log --php-slow-threshold-ms --request-id-header --profile-token --profile-token-file --access-log-format --admin-addr --admin-write-addr --admin-token-file --admin-resource-root --waf-sidecar-addr --waf-sidecar-uid --waf-sidecar-path --waf-timeout-ms --waf-body-max --waf-concurrency --waf-fail-open --waf-modsecurity-library --waf-modsecurity-rules --waf-modsecurity-response --waf-response-body-max --acme-directory --acme-domains --acme-store --acme-accept-terms --acme-bootstrap --acme-reconcile-order --acme-dns-webhook --acme-dns-zones --acme-dns-token-file --acme-test-mode --acme-test-ca-root --acme-test-issuer-root --acme-dns-test-root --ocsp-responder --ocsp-required --ocsp-test-mode --xf-capsule-dedicated-store --root coop legacy defer accelerated auto unix: off xml SETTINGS_HEADER_TABLE_SIZE cubic bbr VHOST path perIpRate htaccess PHP_LSAPI_CHILDREN maxConns httpjet lsphp PARAM cache enableCache CacheLookup X-LiteSpeed-Cache-Control level name value xf_style_id X-LiteSpeed-Cache-Control: public whats-new"
    },
    {
     "id": "env",
@@ -953,6 +973,98 @@ window.DOCS_INDEX = [
     "id": "release-0-1-11",
     "t": "Release 0.1.11: two defaults flipped on",
     "kw": "coop --uring-ring legacy defer --no-page-cache-response-memo DIGESTS docs pagecache-response-memo-experiment.md"
+   },
+   {
+    "id": "release-0-3-7",
+    "t": "0.3.7-5 (bb621ef3) · HTTP/1.1, HTTP/2 and HTTP/3 (December 23, 2026)",
+    "kw": "bb621ef3 httpjet.toml htaccess d328e0a0 c4-highmem-8 rustc"
+   },
+   {
+    "id": "release-0-3-7-h12",
+    "t": "HTTP/1.1 and HTTP/2 on the Spot VM"
+   },
+   {
+    "id": "release-0-3-7-h3",
+    "t": "HTTP/3 on the Spot VM"
+   },
+   {
+    "id": "release-0-3-7-method",
+    "t": "Method and receipts"
+   },
+   {
+    "id": "release-0-3-7-servers",
+    "t": "Production-host loopback comparison (v0.3.7-5, 8 workers, PGO, December 23, 2026)",
+    "kw": "robots.txt htaccess"
+   },
+   {
+    "id": "release-0-3-6",
+    "t": "0.3.6 (d328e0a0) · HTTP/1.1, HTTP/2 and HTTP/3 (December 19, 2026)",
+    "kw": "d328e0a0 B19 quinn-proto SentPacketQueue Send NewSessionTicket close_notify sendmsg memcmp PublicPageHit htaccess f4f9ab8c c4-highmem-8 rustc"
+   },
+   {
+    "id": "release-0-3-6-h12",
+    "t": "HTTP/1.1 and HTTP/2 on the Spot VM",
+    "kw": "v0.3.5"
+   },
+   {
+    "id": "release-0-3-6-h3",
+    "t": "HTTP/3 on the Spot VM"
+   },
+   {
+    "id": "release-0-3-6-method",
+    "t": "Method and receipts"
+   },
+   {
+    "id": "release-0-3-6-servers",
+    "t": "Production-host loopback comparison (v0.3.6, 8 workers, PGO, December 19, 2026)",
+    "kw": "robots.txt htaccess"
+   },
+   {
+    "id": "release-0-3-5",
+    "t": "0.3.5 (f4f9ab8) · HTTP/1.1, HTTP/2 and HTTP/3 (December 13, 2026)",
+    "kw": "c4-highmem-8"
+   },
+   {
+    "id": "release-0-3-5-h12",
+    "t": "HTTP/1.1 and HTTP/2 on the Spot VM",
+    "kw": "h2load"
+   },
+   {
+    "id": "release-0-3-5-h3",
+    "t": "HTTP/3 on the Spot VM"
+   },
+   {
+    "id": "release-0-3-5-native",
+    "t": "Native x86-64 and ARM64 builds"
+   },
+   {
+    "id": "release-0-3-5-method",
+    "t": "How to read the differences"
+   },
+   {
+    "id": "release-0-3-5-servers",
+    "t": "Production-host loopback comparison (v0.3.5, 8 workers, PGO, December 13, 2026)",
+    "kw": "robots.txt htaccess"
+   },
+   {
+    "id": "release-0-3-4",
+    "t": "0.3.4 (a3462fb) · Dedicated lab & 6-leg A–B–B–A PHP/LSAPI (December 8, 2026)",
+    "kw": "write_fixed Cookie Early Hints TlsParams script_memo cookie_fingerprint FAST_SCRIPT_ROUTE_MEMO POST HJ_ONCORE_FINISH KiB drain_unsplit_tail --php-bin packaging lsphp lsapilib-perf.patch opcache-litespeed-hugepages.patch c4-highmem-8 a3462fb"
+   },
+   {
+    "id": "release-0-3-4-h3",
+    "t": "Dedicated lab · HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)",
+    "kw": "quinn RESP_END v0.3.4 robots.txt htaccess help cookies v034-20261208 benchmarks"
+   },
+   {
+    "id": "release-0-3-3",
+    "t": "0.3.3 (b03a6b33) · Dedicated lab · HTTP/1.1, HTTP/2 & HTTP/3 (December 7, 2026)",
+    "kw": "c4-highmem-8 b03a6b33 f87323 h2load quinn htaccess KiB monoio_idle MSG_DONTWAIT FAST_SCRIPT_ROUTE_MEMO fast_memo Not Modified SharedHeaderBlock stage_from_outqueue Future reap_completions"
+   },
+   {
+    "id": "release-0-3-3-h3",
+    "t": "HTTP/3 (10 interleaved rounds, 4.4M requests, 0 errors)",
+    "kw": "quinn MIMALLOC_PURGE_DELAY perf stat"
    },
    {
     "id": "release-0-3-2",

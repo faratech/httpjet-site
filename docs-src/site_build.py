@@ -504,7 +504,8 @@ def changelog_body(out_perf):
     items = []
     for r in d['releases']:
         v, when = r['version'], datetime.date.fromisoformat(r['date'])
-        perf = f'/performance/v{v}/' if v in out_perf else ''
+        page = v.split('-')[0]
+        perf = f'/performance/v{page}/' if page in out_perf else ''
         ch = ''.join(f'<li>{E(c)}</li>' for c in r['changes'])
         if not ch:
             ch = '<li class="cl-none">No change notes were published with this release' + ('; its results page shows what it changed' if perf else '') + '.</li>'
@@ -689,6 +690,14 @@ def perf_shell(ctx, path, title, desc, inner, toc=True, before='', after=''):
     return finish(doc, path)
 
 
+# Releases whose published build is a package revision: shown with it, addressed without it.
+RELEASE_NAMES = {(0, 3, 7): '0.3.7-5'}
+
+
+def release_name(v):
+    return RELEASE_NAMES.get(v) or '.'.join(map(str, v))
+
+
 def build_perf(ctx, out, meta, tpl, raw):
     """Returns (paths, anchors {id: path}, search entries, lengths)."""
     raw = re.sub(r'^\s*<h1>.*?</h1>\s*<p class="lede">.*?</p>\s*', '', raw, count=1, flags=re.S)
@@ -723,6 +732,7 @@ def build_perf(ctx, out, meta, tpl, raw):
     rows, chips = [], []
     for n, v in enumerate(vers):
         vs = '.'.join(map(str, v))
+        name = release_name(v)
         body = '\n\n'.join(f'<section>\n{c}\n</section>' for c in releases[v])
         heading = plain(re.search(r'<h2[^>]*>(.*?)</h2>', releases[v][0], flags=re.S).group(1))
         dm = re.search(r'\(([A-Z][a-z]+ \d{1,2}, \d{4})\)', heading)
@@ -730,19 +740,20 @@ def build_perf(ctx, out, meta, tpl, raw):
         ch = top_changes(body)
         summary = ('Largest measured changes against the build it was compared with: '
                    + '; '.join(f'<strong>{E(l)} {t}</strong>' for l, t in ch) + '. ') if ch else ''
-        if vs == ctx.facts['version'] and ch:
-            summary = ('The largest throughput changes were '
-                       + ', '.join(f'<strong>{E(l)} {t}</strong>' for l, t in ch) + '. ')
-        newer = f'<a class="prev" href="/performance/v{".".join(map(str, vers[n-1]))}/"><div class="dir">← Newer</div><div class="ttl">v{".".join(map(str, vers[n-1]))}</div></a>' if n else ''
-        older = (f'<a class="next" href="/performance/v{".".join(map(str, vers[n+1]))}/"{"" if n else " style=\"margin-left:auto\""}><div class="dir">Older →</div><div class="ttl">v{".".join(map(str, vers[n+1]))}</div></a>'
+        if name == ctx.facts['version'] and ch:
+            summary = ctx.facts.get('release_summary') or (
+                'The largest throughput changes were '
+                + ', '.join(f'<strong>{E(l)} {t}</strong>' for l, t in ch) + '. ')
+        newer = f'<a class="prev" href="/performance/v{".".join(map(str, vers[n-1]))}/"><div class="dir">← Newer</div><div class="ttl">v{release_name(vers[n-1])}</div></a>' if n else ''
+        older = (f'<a class="next" href="/performance/v{".".join(map(str, vers[n+1]))}/"{"" if n else " style=\"margin-left:auto\""}><div class="dir">Older →</div><div class="ttl">v{release_name(vers[n+1])}</div></a>'
                  if n + 1 < len(vers) else '')
-        inner = (f'<p class="crumbs"><a href="/performance/">Performance</a><span>/</span><a href="/performance/releases/">Releases</a><span>/</span>v{vs}</p>\n'
-                 f'<h1>v{vs} benchmarks</h1>\n<p class="lede">{(date + ". ") if date else ""}{summary}Tables, charts and raw files follow.</p>\n'
+        inner = (f'<p class="crumbs"><a href="/performance/">Performance</a><span>/</span><a href="/performance/releases/">Releases</a><span>/</span>v{name}</p>\n'
+                 f'<h1>v{name} benchmarks</h1>\n<p class="lede">{(date + ". ") if date else ""}{summary}Tables, charts and raw files follow.</p>\n'
                  + body + f'\n<nav class="pager" aria-label="Releases">{newer}{older}</nav>')
-        emit(f'/performance/v{vs}/', f'v{vs} benchmarks — httpjet performance', f'Measured results for httpjet v{vs}{", " + date if date else ""}: throughput and latency tables, charts and the raw data files.', inner)
-        rows.append(f'<tr><th scope="row"><a href="/performance/v{vs}/">v{vs}</a></th><td>{E(date) or "—"}</td><td>{E(heading)}</td>'
+        emit(f'/performance/v{vs}/', f'v{name} benchmarks — httpjet performance', f'Measured results for httpjet v{name}{", " + date if date else ""}: throughput and latency tables, charts and the raw data files.', inner)
+        rows.append(f'<tr><th scope="row"><a href="/performance/v{vs}/">v{name}</a></th><td>{E(date) or "—"}</td><td>{E(heading)}</td>'
                     f'<td>{"; ".join(E(l) + " " + t for l, t in ch[:1]) or "—"}</td></tr>')
-        chips.append(f'<a class="chip" href="/performance/v{vs}/"><b>v{vs}</b>{" · " + E(date) if date else ""}</a>')
+        chips.append(f'<a class="chip" href="/performance/v{vs}/"><b>v{name}</b>{" · " + E(date) if date else ""}</a>')
 
     # releases index
     emit('/performance/releases/', 'Every measured release — httpjet performance', 'One page of results per httpjet release, newest first.',
@@ -763,13 +774,13 @@ def build_perf(ctx, out, meta, tpl, raw):
                 if m:
                     vs = '.'.join(map(str, v))
                     comparison_note = ''
-                    if re.search(r'threeway-v' + re.escape(vs) + r'-\d+-olsrules\.json', '\n'.join(releases[v])):
+                    if re.search(r'threeway-v' + re.escape(vs) + r'(?:-\d+)+-olsrules\.json', '\n'.join(releases[v])):
                         comparison_note = (
                             '<p>&dagger; Only httpjet evaluated the heavy rewrite rules in the main run. OpenLiteSpeed also had access logging disabled. '
                             f'The <a href="/performance/v{vs}/#release-{vs.replace(".", "-")}-servers">extra run with both enabled</a> shows the effect.</p>\n'
                         )
-                    body = (f'<section>\n<h2 id="latest">Newest run: v{vs}</h2>\n<p>{m.group(1)}. Where another server is ahead, the table shows it. '
-                            f'<a href="/performance/v{vs}/">All v{vs} results</a></p>\n{m.group(2)}\n'
+                    body = (f'<section>\n<h2 id="latest">Newest run: v{release_name(v)}</h2>\n<p>{m.group(1)}. Where another server is ahead, the table shows it. '
+                            f'<a href="/performance/v{vs}/">All v{release_name(v)} results</a></p>\n{m.group(2)}\n'
                             f'{comparison_note}'
                             f'<p>The sections below are earlier runs on other machines and builds. Numbers from different setups cannot be compared with each other.</p>\n</section>\n\n') + body
                     break

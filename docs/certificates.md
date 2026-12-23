@@ -47,7 +47,7 @@ ACME and OCSP are default-off at build and runtime. Both publish into the same g
 
 - **TLS 1.3 suite.** TLS 1.3 offers exactly `TLS_AES_128_GCM_SHA256`; TLS 1.2 keeps its full set. Rustls negotiates by client order; the pin moves transcripts to hardware SHA-NI.
 
-- **Tickets.** Listeners without client verification (`clientVerify` 0) issue single-use, stateful TLS 1.3 tickets. `--tls-session-tickets` per full handshake (default 2; 0 shrinks the cache from 32,768 to 256 TLS 1.2 IDs); 0-RTT off everywhere.
+- **Tickets.** Listeners without client verification (`clientVerify` 0) issue single-use, stateful TLS 1.3 tickets. `--tls-session-tickets` per full handshake (default 1; 0 shrinks the cache from 32,768 to 256 TLS 1.2 IDs); 0-RTT off everywhere.
 
 - **Verified-client listeners.** `clientVerify` 1–3 issues no tickets and keeps no session cache. Every connection full-handshakes and re-verifies; resumption stays 0 there.
 

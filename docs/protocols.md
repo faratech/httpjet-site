@@ -181,8 +181,22 @@ An uncached `Body::File` keeps its pinned inode and byte range across the bridge
 Plaintext sendfile: 5,000 × 1 MiB at c=50 → **4,852 req/s**, 10.08 ms mean, zero failures. Software kTLS on a virtual GVE NIC: **2,999.7 req/s off vs 2,944.9 on**.
  loopback · 2026-09-09 · `bench-results/httpjet-sendfile-*.csv`, `httpjet-ktls-sendfile-*.csv`
 
+## v0.3.x protocol extensions
+
+| Feature | Flag / Config | Behavior |
+
+| HTTP/2 WebSockets (RFC 8441) | `--h2-websockets` | Advertises `SETTINGS_ENABLE_CONNECT_PROTOCOL=1` and upgrades HTTP/2 Extended CONNECT streams with `:protocol = websocket` to configured WebSocket upstreams alongside HTTP/1.1 upgrades. |
+
+| Shared gRPC HTTP/2 upstreams | `--grpc-shared-upstreams` | Multiplexes concurrent gRPC streams over a shared HTTP/2 connection per backend peer instead of opening a connection per call. |
+
+| QUIC BBR congestion control | `--h3-cc bbr` | Selects BBR (vs default `cubic`) for HTTP/3 QUIC connections, paired with configurable `ACK_FREQUENCY` (`--h3-ack-eliciting-threshold` default 8, `--h3-max-ack-delay-us` default 500) and fair 16 KiB round-robin stream pumping across concurrent H3 streams. |
+
+| LiteSpeed ESI assembly | `--esi-vhosts` | Assembles application ` ` templates for allowlisted virtual hosts while preserving page-cache isolation. |
+
+| Structured JSON access logs | `--access-log-format json` or `access_log_format = "json"` | Emits one JSON object per request (JSON Lines) for direct ingestion by log collectors, alongside default Apache/LiteSpeed Combined (`clf`). |
+
 ## TLS in one paragraph
 
 `hj-tls` builds one `rustls::ServerConfig` for TCP and QUIC, on aws-lc-rs. You map SNI directly to configured chains (no cert-name-match, like OLS), with dual ECDSA+RSA chains per name.
 
-Client verification uses the listener CA only, with CRL enforcement. Read TLS, ACME & OCSP for resumption (`--tls-session-tickets`, default 2; 0-RTT off) and reload.
+Client verification uses the listener CA only, with CRL enforcement. Read TLS, ACME & OCSP for resumption (`--tls-session-tickets`, default 1; 0-RTT off) and reload.
