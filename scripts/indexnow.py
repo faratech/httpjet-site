@@ -10,6 +10,9 @@ Submission strategy:
 2. Per-URL GET to the central IndexNow endpoint (https://api.indexnow.org/indexnow)
    with full key verification (api.indexnow.org POST parser has a known bug rejecting
    hosts starting with "http" as invalid URLs, whereas GET succeeds 200).
+   At the first 429 the rest is not sent there: retrying into a rate limit prolongs it.
+   Whatever the central endpoint did not take goes to Bing's Webmaster API in one batch
+   (BING_WEBMASTER_API_KEY from the environment or ../.env; without it this step is skipped).
 3. Cloudflare Crawler Hints is also active on the zone to broadcast edge updates.
 
 All submitted URLs and keyLocation are strictly HTTPS (https://httpjet.net/...).
@@ -30,6 +33,34 @@ BATCH_ENDPOINTS = [
     'https://yandex.com/indexnow',
     'https://search.seznam.cz/indexnow',
 ]
+
+WEBMASTER = 'https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlBatch'
+
+def webmaster_key():
+    key = os.environ.get('BING_WEBMASTER_API_KEY', '')
+    try:
+        for line in () if key else open(os.path.join(os.path.dirname(ROOT), '.env')):
+            name, _, value = line.strip().partition('=')
+            if name == 'BING_WEBMASTER_API_KEY': key = value.strip().strip('"\'')
+    except OSError:
+        pass
+    return key
+
+def submit_webmaster(urls):
+    """True when Bing took every URL. Errors print the status only: the address holds the key."""
+    key = webmaster_key()
+    if not key or len(urls) > 500: return False
+    req = urllib.request.Request(f'{WEBMASTER}?{urllib.parse.urlencode({"apikey": key})}',
+        data=json.dumps({'siteUrl': f'https://{HOST}/', 'urlList': urls}).encode(),
+        headers={'Content-Type': 'application/json; charset=utf-8'})
+    try:
+        code = urllib.request.urlopen(req, timeout=30).status
+    except urllib.error.HTTPError as e:
+        code = e.code
+    except OSError:
+        code = 0
+    print(f'  fallback Bing Webmaster API, {len(urls)} URL(s) -> HTTP {code}')
+    return code == 200
 
 def submit_batch(urls):
     payload = json.dumps({
@@ -80,8 +111,14 @@ def main():
             code = urllib.request.urlopen(f'{PRIMARY_ENDPOINT}?{q}', timeout=30).status
         except urllib.error.HTTPError as e:
             code = e.code
+        except OSError:
+            code = 0
         print(f'  GET {PRIMARY_ENDPOINT} -> HTTP {code} {u}')
         if code in (200, 202): ok.append(u)
+        if code in (429, 0): break
+
+    rest = [u for u in sorted(pending) if u not in ok]
+    if rest and submit_webmaster(rest): ok += rest
 
     for u in ok: state[u]['submitted'] = state[u]['hash']
     json.dump(state, open(STATE, 'w'), indent=1, sort_keys=True)
